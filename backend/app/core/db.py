@@ -1,0 +1,94 @@
+"""SQLite storage. Every table carries the sync fields used in Phase 2:
+id, created_at, updated_at, deleted (soft delete), dirty (needs push), device."""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+_COMMON = """
+    id TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0,
+    dirty INTEGER NOT NULL DEFAULT 1,
+    device TEXT NOT NULL DEFAULT 'web'"""
+
+SCHEMA = f"""
+CREATE TABLE IF NOT EXISTS entries ({_COMMON},
+    date TEXT NOT NULL,
+    slot TEXT NOT NULL CHECK (slot IN ('morning', 'evening')),
+    mood INTEGER,
+    prompt_id TEXT,
+    prompt_text TEXT,
+    fields TEXT NOT NULL DEFAULT '{{}}'          -- JSON object
+);
+CREATE INDEX IF NOT EXISTS entries_date ON entries(date);
+
+CREATE TABLE IF NOT EXISTS habits ({_COMMON},
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('boolean', 'numeric')),
+    unit TEXT,
+    target REAL,
+    frequency TEXT NOT NULL CHECK (frequency IN ('daily', 'weekly')),
+    per_week INTEGER,
+    archived INTEGER NOT NULL DEFAULT 0,
+    sort INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS checkins ({_COMMON},
+    habit_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    value REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS checkins_habit_date ON checkins(habit_id, date);
+
+CREATE TABLE IF NOT EXISTS thought_records ({_COMMON},
+    entry_id TEXT,
+    date TEXT NOT NULL,
+    situation TEXT NOT NULL DEFAULT '',
+    automatic_thought TEXT NOT NULL,
+    emotions TEXT NOT NULL DEFAULT '[]',         -- JSON [{{name, before, after}}]
+    distortions TEXT NOT NULL DEFAULT '[]',      -- JSON array of ids
+    evidence_for TEXT NOT NULL DEFAULT '',
+    evidence_against TEXT NOT NULL DEFAULT '',
+    balanced_thought TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS thought_records_date ON thought_records(date);
+
+CREATE TABLE IF NOT EXISTS prompts ({_COMMON},
+    text TEXT NOT NULL,
+    slot TEXT NOT NULL CHECK (slot IN ('morning', 'evening')),
+    technique TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1
+);
+"""
+
+SCHEMA_VERSION = 1
+
+
+class Database:
+    def __init__(self, path: Path | str):
+        self.path = Path(path)
+
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(self.path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        try:
+            yield conn
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def init(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as conn:
+            conn.executescript(SCHEMA)
+            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
