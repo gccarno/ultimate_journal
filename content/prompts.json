@@ -1,0 +1,206 @@
+[
+  {
+    "id": "m-reframing-01",
+    "text": "What's one thought about today that's already making you tense? Write it down, then write a kinder, more balanced version.",
+    "slot": "morning",
+    "technique": "reframing"
+  },
+  {
+    "id": "m-decatastrophizing-01",
+    "text": "What's one worry about today? What's the worst that could happen, the best, and the most likely?",
+    "slot": "morning",
+    "technique": "decatastrophizing"
+  },
+  {
+    "id": "m-evidence-01",
+    "text": "Pick a belief you're carrying into today (e.g. 'I'll mess this up'). What evidence supports it, and what doesn't?",
+    "slot": "morning",
+    "technique": "evidence"
+  },
+  {
+    "id": "m-values-01",
+    "text": "Which value do you most want to act on today (kindness, courage, focus...)? What's one small way to show it?",
+    "slot": "morning",
+    "technique": "values"
+  },
+  {
+    "id": "m-behavioral-activation-01",
+    "text": "What's one small thing you could do today that usually lifts your mood? When will you do it?",
+    "slot": "morning",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "m-self-compassion-01",
+    "text": "What would you say to a good friend facing the day you're facing? Can you say it to yourself?",
+    "slot": "morning",
+    "technique": "self_compassion"
+  },
+  {
+    "id": "m-problem-solving-01",
+    "text": "What's the one problem most on your mind? What's the smallest next step you could take on it today?",
+    "slot": "morning",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "m-gratitude-01",
+    "text": "Name three things you're looking forward to or grateful for this morning, however small.",
+    "slot": "morning",
+    "technique": "gratitude"
+  },
+  {
+    "id": "m-reframing-02",
+    "text": "Is there a 'should' in your head this morning ('I should be further along')? How could you rephrase it as a preference?",
+    "slot": "morning",
+    "technique": "reframing"
+  },
+  {
+    "id": "m-decatastrophizing-02",
+    "text": "If today goes badly, how much will it matter in a week? In a year?",
+    "slot": "morning",
+    "technique": "decatastrophizing"
+  },
+  {
+    "id": "m-evidence-02",
+    "text": "Are you predicting how someone will react today? What do you actually know, and what are you guessing?",
+    "slot": "morning",
+    "technique": "evidence"
+  },
+  {
+    "id": "m-values-02",
+    "text": "Imagine it's tonight and today went well. What did you do that made it feel worthwhile?",
+    "slot": "morning",
+    "technique": "values"
+  },
+  {
+    "id": "m-behavioral-activation-02",
+    "text": "Which task have you been avoiding? What would it take to spend just 10 minutes on it today?",
+    "slot": "morning",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "m-self-compassion-02",
+    "text": "How are you really feeling right now, physically and emotionally? What do you need today?",
+    "slot": "morning",
+    "technique": "self_compassion"
+  },
+  {
+    "id": "m-problem-solving-02",
+    "text": "What could get in the way of your intention today, and how will you handle it if it does?",
+    "slot": "morning",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "m-gratitude-02",
+    "text": "Who in your life makes things easier? How could you let them know today?",
+    "slot": "morning",
+    "technique": "gratitude"
+  },
+  {
+    "id": "m-reframing-03",
+    "text": "What label have you been putting on yourself lately? Describe the behaviour instead of the label.",
+    "slot": "morning",
+    "technique": "reframing"
+  },
+  {
+    "id": "e-evidence-01",
+    "text": "What was the most stressful moment today? What thought went through your mind, and how true does it seem now?",
+    "slot": "evening",
+    "technique": "evidence"
+  },
+  {
+    "id": "e-reframing-01",
+    "text": "Did you catch yourself in all-or-nothing thinking today? What's the shade-of-grey version?",
+    "slot": "evening",
+    "technique": "reframing"
+  },
+  {
+    "id": "e-gratitude-01",
+    "text": "What are three things that went well today, and what part did you play in them?",
+    "slot": "evening",
+    "technique": "gratitude"
+  },
+  {
+    "id": "e-self-compassion-01",
+    "text": "Where were you hard on yourself today? What would a compassionate friend say about it?",
+    "slot": "evening",
+    "technique": "self_compassion"
+  },
+  {
+    "id": "e-decatastrophizing-01",
+    "text": "Did anything you worried about this morning actually happen? How did it turn out compared with what you feared?",
+    "slot": "evening",
+    "technique": "decatastrophizing"
+  },
+  {
+    "id": "e-values-01",
+    "text": "When today did you act in line with what matters to you? When didn't you, and what got in the way?",
+    "slot": "evening",
+    "technique": "values"
+  },
+  {
+    "id": "e-behavioral-activation-01",
+    "text": "What activity today gave you a sense of pleasure or accomplishment? Rate each 0-10.",
+    "slot": "evening",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "e-problem-solving-01",
+    "text": "What's one thing you'd do differently if you replayed today? What's one thing you'd keep exactly the same?",
+    "slot": "evening",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "e-evidence-02",
+    "text": "Did you assume you knew what someone else was thinking today? What other explanations are possible?",
+    "slot": "evening",
+    "technique": "evidence"
+  },
+  {
+    "id": "e-reframing-02",
+    "text": "Did you discount something good today ('it doesn't count because...')? Give it full credit now.",
+    "slot": "evening",
+    "technique": "reframing"
+  },
+  {
+    "id": "e-gratitude-02",
+    "text": "Who or what made today a little better? Describe the moment.",
+    "slot": "evening",
+    "technique": "gratitude"
+  },
+  {
+    "id": "e-self-compassion-02",
+    "text": "What was hard today that you got through anyway? What does that say about you?",
+    "slot": "evening",
+    "technique": "self_compassion"
+  },
+  {
+    "id": "e-values-02",
+    "text": "What did you learn today, about yourself, other people or the world?",
+    "slot": "evening",
+    "technique": "values"
+  },
+  {
+    "id": "e-behavioral-activation-02",
+    "text": "How did your energy and mood change through the day? What seemed to make a difference?",
+    "slot": "evening",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "e-problem-solving-02",
+    "text": "Is anything unresolved from today still bothering you? Write the next step down so you can set it aside tonight.",
+    "slot": "evening",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "e-evidence-03",
+    "text": "Did a feeling convince you something was true today ('I feel useless, so I am')? What do the facts say?",
+    "slot": "evening",
+    "technique": "evidence"
+  },
+  {
+    "id": "e-reframing-03",
+    "text": "Did you take something personally today that may not have been about you? What else could have been going on?",
+    "slot": "evening",
+    "technique": "reframing"
+  }
+]

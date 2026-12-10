@@ -1,0 +1,44 @@
+import json
+
+import pytest
+
+from app.core.content import load_content
+from app.main import REPO_ROOT
+
+DISTORTION_IDS = [
+    "all_or_nothing", "overgeneralizing", "mental_filter", "discounting_positive", "mind_reading",
+    "fortune_telling", "catastrophizing", "emotional_reasoning", "should_statements", "labeling",
+    "personalizing",
+]
+
+
+def _write(tmp_path, prompts, distortions=None):
+    (tmp_path / "prompts.json").write_text(json.dumps(prompts))
+    (tmp_path / "distortions.json").write_text(json.dumps(distortions or [
+        {"id": "x", "name": "X", "description": "d", "example": "e"}]))
+    return tmp_path
+
+
+def test_load_real_content():
+    c = load_content(REPO_ROOT / "content")
+    for slot in ("morning", "evening"):
+        assert sum(p.slot == slot for p in c.prompts) >= 15
+    ids = [p.id for p in c.prompts]
+    assert len(ids) == len(set(ids))
+    assert all(p.builtin for p in c.prompts)
+    assert [d.id for d in c.distortions] == DISTORTION_IDS
+
+
+def test_duplicate_prompt_id_rejected(tmp_path):
+    p = {"id": "a", "text": "t", "slot": "morning", "technique": "values"}
+    with pytest.raises(ValueError):
+        load_content(_write(tmp_path, [p, p]))
+
+
+def test_bad_slot_rejected(tmp_path):
+    with pytest.raises(ValueError):
+        load_content(_write(tmp_path, [{"id": "a", "text": "t", "slot": "noon", "technique": "values"}]))
+
+
+def test_app_has_content(app):
+    assert app.state.content.prompts

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "all_or_nothing",
+    "name": "All-or-nothing thinking",
+    "description": "Seeing things in black and white, with no middle ground.",
+    "example": "\"If it isn't perfect, it's a failure.\""
+  },
+  {
+    "id": "overgeneralizing",
+    "name": "Overgeneralizing",
+    "description": "Treating one bad event as a never-ending pattern.",
+    "example": "\"This always happens to me.\""
+  },
+  {
+    "id": "mental_filter",
+    "name": "Mental filter",
+    "description": "Dwelling on one negative detail and filtering out the rest.",
+    "example": "Remembering only the one critical comment in a good review."
+  },
+  {
+    "id": "discounting_positive",
+    "name": "Discounting the positive",
+    "description": "Insisting good things don't count.",
+    "example": "\"They only said that to be nice.\""
+  },
+  {
+    "id": "mind_reading",
+    "name": "Mind reading",
+    "description": "Assuming you know what others think, usually something negative.",
+    "example": "\"She thinks I'm boring.\""
+  },
+  {
+    "id": "fortune_telling",
+    "name": "Fortune telling",
+    "description": "Predicting things will turn out badly, as if it's certain.",
+    "example": "\"I'm going to bomb this interview.\""
+  },
+  {
+    "id": "catastrophizing",
+    "name": "Catastrophizing",
+    "description": "Blowing things out of proportion or expecting the worst outcome.",
+    "example": "\"If I make a mistake, I'll lose my job.\""
+  },
+  {
+    "id": "emotional_reasoning",
+    "name": "Emotional reasoning",
+    "description": "Treating a feeling as proof of a fact.",
+    "example": "\"I feel stupid, so I must be stupid.\""
+  },
+  {
+    "id": "should_statements",
+    "name": "Should statements",
+    "description": "Rigid rules about how you or others must behave.",
+    "example": "\"I should never feel anxious.\""
+  },
+  {
+    "id": "labeling",
+    "name": "Labeling",
+    "description": "Attaching a global label instead of describing a behaviour.",
+    "example": "\"I'm a loser\" instead of \"I made a mistake.\""
+  },
+  {
+    "id": "personalizing",
+    "name": "Personalizing",
+    "description": "Blaming yourself for things that aren't fully in your control.",
+    "example": "\"The meeting went badly because of me.\""
+  }
+]

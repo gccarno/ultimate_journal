@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
+from app.core.content import load_content
 from app.core.db import Database
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,7 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
 
     app.state.db = Database(db_path)
     app.state.db.init()
-    app.state.content = None  # wired in Task 2
+    app.state.content = load_content(content_dir)
 
     @app.get("/api/health")
     def health() -> dict:
