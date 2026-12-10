@@ -1,0 +1,150 @@
+/* Journal: the light follows the time of day. Dawn for morning, dusk for evening.
+   Literata carries your writing and the prompts; Figtree carries the controls. */
+
+:root {
+  --serif: "Literata", Georgia, serif;
+  --sans: "Figtree", system-ui, sans-serif;
+
+  /* dawn (default) */
+  --bg: #eef2f5;
+  --surface: #f8fafb;
+  --ink: #1d2b36;
+  --ink-soft: #52616d;
+  --line: #d3dce3;
+  --accent: #c98a12;
+  --accent-ink: #ffffff;
+  --met: #4e8b6a;
+  --danger: #b3412e;
+  --focus: #2f6fb0;
+
+  --measure: 42rem;
+  --radius-control: 6px;
+  --radius-field: 10px;
+  color-scheme: light;
+}
+
+[data-light="dusk"] {
+  --bg: #1e2340;
+  --surface: #262c4f;
+  --ink: #e6e4f0;
+  --ink-soft: #a9abc6;
+  --line: #3a4170;
+  --accent: #9fb4ff;
+  --accent-ink: #141833;
+  --met: #7fc29b;
+  --danger: #ff9a85;
+  --focus: #c6d2ff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  transition: background-color 600ms ease, color 600ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+}
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+a { color: inherit; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0 0 0.5em; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+
+/* ---------- shell ---------- */
+
+.shell { min-height: 100vh; }
+
+.nav {
+  display: flex;
+  align-items: baseline;
+  gap: 2rem;
+  max-width: calc(var(--measure) + 4rem);
+  margin: 0 auto;
+  padding: 1.25rem 2rem 0;
+  flex-wrap: wrap;
+}
+.brand { font: italic 400 1.25rem var(--serif); }
+.nav ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.nav a { text-decoration: none; color: var(--ink-soft); font-weight: 500; padding-bottom: 2px; }
+.nav a:hover { color: var(--ink); }
+.nav a.active { color: var(--ink); border-bottom: 2px solid var(--accent); }
+
+.page {
+  max-width: calc(var(--measure) + 4rem);
+  margin: 0 auto;
+  padding: 2rem 2rem 5rem;
+}
+
+.lede { color: var(--ink-soft); margin: 0 0 1.5rem; }
+
+/* ---------- controls ---------- */
+
+button, .button {
+  font: 500 0.95rem var(--sans);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+button:hover, .button:hover { border-color: var(--ink-soft); }
+button.primary, .button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.quiet { background: none; border-color: transparent; color: var(--ink-soft); padding-inline: 0.4rem; }
+button.quiet:hover { color: var(--ink); }
+button.danger { color: var(--danger); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 0.45rem 0.6rem;
+}
+
+.row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.stack > * + * { margin-top: 1.5rem; }
+
+/* ---------- writing fields ---------- */
+
+.field { display: block; }
+.field-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.35rem; }
+.field label { font-weight: 600; font-size: 0.95rem; }
+.field-hint { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.9rem; }
+.field textarea, .field input[type="text"] {
+  width: 100%;
+  font: 400 1.075rem/1.7 var(--serif);
+  border-radius: var(--radius-field);
+  padding: 0.75rem 0.9rem;
+  resize: vertical;
+}
+.field textarea { min-height: 7rem; }
+.field-error { color: var(--danger); margin: 0.35rem 0 0; font-size: 0.9rem; }
+
+.mic { font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 999px; color: var(--ink-soft); }
+.mic-on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+@media (max-width: 480px) { .mic-text { display: none; } }
+
+/* ---------- status ---------- */
+
+.status { font-size: 0.85rem; color: var(--ink-soft); min-height: 1.2em; }
+.error-banner { color: var(--danger); }
+.empty { color: var(--ink-soft); font-style: italic; font-family: var(--serif); }

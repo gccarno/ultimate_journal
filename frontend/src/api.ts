@@ -1,0 +1,70 @@
+import type {
+  Checkin, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Slot,
+  ThoughtIn, ThoughtRecord,
+} from "./types";
+
+export class ApiError extends Error {
+  constructor(public status: number, public detail: string) {
+    super(detail);
+  }
+}
+
+async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const j = await res.json();
+      detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
+    } catch { /* not json */ }
+    throw new ApiError(res.status, detail);
+  }
+  if (res.status === 204) return undefined as T;
+  const type = res.headers.get("content-type") ?? "";
+  return (type.includes("json") ? res.json() : res.text()) as Promise<T>;
+}
+
+const q = (params: Record<string, string | boolean | undefined>) =>
+  new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])).toString();
+
+// Days & entries
+export const getDay = (date: string) => req<Day>("GET", `/api/days/${date}`);
+export const saveEntry = (date: string, slot: Slot, body: EntryIn) => req<Entry>("PUT", `/api/entries/${date}/${slot}`, body);
+export const deleteEntry = (date: string, slot: Slot) => req<void>("DELETE", `/api/entries/${date}/${slot}`);
+export const listEntries = (start: string, end: string) => req<Entry[]>("GET", `/api/entries?${q({ start, end })}`);
+
+// Prompts
+export const listPrompts = (slot?: Slot) => req<Prompt[]>("GET", `/api/prompts?${q({ slot })}`);
+export const createPrompt = (body: { text: string; slot: Slot; technique: string }) => req<Prompt>("POST", "/api/prompts", body);
+export const patchPrompt = (id: string, body: { text?: string; active?: boolean }) => req<Prompt>("PATCH", `/api/prompts/${id}`, body);
+export const deletePrompt = (id: string) => req<void>("DELETE", `/api/prompts/${id}`);
+
+// Habits
+export const listHabits = (date: string, includeArchived = false) =>
+  req<HabitView[]>("GET", `/api/habits?${q({ date, include_archived: includeArchived || undefined })}`);
+export const createHabit = (body: HabitIn) => req<HabitView>("POST", "/api/habits", body);
+export const patchHabit = (id: string, body: Partial<HabitIn> & { archived?: boolean }) => req<HabitView>("PATCH", `/api/habits/${id}`, body);
+export const deleteHabit = (id: string) => req<void>("DELETE", `/api/habits/${id}`);
+export const checkin = (habitId: string, date: string, value: number) =>
+  req<HabitView>("PUT", `/api/checkins/${habitId}/${date}`, { value });
+export const listCheckins = (start: string, end: string) => req<Checkin[]>("GET", `/api/checkins?${q({ start, end })}`);
+export const habitGrid = (id: string, start: string, end: string) => req<GridCell[]>("GET", `/api/habits/${id}/grid?${q({ start, end })}`);
+
+// Thought records
+export const listDistortions = () => req<Distortion[]>("GET", "/api/distortions");
+export const createThought = (body: ThoughtIn) => req<ThoughtRecord>("POST", "/api/thought-records", body);
+export const updateThought = (id: string, body: ThoughtIn) => req<ThoughtRecord>("PUT", `/api/thought-records/${id}`, body);
+export const getThought = (id: string) => req<ThoughtRecord>("GET", `/api/thought-records/${id}`);
+export const listThoughts = (start: string, end: string) => req<ThoughtRecord[]>("GET", `/api/thought-records?${q({ start, end })}`);
+export const deleteThought = (id: string) => req<void>("DELETE", `/api/thought-records/${id}`);
+
+// Insights & export
+export const getInsights = (start: string, end: string) => req<Insights>("GET", `/api/insights?${q({ start, end })}`);
+export const exportMarkdown = (start: string, end: string) => req<string>("GET", `/api/export/markdown?${q({ start, end })}`);
+export const markdownUrl = (start: string, end: string) => `/api/export/markdown?${q({ start, end })}`;
+export const jsonBackupUrl = "/api/export/json";
+export const importJson = (dump: unknown) => req<{ imported: Record<string, number> }>("POST", "/api/import/json", dump);
