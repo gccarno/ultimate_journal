@@ -1,0 +1,84 @@
+"""Markdown export laid out for AI summaries, and the JSON backup format.
+
+User text is always written as `> ` blockquotes so a line starting with '#' can't become a heading."""
+
+from __future__ import annotations
+
+from datetime import date as _date
+
+SLOT_FIELDS = {"morning": [("intention", "Intention")], "evening": [("went_well", "What went well")]}
+
+
+def quote(text: str) -> str:
+    return "\n".join(f"> {line}" if line.strip() else ">" for line in text.strip("\n").split("\n"))
+
+
+def _num(v: float) -> str:
+    return str(int(v)) if float(v).is_integer() else f"{v:g}"
+
+
+def _block(label: str, text: str | None) -> str | None:
+    return f"**{label}**\n{quote(text)}" if text and text.strip() else None
+
+
+def _entry(e: dict) -> list[str]:
+    title = e["slot"].capitalize() + (f": mood {e['mood']}/10" if e.get("mood") else "")
+    parts = [f"### {title}"]
+    fields = dict(e.get("fields") or {})
+    for key, label in SLOT_FIELDS[e["slot"]]:
+        parts.append(_block(label, fields.pop(key, None)))
+    answer = fields.pop("answer", None)
+    if e.get("prompt_text") and answer and answer.strip():
+        parts.append(f"**Prompt:** {e['prompt_text']}\n{quote(answer)}")
+    for key, text in sorted(fields.items()):
+        parts.append(_block(key.replace("_", " ").capitalize(), text))
+    return [p for p in parts if p]
+
+
+def _habit_item(h: dict, value: float) -> str:
+    if h["kind"] == "boolean":
+        return f"{h['name']} {'✓' if value >= 1 else '✗'}"
+    unit = f" {h['unit']}" if h.get("unit") else ""
+    return f"{h['name']} {_num(value)}/{_num(h['target'])}{unit} {'✓' if value >= h['target'] else '✗'}"
+
+
+def _thought(t: dict, names: dict[str, str]) -> list[str]:
+    parts = ["### Thought record", _block("Situation", t.get("situation")),
+             _block("Automatic thought", t.get("automatic_thought"))]
+    if t.get("emotions"):
+        emos = ", ".join(f"{em['name']} {em['before']}" + (f" → {em['after']}" if em.get("after") is not None else "")
+                         for em in t["emotions"])
+        parts.append(f"**Emotions:** {emos}")
+    if t.get("distortions"):
+        parts.append("**Thinking traps:** " + ", ".join(names.get(d, d) for d in t["distortions"]))
+    for key, label in (("evidence_for", "Evidence for"), ("evidence_against", "Evidence against"),
+                       ("balanced_thought", "Balanced thought")):
+        parts.append(_block(label, t.get(key)))
+    return [p for p in parts if p]
+
+
+def render_markdown(start: str, end: str, entries: list[dict], habits: list[dict], checkins: list[dict],
+                    thoughts: list[dict], distortions: dict[str, str], exported_at: str) -> str:
+    """`habits` includes archived ones; `distortions` maps id -> display name."""
+    by_habit = {h["id"]: h for h in habits}
+    days = sorted({e["date"] for e in entries} | {c["date"] for c in checkins if c["habit_id"] in by_habit}
+                  | {t["date"] for t in thoughts})
+    n = len(days)
+    out = [f"# Journal export: {start} to {end}",
+           f"_Generated {exported_at}. {n} day{'' if n == 1 else 's'} with entries._"]
+    if not days:
+        out.append("_No entries in this range._")
+    for d in days:
+        out.append(f"## {d} ({_date.fromisoformat(d).strftime('%A')})")
+        for slot in ("morning", "evening"):
+            for e in entries:
+                if e["date"] == d and e["slot"] == slot:
+                    out.extend(_entry(e))
+        day_checks = sorted((c for c in checkins if c["date"] == d and c["habit_id"] in by_habit),
+                            key=lambda c: (by_habit[c["habit_id"]]["sort"], by_habit[c["habit_id"]]["name"]))
+        if day_checks:
+            out += ["### Habits", " · ".join(_habit_item(by_habit[c["habit_id"]], c["value"]) for c in day_checks)]
+        for t in thoughts:
+            if t["date"] == d:
+                out.extend(_thought(t, distortions))
+    return "\n\n".join(out) + "\n"

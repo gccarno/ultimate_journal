@@ -80,3 +80,14 @@ def soft_delete(conn: sqlite3.Connection, table: str, id: str) -> bool:
     cur = conn.execute(f"UPDATE {table} SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?",
                        (clock.now_iso(), id))
     return cur.rowcount > 0
+
+
+def restore(conn: sqlite3.Connection, table: str, row: dict[str, Any]) -> None:
+    """Write a backed-up row as-is (keeping id and created_at); marks it dirty with a fresh updated_at."""
+    _check(table)
+    row = dict(row)
+    id, created_at = row.pop("id"), row.pop("created_at")
+    for col in ("updated_at", "deleted", "dirty", "device"):
+        row.pop(col, None)
+    upsert(conn, table, id, row)
+    conn.execute(f"UPDATE {table} SET created_at = ? WHERE id = ?", (created_at, id))
