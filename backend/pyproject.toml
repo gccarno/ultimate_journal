@@ -15,7 +15,7 @@ journal = "app.server:main"
 [dependency-groups]
 dev = [
     "pytest>=8",
-    "httpx2",
+    "httpx>=0.27",
 ]
 
 [build-system]
@@ -28,3 +28,5 @@ packages = ["app"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Starlette suggests the new httpx2 package; we stay on the established httpx.
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
