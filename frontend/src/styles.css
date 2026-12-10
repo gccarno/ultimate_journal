@@ -127,7 +127,8 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 }
 
 .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-.stack > * + * { margin-top: 1.5rem; }
+.stack { display: flex; flex-direction: column; gap: 1.5rem; }
+.stack > * { margin-top: 0; margin-bottom: 0; }
 
 /* ---------- writing fields ---------- */
 
@@ -345,3 +346,4 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 .builtin summary { cursor: pointer; font-weight: 500; }
 
 .export section + section { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.insights .stack { gap: 2.5rem; }

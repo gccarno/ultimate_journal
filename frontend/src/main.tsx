@@ -11,6 +11,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { lightFor, slotForNow } from "./lib/light";
+
+// Paint the right light on first load, before React renders (avoids a dawn-to-dusk fade).
+const slot = new URLSearchParams(location.search).get("slot");
+document.documentElement.dataset.light = lightFor(slot === "morning" || slot === "evening" ? slot : slotForNow());
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 

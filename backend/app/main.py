@@ -5,7 +5,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import entries, export, habits, insights, prompts, thoughts
@@ -36,5 +37,22 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
     for r in (entries.router, prompts.router, habits.router, thoughts.router, export.router, insights.router):
         app.include_router(r)
 
+    if (static_dir / "index.html").is_file():
+        _serve_frontend(app, static_dir)
+
     return app
+
+
+def _serve_frontend(app: FastAPI, static_dir: Path) -> None:
+    """Serve the built SPA: real files as-is, any other non-API path gets index.html (client routing)."""
+    root = static_dir.resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path.startswith("api/") or path == "api":
+            raise HTTPException(404)
+        file = (root / path).resolve()
+        if path and file.is_file() and file.is_relative_to(root):
+            return FileResponse(file)
+        return FileResponse(root / "index.html")
 
