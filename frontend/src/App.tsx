@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from "react-router-dom";
+import ThoughtRecord from "./pages/ThoughtRecord";
 import Today from "./pages/Today";
 
 const Placeholder = ({ name }: { name: string }) => <main className="page"><h1>{name}</h1></main>;
@@ -27,8 +28,8 @@ export default function App() {
       </nav>
       <Routes>
         <Route path="/" element={<Today />} />
-        <Route path="/thought/new" element={<Placeholder name="Thought record" />} />
-        <Route path="/thought/:id" element={<Placeholder name="Thought record" />} />
+        <Route path="/thought/new" element={<ThoughtRecord />} />
+        <Route path="/thought/:id" element={<ThoughtRecord />} />
         <Route path="/habits" element={<Placeholder name="Habits" />} />
         <Route path="/history" element={<Placeholder name="History" />} />
         <Route path="/insights" element={<Placeholder name="Insights" />} />

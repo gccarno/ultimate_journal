@@ -202,3 +202,31 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 
 .thought-link { color: var(--ink-soft); }
 .thought-link a { color: var(--ink); font-weight: 600; }
+
+/* ---------- thought record ---------- */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.step { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.step-n {
+  font: 400 1.5rem/1 var(--serif); color: var(--accent);
+  padding-top: 0.15rem; font-variant-numeric: oldstyle-nums;
+}
+.step-body h2 { font-size: 1.2rem; margin-bottom: 0.2rem; }
+.step-body .field label { font-size: 0.85rem; color: var(--ink-soft); font-weight: 500; }
+
+.emotions { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.emotions li { display: flex; align-items: center; gap: 1rem; padding: 0.3rem 0; flex-wrap: wrap; }
+.slider { display: grid; grid-template-columns: 7rem minmax(8rem, 16rem) 2.5rem; align-items: center; gap: 0.75rem; }
+.slider input { accent-color: var(--accent); }
+.slider output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.slider.unset input { opacity: 0.45; }
+.shift { color: var(--ink-soft); font-size: 0.9rem; }
+
+.traps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.traps li { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
+.trap { border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.9rem; }
+.trap.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.trap-desc { color: var(--ink-soft); font-size: 0.85rem; }
+
+.thought-foot { border-top: 1px solid var(--line); padding-top: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
