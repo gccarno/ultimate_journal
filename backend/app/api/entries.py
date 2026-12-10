@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from app.api.common import DatePath, DateQuery, Slot, not_found, public
-from app.api.deps import get_conn
+from app.api.deps import DB
 from app.core import store
 from app.core.prompts import candidates, last_used
 from app.core.rotation import pick_prompt
@@ -28,7 +28,7 @@ def _entry(conn: sqlite3.Connection, date: str, slot: str) -> dict | None:
 
 
 @router.get("/days/{date}")
-def get_day(date: DatePath, request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def get_day(date: DatePath, request: Request, conn: sqlite3.Connection = DB) -> dict:
     content = request.app.state.content
     out: dict = {"date": date, "suggested": {}}
     for slot in SLOTS:
@@ -40,7 +40,7 @@ def get_day(date: DatePath, request: Request, conn: sqlite3.Connection = Depends
 
 
 @router.put("/entries/{date}/{slot}")
-def save_entry(date: DatePath, slot: Slot, body: EntryIn, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def save_entry(date: DatePath, slot: Slot, body: EntryIn, conn: sqlite3.Connection = DB) -> dict:
     existing = _entry(conn, date, slot)
     if existing:
         prompt_id, prompt_text = existing["prompt_id"], existing["prompt_text"]
@@ -55,7 +55,7 @@ def save_entry(date: DatePath, slot: Slot, body: EntryIn, conn: sqlite3.Connecti
 
 
 @router.delete("/entries/{date}/{slot}", status_code=204)
-def delete_entry(date: DatePath, slot: Slot, conn: sqlite3.Connection = Depends(get_conn)) -> Response:
+def delete_entry(date: DatePath, slot: Slot, conn: sqlite3.Connection = DB) -> Response:
     if not _entry(conn, date, slot):
         raise not_found("entry not found")
     store.soft_delete(conn, "entries", f"{date}_{slot}")
@@ -63,6 +63,6 @@ def delete_entry(date: DatePath, slot: Slot, conn: sqlite3.Connection = Depends(
 
 
 @router.get("/entries")
-def list_entries(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+def list_entries(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = DB) -> list[dict]:
     rows = store.list_rows(conn, "entries", "date BETWEEN ? AND ?", (start, end), order="date, slot DESC")  # "morning" > "evening"
     return [public(r) for r in rows]

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createThought, getThought, listDistortions, updateThought } from "../api";
@@ -13,7 +13,8 @@ export default function ThoughtRecord() {
   usePageLight();
   const { id } = useParams();
   const existing = useQuery({ queryKey: ["thought", id], queryFn: () => getThought(id!), enabled: !!id });
-  if (id && !existing.data) {
+  // Start the form only from data fetched now: a cached copy may predate the last autosave.
+  if (id && !(existing.data && existing.isFetchedAfterMount)) {
     return <main className="page">{existing.isError ? <p role="alert">That thought record wasn't found.</p> : null}</main>;
   }
   return <Form key={id ?? "new"} record={existing.data ?? null} />;
@@ -45,7 +46,9 @@ function Form({ record }: { record: TR | null }) {
   const [newEmotion, setNewEmotion] = useState("");
 
   const create = useMutation({ mutationFn: (v: ThoughtIn) => createThought(v), onSuccess: (r) => navigate(`/thought/${r.id}`, { replace: true }) });
-  const autosave = useAutosave((v: ThoughtIn) => updateThought(record!.id, v));
+  const qc = useQueryClient();
+  const autosave = useAutosave((v: ThoughtIn) =>
+    updateThought(record!.id, v).then((saved) => qc.setQueryData(["thought", saved.id], saved)));
 
   const update = (patch: Partial<ThoughtIn>) => {
     const next = { ...t, ...patch };

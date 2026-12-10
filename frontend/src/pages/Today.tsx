@@ -15,7 +15,9 @@ const STATUS: Record<SaveStatus, string> = { idle: "", pending: "Saving…", sav
 export default function Today() {
   const [params, setParams] = useSearchParams();
   const today = todayLocal();
-  const date = params.get("date") ?? today;
+  // Without ?date= the page stays on the day it was opened, even if you're still writing after midnight.
+  const [openedOn] = useState(todayLocal);
+  const date = params.get("date") ?? openedOn;
   const slot: Slot = params.get("slot") === "evening" ? "evening" : params.get("slot") === "morning" ? "morning" : slotForNow();
   useLight(lightFor(slot));
 
@@ -43,7 +45,8 @@ export default function Today() {
         </div>
       </header>
       {day.isError && <p className="error-banner" role="alert">Couldn't load this day. Is the server running?</p>}
-      {day.data && (
+      {/* Start drafts only from freshly fetched data, never a cached copy that may be stale. */}
+      {day.data && day.isFetchedAfterMount && (
         <SlotForm
           key={`${date}-${slot}`}
           date={date}

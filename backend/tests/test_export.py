@@ -57,7 +57,8 @@ _Generated 2026-12-09T22:00:00.000Z. 1 day with entries._
 
 ### Habits
 
-Meditate ✓ · Read 20/30 pages ✗
+- Meditate ✓
+- Read 20/30 pages ✗
 
 ### Thought record
 

@@ -4,6 +4,7 @@ User text is always written as `> ` blockquotes so a line starting with '#' can'
 
 from __future__ import annotations
 
+import re
 from datetime import date as _date
 
 SLOT_FIELDS = {"morning": [("intention", "Intention")], "evening": [("went_well", "What went well")]}
@@ -11,6 +12,15 @@ SLOT_FIELDS = {"morning": [("intention", "Intention")], "evening": [("went_well"
 
 def quote(text: str) -> str:
     return "\n".join(f"> {line}" if line.strip() else ">" for line in text.strip("\n").split("\n"))
+
+
+_BLOCK_START = re.compile(r"^(#|>|[-*+] |\d+[.)] )")
+
+
+def inline(text: str) -> str:
+    """User text shown inline (names, prompt text): one line, and never read as a heading/quote/list."""
+    one = " ".join(str(text).split())
+    return "\\" + one if _BLOCK_START.match(one) else one
 
 
 def _num(v: float) -> str:
@@ -29,24 +39,24 @@ def _entry(e: dict) -> list[str]:
         parts.append(_block(label, fields.pop(key, None)))
     answer = fields.pop("answer", None)
     if e.get("prompt_text") and answer and answer.strip():
-        parts.append(f"**Prompt:** {e['prompt_text']}\n{quote(answer)}")
+        parts.append(f"**Prompt:** {inline(e['prompt_text'])}\n{quote(answer)}")
     for key, text in sorted(fields.items()):
-        parts.append(_block(key.replace("_", " ").capitalize(), text))
+        parts.append(_block(inline(key.replace("_", " ").capitalize()), text))
     return [p for p in parts if p]
 
 
 def _habit_item(h: dict, value: float) -> str:
     if h["kind"] == "boolean":
-        return f"{h['name']} {'✓' if value >= 1 else '✗'}"
+        return f"{inline(h['name'])} {'✓' if value >= 1 else '✗'}"
     unit = f" {h['unit']}" if h.get("unit") else ""
-    return f"{h['name']} {_num(value)}/{_num(h['target'])}{unit} {'✓' if value >= h['target'] else '✗'}"
+    return f"{inline(h['name'])} {_num(value)}/{_num(h['target'])}{unit} {'✓' if value >= h['target'] else '✗'}"
 
 
 def _thought(t: dict, names: dict[str, str]) -> list[str]:
     parts = ["### Thought record", _block("Situation", t.get("situation")),
              _block("Automatic thought", t.get("automatic_thought"))]
     if t.get("emotions"):
-        emos = ", ".join(f"{em['name']} {em['before']}" + (f" → {em['after']}" if em.get("after") is not None else "")
+        emos = ", ".join(f"{inline(em['name'])} {em['before']}" + (f" → {em['after']}" if em.get("after") is not None else "")
                          for em in t["emotions"])
         parts.append(f"**Emotions:** {emos}")
     if t.get("distortions"):
@@ -77,7 +87,7 @@ def render_markdown(start: str, end: str, entries: list[dict], habits: list[dict
         day_checks = sorted((c for c in checkins if c["date"] == d and c["habit_id"] in by_habit),
                             key=lambda c: (by_habit[c["habit_id"]]["sort"], by_habit[c["habit_id"]]["name"]))
         if day_checks:
-            out += ["### Habits", " · ".join(_habit_item(by_habit[c["habit_id"]], c["value"]) for c in day_checks)]
+            out += ["### Habits", "\n".join(f"- {_habit_item(by_habit[c['habit_id']], c['value'])}" for c in day_checks)]
         for t in thoughts:
             if t["date"] == d:
                 out.extend(_thought(t, distortions))

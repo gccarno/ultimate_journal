@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { exportMarkdown, importJson, jsonBackupUrl, markdownUrl } from "../api";
 import { addDays, todayLocal } from "../lib/dates";
@@ -7,6 +8,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 export default function Export() {
   usePageLight();
+  const qc = useQueryClient();
   const today = todayLocal();
   const [start, setStart] = useState(addDays(today, -6));
   const [end, setEnd] = useState(today);
@@ -37,6 +39,7 @@ export default function Export() {
     if (!file) return;
     try {
       const { imported: n } = await importJson(JSON.parse(await file.text()));
+      await qc.invalidateQueries(); // every cached day, habit and record may have changed
       setRestoreMsg(`Restored ${plural(n.entries, "entry", "entries")}, ${plural(n.habits, "habit")}, ` +
         `${plural(n.checkins, "check-in")}, ${plural(n.thought_records, "thought record")} and ${plural(n.prompts, "custom prompt")}.`);
     } catch (e) {

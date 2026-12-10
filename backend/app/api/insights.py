@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 
 from app.api.common import DateQuery
-from app.api.deps import get_conn
+from app.api.deps import DB
 from app.api.habits import _spec, _values
 from app.core import store
 from app.core.insights import emotion_shift, habit_rate, mood_series, top_distortions
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api", tags=["insights"])
 
 
 @router.get("/insights")
-def insights(start: DateQuery, end: DateQuery, request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def insights(start: DateQuery, end: DateQuery, request: Request, conn: sqlite3.Connection = DB) -> dict:
     rng = ("date BETWEEN ? AND ?", (start, end))
     habits = []
     for h in store.list_rows(conn, "habits", "archived = 0", order="sort, name"):

@@ -3,11 +3,11 @@ from __future__ import annotations
 import sqlite3
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from app.api.common import DateQuery, DateStr, not_found, public
-from app.api.deps import get_conn
+from app.api.deps import DB
 from app.core import store
 
 router = APIRouter(prefix="/api", tags=["thoughts"])
@@ -52,29 +52,29 @@ def distortions(request: Request) -> list[dict]:
 
 
 @router.post("/thought-records")
-def create(body: ThoughtIn, request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def create(body: ThoughtIn, request: Request, conn: sqlite3.Connection = DB) -> dict:
     return public(store.upsert(conn, "thought_records", str(uuid.uuid4()), _values(body, request)))
 
 
 @router.put("/thought-records/{id}")
-def update(id: str, body: ThoughtIn, request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def update(id: str, body: ThoughtIn, request: Request, conn: sqlite3.Connection = DB) -> dict:
     _record(conn, id)
     return public(store.upsert(conn, "thought_records", id, _values(body, request)))
 
 
 @router.get("/thought-records")
-def list_records(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+def list_records(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = DB) -> list[dict]:
     rows = store.list_rows(conn, "thought_records", "date BETWEEN ? AND ?", (start, end), order="date, created_at")
     return [public(r) for r in rows]
 
 
 @router.get("/thought-records/{id}")
-def get_record(id: str, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def get_record(id: str, conn: sqlite3.Connection = DB) -> dict:
     return public(_record(conn, id))
 
 
 @router.delete("/thought-records/{id}", status_code=204)
-def delete(id: str, conn: sqlite3.Connection = Depends(get_conn)) -> Response:
+def delete(id: str, conn: sqlite3.Connection = DB) -> Response:
     _record(conn, id)
     store.soft_delete(conn, "thought_records", id)
     return Response(status_code=204)

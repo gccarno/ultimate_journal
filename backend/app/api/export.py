@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request
+from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import Response
 
 from app.api.common import DateQuery, public
-from app.api.deps import get_conn
+from app.api.deps import DB
 from app.core import clock, store
+from app.core.backup import validate_row
 from app.core.export import render_markdown
 
 router = APIRouter(prefix="/api", tags=["export"])
@@ -16,7 +17,7 @@ EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts")
 
 @router.get("/export/markdown")
 def export_markdown(start: DateQuery, end: DateQuery, request: Request,
-                    conn: sqlite3.Connection = Depends(get_conn)) -> Response:
+                    conn: sqlite3.Connection = DB) -> Response:
     rng = ("date BETWEEN ? AND ?", (start, end))
     text = render_markdown(
         start, end,
@@ -32,7 +33,7 @@ def export_markdown(start: DateQuery, end: DateQuery, request: Request,
 
 
 @router.get("/export/json")
-def export_json(conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def export_json(conn: sqlite3.Connection = DB) -> dict:
     out: dict = {"version": 1, "exported_at": clock.now_iso()}
     for t in EXPORT_TABLES:
         out[t] = [public(r) for r in store.list_rows(conn, t, order="created_at, id")]
@@ -40,15 +41,18 @@ def export_json(conn: sqlite3.Connection = Depends(get_conn)) -> dict:
 
 
 @router.post("/import/json")
-def import_json(dump: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def import_json(request: Request, dump: dict = Body(...), conn: sqlite3.Connection = DB) -> dict:
     if dump.get("version") != 1:
         raise HTTPException(422, "unsupported backup version (expected 1)")
     counts = {}
+    known = set(request.app.state.content.distortion_ids)
     try:
         for t in EXPORT_TABLES:
             rows = dump.get(t) or []
+            if not isinstance(rows, list):
+                raise ValueError(f"{t} must be a list")
             for row in rows:
-                store.restore(conn, t, row)
+                store.restore(conn, t, validate_row(t, row, known))
             counts[t] = len(rows)
     except (ValueError, KeyError, TypeError, sqlite3.Error) as e:
         raise HTTPException(422, f"invalid backup: {e}") from None

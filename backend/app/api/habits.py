@@ -4,11 +4,11 @@ import sqlite3
 import uuid
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field, model_validator
 
 from app.api.common import DatePath, DateQuery, DateStr, not_found, public
-from app.api.deps import get_conn
+from app.api.deps import DB
 from app.core import store
 from app.core.habits import HabitSpec, completion_grid, current_streak, is_met, week_progress
 
@@ -78,19 +78,22 @@ def _habit(conn: sqlite3.Connection, id: str) -> dict:
 
 @router.get("/habits")
 def list_habits(date: DateQuery, include_archived: bool = False,
-                conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
-    rows = store.list_rows(conn, "habits", "" if include_archived else "archived = 0", order="sort, name")
+                conn: sqlite3.Connection = DB) -> list[dict]:
+    # Archived habits stay hidden, except on a day they were checked in (so past days read correctly).
+    where = "" if include_archived else (
+        "archived = 0 OR id IN (SELECT habit_id FROM checkins WHERE date = ? AND deleted = 0)")
+    rows = store.list_rows(conn, "habits", where, () if include_archived else (date,), order="sort, name")
     return [_view(conn, h, date) for h in rows]
 
 
 @router.post("/habits")
-def create_habit(body: HabitIn, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def create_habit(body: HabitIn, conn: sqlite3.Connection = DB) -> dict:
     h = store.upsert(conn, "habits", str(uuid.uuid4()), {**body.model_dump(), "archived": 0})
     return _view(conn, h, body.start_date)
 
 
 @router.patch("/habits/{id}")
-def patch_habit(id: str, body: HabitPatch, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def patch_habit(id: str, body: HabitPatch, conn: sqlite3.Connection = DB) -> dict:
     h = _habit(conn, id)
     merged = {k: h[k] for k in _EDITABLE} | body.model_dump(exclude_unset=True)
     merged["archived"] = int(bool(merged["archived"]))
@@ -103,14 +106,14 @@ def patch_habit(id: str, body: HabitPatch, conn: sqlite3.Connection = Depends(ge
 
 
 @router.delete("/habits/{id}", status_code=204)
-def delete_habit(id: str, conn: sqlite3.Connection = Depends(get_conn)) -> Response:
+def delete_habit(id: str, conn: sqlite3.Connection = DB) -> Response:
     _habit(conn, id)
     store.soft_delete(conn, "habits", id)
     return Response(status_code=204)
 
 
 @router.put("/checkins/{habit_id}/{date}")
-def checkin(habit_id: str, date: DatePath, body: CheckinIn, conn: sqlite3.Connection = Depends(get_conn)) -> dict:
+def checkin(habit_id: str, date: DatePath, body: CheckinIn, conn: sqlite3.Connection = DB) -> dict:
     h = _habit(conn, habit_id)
     store.upsert(conn, "checkins", f"{habit_id}_{date}", {"habit_id": habit_id, "date": date, "value": body.value})
     if date < h["start_date"]:  # back-filled an earlier day: the habit counts from there
@@ -119,7 +122,7 @@ def checkin(habit_id: str, date: DatePath, body: CheckinIn, conn: sqlite3.Connec
 
 
 @router.get("/checkins")
-def list_checkins(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+def list_checkins(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = DB) -> list[dict]:
     rows = store.list_rows(
         conn, "checkins",
         "date BETWEEN ? AND ? AND habit_id IN (SELECT id FROM habits WHERE deleted = 0)",
@@ -128,6 +131,6 @@ def list_checkins(start: DateQuery, end: DateQuery, conn: sqlite3.Connection = D
 
 
 @router.get("/habits/{id}/grid")
-def grid(id: str, start: DateQuery, end: DateQuery, conn: sqlite3.Connection = Depends(get_conn)) -> list[dict]:
+def grid(id: str, start: DateQuery, end: DateQuery, conn: sqlite3.Connection = DB) -> list[dict]:
     h = _habit(conn, id)
     return completion_grid(_spec(h), _values(conn, id), start, end)
