@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
+from app.api import entries, prompts
 from app.core.content import load_content
 from app.core.db import Database
 
@@ -31,6 +32,9 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
     @app.get("/api/health")
     def health() -> dict:
         return {"ok": True}
+
+    for r in (entries.router, prompts.router):
+        app.include_router(r)
 
     return app
 
