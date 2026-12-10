@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS habits ({_COMMON},
     target REAL,
     frequency TEXT NOT NULL CHECK (frequency IN ('daily', 'weekly')),
     per_week INTEGER,
+    start_date TEXT NOT NULL,                -- local YYYY-MM-DD the habit counts from
     archived INTEGER NOT NULL DEFAULT 0,
     sort INTEGER NOT NULL DEFAULT 0
 );
