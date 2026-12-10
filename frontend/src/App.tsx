@@ -1,9 +1,11 @@
 import { NavLink, Route, Routes } from "react-router-dom";
+import Export from "./pages/Export";
 import Habits from "./pages/Habits";
+import History from "./pages/History";
+import Insights from "./pages/Insights";
+import Prompts from "./pages/Prompts";
 import ThoughtRecord from "./pages/ThoughtRecord";
 import Today from "./pages/Today";
-
-const Placeholder = ({ name }: { name: string }) => <main className="page"><h1>{name}</h1></main>;
 
 export const NAV = [
   { to: "/", label: "Today" },
@@ -32,10 +34,10 @@ export default function App() {
         <Route path="/thought/new" element={<ThoughtRecord />} />
         <Route path="/thought/:id" element={<ThoughtRecord />} />
         <Route path="/habits" element={<Habits />} />
-        <Route path="/history" element={<Placeholder name="History" />} />
-        <Route path="/insights" element={<Placeholder name="Insights" />} />
-        <Route path="/prompts" element={<Placeholder name="Prompts" />} />
-        <Route path="/export" element={<Placeholder name="Export" />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/insights" element={<Insights />} />
+        <Route path="/prompts" element={<Prompts />} />
+        <Route path="/export" element={<Export />} />
       </Routes>
     </div>
   );
