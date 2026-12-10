@@ -148,3 +148,57 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 .status { font-size: 0.85rem; color: var(--ink-soft); min-height: 1.2em; }
 .error-banner { color: var(--danger); }
 .empty { color: var(--ink-soft); font-style: italic; font-family: var(--serif); }
+
+/* ---------- today ---------- */
+
+.day-head { margin-bottom: 1.5rem; }
+.day-nav { display: flex; align-items: center; gap: 0.25rem; }
+.day-nav .quiet { font-size: 1.5rem; line-height: 1; padding: 0.1rem 0.5rem; }
+.day-nav .quiet:last-child:not([aria-label]) { font-size: 0.9rem; margin-left: auto; }
+.day-title { margin: 0; font-size: 2rem; }
+.day-sub { margin: 0.1rem 0 0 2.3rem; color: var(--ink-soft); }
+
+.tabs { display: inline-flex; margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.tab { border: 0; border-radius: 999px; background: none; color: var(--ink-soft); padding: 0.35rem 1.1rem; }
+.tab.on { background: var(--ink); color: var(--bg); }
+
+.mood { border: 0; padding: 0; margin: 0; }
+.mood legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; padding: 0; }
+.mood-scale { display: grid; grid-template-columns: repeat(10, minmax(0, 2.6rem)); gap: 0.35rem; }
+.mood-dot {
+  aspect-ratio: 1; padding: 0; justify-content: center; border-radius: 50%;
+  font-variant-numeric: tabular-nums; color: var(--ink-soft);
+}
+.mood-dot.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.mood-ends { display: flex; justify-content: space-between; max-width: calc(10 * 2.6rem + 9 * 0.35rem); font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.25rem; }
+
+/* The day's prompt is the page's one large moment. */
+.prompt-block { padding-top: 0.5rem; }
+.prompt {
+  font: 400 1.6rem/1.35 var(--serif);
+  max-width: 32ch;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+@media (max-width: 560px) { .prompt { font-size: 1.3rem; } }
+
+.habits-today h2 { font-size: 1rem; font-family: var(--sans); }
+.habit-list, .habit-preview { list-style: none; padding: 0; margin: 0; }
+.habit-preview li { padding: 0.3rem 0; display: flex; gap: 0.75rem; align-items: baseline; }
+.habit-goal { color: var(--ink-soft); font-size: 0.9rem; }
+.habit-check {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.55rem 0; border-bottom: 1px solid var(--line);
+}
+.habit-check:last-child { border-bottom: 0; }
+.habit-bool { display: flex; gap: 0.6rem; align-items: center; cursor: pointer; }
+.habit-bool input { width: 1.15rem; height: 1.15rem; accent-color: var(--met); }
+.habit-num { display: flex; gap: 0.6rem; align-items: center; }
+.habit-num input { width: 5rem; }
+.habit-target { color: var(--ink-soft); font-size: 0.9rem; }
+.habit-meta { display: flex; gap: 0.75rem; color: var(--ink-soft); font-size: 0.85rem; }
+.habit-done { color: var(--met); font-weight: 700; }
+.habit-check.met .habit-bool span, .habit-check.met .habit-num label { color: var(--met); }
+
+.thought-link { color: var(--ink-soft); }
+.thought-link a { color: var(--ink); font-weight: 600; }
