@@ -9,3 +9,7 @@ playwright-report/
 .superpowers/
 *.pyc
 frontend/tsconfig.tsbuildinfo
+infra/.terraform/
+infra/*.tfstate*
+infra/terraform.tfvars
+android/app/google-services.json

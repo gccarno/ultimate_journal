@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    // Deleted records stay as markers (deleted: true); no client may remove a doc.
+    match /users/{uid}/{collection}/{id} {
+      allow read, create, update: if isOwner(uid)
+        && collection in ['entries', 'habits', 'checkins', 'thoughtRecords', 'prompts'];
+    }
+  }
+}
