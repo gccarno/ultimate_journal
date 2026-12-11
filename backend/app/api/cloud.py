@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app.cloud.auth import AuthError
 from app.cloud.firestore import FirestoreError
-from app.cloud.service import CloudService, NotConnected
+from app.cloud.service import CloudService, NotConnected, Unreachable
 
 router = APIRouter(prefix="/api/cloud", tags=["cloud"])
 
@@ -35,6 +35,8 @@ def connect(body: SessionIn, request: Request) -> dict:
         return svc.connect(body.idToken, body.refreshToken)
     except AuthError as e:
         raise HTTPException(401, str(e)) from e
+    except Unreachable as e:
+        raise HTTPException(503, str(e)) from e
 
 
 @router.delete("/session", status_code=204)
@@ -53,4 +55,6 @@ def sync(request: Request) -> dict:
         raise HTTPException(401, str(e)) from e
     except FirestoreError as e:
         raise HTTPException(502, str(e)) from e
+    except Unreachable as e:
+        raise HTTPException(503, str(e)) from e
     return {**report.as_dict(), "status": svc.status()}

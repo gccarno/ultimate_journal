@@ -85,6 +85,7 @@ The copy with the later `updatedAt` wins. **On a tie, the local copy stays.** Th
 ## Local state each client keeps
 - A `dirty` flag per row. Set it on every local write, together with a fresh `updatedAt`.
 - One cursor per collection: the largest `syncedAt` received so far.
+- The uid of the account it last synced with. Keep it when the user signs out (see Account switch).
 
 ## Push
 For each collection, push in the order habits, prompts, entries, checkins, thoughtRecords:
@@ -95,12 +96,14 @@ For each collection, push in the order habits, prompts, entries, checkins, thoug
    - **Same `updatedAt`:** just clear dirty.
    - **Doc's `updatedAt` is earlier:** write it with the precondition `updateTime =` the doc's `updateTime`.
 3. Every write sets `syncedAt` to the server time.
-4. Each write succeeds or fails on its own. A failed precondition means another device wrote in between. Leave that row dirty; the next sync settles it by `updatedAt`.
+4. Each write succeeds or fails on its own. A failed precondition means another device wrote in between. Leave that row dirty; the next sync settles it by `updatedAt`. Any other failure, such as permission denied, quota or the service being unavailable, fails the whole sync and is shown to the user.
 5. Clear dirty only where the row's `updatedAt` still equals the value that was pushed (`UPDATE … SET dirty = 0 WHERE id = ? AND updated_at = ?`). An edit made while the sync was running then stays dirty and goes up next time.
 
 ## Pull
 After pushing, for each collection in the same order:
-1. Query `where syncedAt > cursor orderBy syncedAt`. With no cursor yet, get the whole collection.
+1. Query `where syncedAt >= cursor orderBy syncedAt`. With no cursor yet, get the whole collection.
+   Use `>=`, not `>`: another device's commit can land later in the same millisecond as the cursor.
+   The boundary docs come back again, and the merge rule makes them no-ops.
 2. Apply each doc (see Apply).
 3. Set the cursor to the last doc's `syncedAt`.
 
@@ -113,13 +116,19 @@ You will also get back your own writes. The merge rule makes them no-ops.
 - Skip and log a doc that lacks a required field. Don't fail the whole sync.
 
 ## Account switch
-When the signed-in `uid` changes, drop every cursor and mark every row dirty. Everything is then pushed to the new account and its docs are pulled. Signing in again with the same account keeps the cursors.
+On sign-in, compare the new `uid` with the uid **last synced**, which you keep even after a sign-out. If they differ, drop every cursor and mark every row dirty. Everything is then pushed to the new account and its docs are pulled. Signing in again with the same account keeps the cursors, even after a sign-out.
 
 Signing out keeps all local data.
 
 ## What the Android app must do
 - Write `device: "android"` and a fresh `updatedAt` on every local edit, and set `dirty`.
-- Use conditional writes exactly as in Push: `exists = false`, or `updateTime`. Never write blindly.
+- Never write blindly; check before every write. The Android SDK has no `exists`/`updateTime`
+  preconditions and no batch get, so do the Push steps in `runTransaction { … }`: read each dirty
+  row's doc with `transaction.get`, compare `updatedAt`, then `transaction.set` the row or apply the doc.
+  Run one transaction per doc or per small chunk. A transaction that fails, offline or because of
+  contention, leaves those rows dirty for the next sync.
+- Write `updatedAt` with a fixed `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` UTC formatter. Never use
+  `Instant.toString()`, which drops a zero fraction or adds microseconds and breaks the string comparison.
 - Set `syncedAt` with the server timestamp, never a client time.
 - Never delete a doc. Write `deleted: true` instead.
 - Treat a check-in whose habit isn't there yet as normal.

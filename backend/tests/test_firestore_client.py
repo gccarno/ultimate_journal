@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from app.cloud.auth import AuthError, TokenSource, verify
-from app.cloud.firestore import (FAILED_PRECONDITION, OK, Firestore, decode, encode)
+from app.cloud.firestore import FAILED_PRECONDITION, OK, Firestore, FirestoreError, decode, encode
 from tests.fake_firestore import PROJECT, FakeFirestore
 
 
@@ -46,13 +46,15 @@ def test_batch_write_reports_each_write(fake, http):
 def test_delete_is_denied(fake, http):
     fs = client(http)
     fake.phone_write("users/alice/habits/h", {"name": "x"})
-    assert fs.batch_write([Firestore.delete(fs.name("users/alice/habits/h"))]) == [7]
+    with pytest.raises(FirestoreError, match="PERMISSION_DENIED"):
+        fs.batch_write([Firestore.delete(fs.name("users/alice/habits/h"))])
     assert fake.get("users/alice/habits/h") is not None
 
 
 def test_write_under_other_uid_denied(http):
     fs = client(http)
-    assert fs.batch_write([Firestore.set(fs.name("users/bob/habits/h"), {"name": "x"})]) == [7]
+    with pytest.raises(FirestoreError, match="PERMISSION_DENIED"):
+        fs.batch_write([Firestore.set(fs.name("users/bob/habits/h"), {"name": "x"})])
 
 
 def test_query_since(fake, http):
@@ -62,7 +64,8 @@ def test_query_since(fake, http):
     docs = fs.query_since("users/alice", "entries", "syncedAt", None)
     assert [d["name"].rsplit("/", 1)[1] for d in docs] == ["a", "b"]
     last = docs[-1]["fields"]["syncedAt"]["timestampValue"]
-    assert fs.query_since("users/alice", "entries", "syncedAt", last) == []
+    # >= the cursor: the boundary doc comes back (harmless), nothing older does.
+    assert [d["name"].rsplit("/", 1)[1] for d in fs.query_since("users/alice", "entries", "syncedAt", last)] == ["b"]
 
 
 def test_verify_bad_token(http):

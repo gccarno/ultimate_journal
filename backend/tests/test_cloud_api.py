@@ -162,3 +162,47 @@ def test_other_local_port_and_same_site_refused(client):
     assert client.post("/api/cloud/session", json=body, headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
     assert client.post("/api/cloud/session", json=body,
                        headers={"Origin": "http://testserver", "Sec-Fetch-Site": "same-origin"}).status_code == 200
+
+
+def test_sign_out_then_other_account_repushes_everything(client, fake):
+    save_entry(client)
+    connect(client, "alice")
+    client.post("/api/cloud/sync")
+    client.delete("/api/cloud/session")
+    connect(client, "bob")
+    assert client.post("/api/cloud/sync").json()["pushed"]["entries"] == 1
+    assert set(fake.collection("bob", "entries")) == {f"{D}_morning"}
+
+
+def test_sign_out_then_same_account_keeps_cursors(client):
+    save_entry(client)
+    connect(client, "alice")
+    client.post("/api/cloud/sync")
+    client.delete("/api/cloud/session")
+    connect(client, "alice")
+    assert client.post("/api/cloud/sync").json()["pushed"]["entries"] == 0
+
+
+def test_quota_error_502_and_last_error(client, fake):
+    save_entry(client)
+    connect(client)
+    fake.fail_commits = 8
+    assert client.post("/api/cloud/sync").status_code == 502
+    assert client.get("/api/cloud/status").json()["lastError"]
+
+
+def test_offline_sync_503(tmp_path, monkeypatch):
+    def offline(request):
+        raise httpx.ConnectError("getaddrinfo failed", request=request)
+    monkeypatch.setenv("JOURNAL_SYNC_INTERVAL", "0")
+    monkeypatch.setenv("JOURNAL_FIREBASE_API_KEY", "k")
+    monkeypatch.setenv("JOURNAL_FIREBASE_PROJECT", "p")
+    app = create_app(db_path=tmp_path / "o.db", static_dir=tmp_path / "none",
+                     cloud_http=httpx.Client(transport=httpx.MockTransport(offline)))
+    with TestClient(app) as c:
+        with app.state.db.connect() as conn:
+            from app.cloud.auth import save_account
+            save_account(conn, "alice", None, "rt-alice")
+        r = c.post("/api/cloud/sync")
+        assert r.status_code == 503 and "reach" in r.json()["detail"]
+        assert "reach" in c.get("/api/cloud/status").json()["lastError"]

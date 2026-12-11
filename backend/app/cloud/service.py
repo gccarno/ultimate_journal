@@ -21,6 +21,13 @@ class NotConnected(RuntimeError):
     pass
 
 
+class Unreachable(RuntimeError):
+    """Firebase couldn't be reached (offline, DNS, timeout)."""
+
+    def __init__(self) -> None:
+        super().__init__("Can't reach Firebase (offline?)")
+
+
 class CloudService:
     def __init__(self, db: Database, api_key: str | None, project: str | None,
                  auth_domain: str | None = None, app_id: str | None = None,
@@ -51,7 +58,10 @@ class CloudService:
     # --- session -------------------------------------------------------------------------
 
     def connect(self, id_token: str, refresh_token: str) -> dict:
-        who = auth.verify(self.http, self.api_key, id_token)
+        try:
+            who = auth.verify(self.http, self.api_key, id_token)
+        except httpx.HTTPError as e:
+            raise Unreachable() from e
         with self._sync_lock, self.db.connect() as conn:
             auth.save_account(conn, who["uid"], who["email"], refresh_token)
             conn.execute("DELETE FROM sync_meta WHERE key = 'last_error'")
@@ -100,6 +110,10 @@ class CloudService:
             fs = Firestore(self.http, self.project, self._tokens)
             try:
                 report = sync_once(self.db, fs, acct["uid"])
+            except httpx.HTTPError as e:
+                err = Unreachable()
+                set_meta(self.db, "last_error", str(err))
+                raise err from e
             except Exception as e:
                 set_meta(self.db, "last_error", str(e)[:500])
                 raise

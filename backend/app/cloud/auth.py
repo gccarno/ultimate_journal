@@ -58,11 +58,14 @@ class TokenSource:
 
 
 def save_account(conn: sqlite3.Connection, uid: str, email: str | None, refresh_token: str) -> None:
-    """Store the signed-in account. A different uid than before means a different cloud copy,
-    so the sync state is reset and everything is pushed to the new account."""
-    prev = conn.execute("SELECT uid FROM cloud_account").fetchone()
-    if prev and prev["uid"] != uid:
+    """Store the signed-in account. A different uid than the last one synced (even across a
+    sign-out) means a different cloud copy, so the sync state is reset and everything is pushed."""
+    # Compare with the account last synced, which survives signing out (cloud_account doesn't).
+    last = conn.execute("SELECT value FROM sync_meta WHERE key = 'account.uid'").fetchone()
+    if last and last["value"] != uid:
         forget_sync_state(conn)
+    conn.execute("INSERT INTO sync_meta (key, value) VALUES ('account.uid', ?) "
+                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (uid,))
     conn.execute(
         """INSERT INTO cloud_account (id, uid, email, refresh_token, connected_at) VALUES (1, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET uid=excluded.uid, email=excluded.email,

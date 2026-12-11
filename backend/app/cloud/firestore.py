@@ -14,7 +14,9 @@ import httpx
 
 API = "https://firestore.googleapis.com/v1"
 BATCH = 500  # Firestore's per-request write limit
-OK, ALREADY_EXISTS, FAILED_PRECONDITION = 0, 6, 9  # gRPC status codes, one per write
+OK, ALREADY_EXISTS, FAILED_PRECONDITION, ABORTED = 0, 6, 9, 10  # gRPC status codes, one per write
+# Failures about one write's precondition: the others in its chunk may still go through.
+CONFLICTS = {ALREADY_EXISTS, FAILED_PRECONDITION, ABORTED}
 UNKNOWN = 2
 # A rejected commit names the failure in error.status; map it to the gRPC code.
 _STATUS_CODES = {"CANCELLED": 1, "UNKNOWN": 2, "INVALID_ARGUMENT": 3, "DEADLINE_EXCEEDED": 4, "NOT_FOUND": 5,
@@ -138,23 +140,32 @@ class Firestore:
         codes: list[int] = []
         for i in range(0, len(writes), BATCH):
             chunk = writes[i:i + BATCH]
-            code = self._commit(chunk)
+            code = self._check(self._commit(chunk))
             if code == OK:
                 codes += [OK] * len(chunk)
             elif len(chunk) == 1:
                 codes.append(code)
             else:
-                codes += [self._commit([w]) for w in chunk]
+                codes += [self._check(self._commit([w])) for w in chunk]
         return codes
 
+    @staticmethod
+    def _check(code: int) -> int:
+        """Pass through OK and per-write conflicts; anything else (denied by the rules, quota,
+        service trouble) is about the whole sync, so raise instead of retrying write by write."""
+        if code == OK or code in CONFLICTS:
+            return code
+        name = next((k for k, v in _STATUS_CODES.items() if v == code), str(code))
+        raise FirestoreError(f"Firestore refused the write: {name}")
+
     def query_since(self, parent: str, collection: str, field: str, after: str | None) -> list[dict]:
-        """Docs in parent/collection whose `field` (a server timestamp) is > after, oldest first.
-        All writes of one commit share a timestamp and become visible together, so `>` on the
-        largest value seen never skips a document."""
+        """Docs in parent/collection whose `field` (a server timestamp) is >= after, oldest first.
+        `>=`, not `>`: another commit can land later in the same millisecond as the cursor.
+        Re-reading the boundary docs is harmless because applying a doc is idempotent."""
         q: dict = {"from": [{"collectionId": collection}],
                    "orderBy": [{"field": {"fieldPath": field}, "direction": "ASCENDING"}]}
         if after:
-            q["where"] = {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN",
+            q["where"] = {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN_OR_EQUAL",
                                           "value": {"timestampValue": after}}}
         rows = self._post(f"{self.name(parent)}:runQuery", {"structuredQuery": q})
         return [r["document"] for r in rows if "document" in r]

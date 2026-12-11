@@ -18,7 +18,8 @@ PROJECT = "test-project"
 ROOT = f"projects/{PROJECT}/databases/(default)/documents"
 
 
-COMMIT_ERRORS = {6: (409, "ALREADY_EXISTS"), 7: (403, "PERMISSION_DENIED"), 9: (400, "FAILED_PRECONDITION"),
+COMMIT_ERRORS = {6: (409, "ALREADY_EXISTS"), 7: (403, "PERMISSION_DENIED"), 8: (429, "RESOURCE_EXHAUSTED"),
+                 9: (400, "FAILED_PRECONDITION"),
                  14: (503, "UNAVAILABLE")}
 
 
@@ -30,6 +31,8 @@ class FakeFirestore:
         self.refreshes = 0
         # Called inside :commit before the writes apply, to simulate a concurrent edit.
         self.before_commit: Callable[[], None] | None = None
+        # gRPC code every commit fails with (e.g. 8 RESOURCE_EXHAUSTED), to simulate service trouble.
+        self.fail_commits: int | None = None
 
     # --- helpers for tests --------------------------------------------------------------
 
@@ -49,9 +52,10 @@ class FakeFirestore:
         return {n[len(prefix):]: decode_fields(d["fields"]) for n, d in self.docs.items()
                 if n.startswith(prefix) and "/" not in n[len(prefix):]}
 
-    def phone_write(self, p: str, fields: dict) -> None:
-        """Write the way the Android app does: plain fields plus a server-time syncedAt."""
-        t = self.now()
+    def phone_write(self, p: str, fields: dict, at: str | None = None) -> None:
+        """Write the way the Android app does: plain fields plus a server-time syncedAt.
+        `at` forces the server time, e.g. to land in the same millisecond as an earlier commit."""
+        t = at or self.now()
         enc = encode_fields(fields)
         enc["syncedAt"] = {"timestampValue": t}
         old = self.docs.get(self.path(p))
@@ -90,6 +94,9 @@ class FakeFirestore:
             return httpx.Response(403, json={"error": {"code": 403, "status": "PERMISSION_DENIED",
                                                        "message": "Missing or insufficient permissions."}})
         if url.endswith(":commit"):
+            if self.fail_commits is not None:
+                http, status = COMMIT_ERRORS.get(self.fail_commits, (500, "INTERNAL"))
+                return httpx.Response(http, json={"error": {"code": http, "status": status}})
             if self.before_commit:
                 hook, self.before_commit = self.before_commit, None
                 hook()
@@ -145,6 +152,7 @@ class FakeFirestore:
         key = lambda d: d["fields"][field]["timestampValue"]  # noqa: E731 (fixed-width UTC strings sort)
         if "where" in q:
             after = q["where"]["fieldFilter"]["value"]["timestampValue"]
-            docs = [d for d in docs if key(d) > after]
+            op = q["where"]["fieldFilter"]["op"]
+            docs = [d for d in docs if key(d) > after or (op == "GREATER_THAN_OR_EQUAL" and key(d) == after)]
         docs.sort(key=key)
         return [{"document": d, "readTime": self.now()} for d in docs] or [{"readTime": self.now()}]

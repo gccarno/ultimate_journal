@@ -211,3 +211,25 @@ def test_malformed_phone_doc_is_skipped(db, fs, fake):
     report = sync_once(db, fs, "alice")
     assert report.pulled["entries"] == 1 and report.pulled["habits"] == 0
     assert row(db, "habits", "bad") is None
+
+
+def test_doc_in_same_millisecond_as_cursor_is_pulled(db, fs, fake):
+    phone_entry(fake, T1, id="2026-12-08_morning")
+    sync_once(db, fs, "alice")
+    cursor = get_meta(db, "cursor.entries")
+    # Another device's commit lands in the same millisecond, after our read.
+    fake.phone_write("users/alice/entries/2026-12-09_morning", {
+        "id": "2026-12-09_morning", "createdAt": T2, "updatedAt": T2, "deleted": False, "device": "android",
+        "date": "2026-12-09", "slot": "morning", "fields": "{}"}, at=cursor)
+    sync_once(db, fs, "alice")
+    assert row(db, "entries", "2026-12-09_morning") is not None
+
+
+def test_service_failure_raises_and_keeps_rows_dirty(db, fs, fake, at):
+    from app.cloud.firestore import FirestoreError
+    entry(db, at, T1)
+    habit(db, at, T1)
+    fake.fail_commits = 8  # RESOURCE_EXHAUSTED: daily quota
+    with pytest.raises(FirestoreError):
+        sync_once(db, fs, "alice")
+    assert row(db, "entries", "2026-12-09_morning")["dirty"] == 1
