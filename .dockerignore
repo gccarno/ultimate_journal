@@ -1,0 +1,10 @@
+**/node_modules
+**/.venv
+data/
+infra/
+**/.env
+.git
+.superpowers/
+frontend/dist
+**/__pycache__
+android/
