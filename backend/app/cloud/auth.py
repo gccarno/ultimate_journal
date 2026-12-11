@@ -6,10 +6,14 @@ REST reference: https://firebase.google.com/docs/reference/rest/auth"""
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 import time
 
 import httpx
+
+from app.cloud.sync import forget_sync_state
+from app.core import clock
 
 LOOKUP = "https://identitytoolkit.googleapis.com/v1/accounts:lookup"
 REFRESH = "https://securetoken.googleapis.com/v1/token"
@@ -51,3 +55,21 @@ class TokenSource:
                 self._expires = time.time() + int(body.get("expires_in", 3600))
                 self.refresh_token = body.get("refresh_token", self.refresh_token)
             return self._token
+
+
+def save_account(conn: sqlite3.Connection, uid: str, email: str | None, refresh_token: str) -> None:
+    """Store the signed-in account. A different uid than before means a different cloud copy,
+    so the sync state is reset and everything is pushed to the new account."""
+    prev = conn.execute("SELECT uid FROM cloud_account").fetchone()
+    if prev and prev["uid"] != uid:
+        forget_sync_state(conn)
+    conn.execute(
+        """INSERT INTO cloud_account (id, uid, email, refresh_token, connected_at) VALUES (1, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET uid=excluded.uid, email=excluded.email,
+               refresh_token=excluded.refresh_token, connected_at=excluded.connected_at""",
+        (uid, email, refresh_token, clock.now_iso()),
+    )
+
+
+def load_account(conn: sqlite3.Connection) -> sqlite3.Row | None:
+    return conn.execute("SELECT uid, email, refresh_token, connected_at FROM cloud_account").fetchone()

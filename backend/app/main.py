@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
+
+import httpx
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import entries, export, habits, insights, prompts, thoughts
+from app.api import cloud, entries, export, habits, insights, prompts, thoughts
+from app.cloud.service import CloudService
 from app.core.content import load_content
 from app.core.db import Database
 
@@ -17,24 +22,32 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def create_app(content_dir: Path | None = None, db_path: Path | str | None = None,
-               static_dir: Path | None = None) -> FastAPI:
+               static_dir: Path | None = None, cloud_http: httpx.Client | None = None) -> FastAPI:
     content_dir = Path(content_dir or os.environ.get("JOURNAL_CONTENT", REPO_ROOT / "content"))
     db_path = db_path or os.environ.get("JOURNAL_DB", REPO_ROOT / "data" / "journal.db")
     static_dir = Path(static_dir or REPO_ROOT / "frontend" / "dist")
 
-    app = FastAPI(title="Ultimate Journal")
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.cloud.start()
+        yield
+        app.state.cloud.stop()
+
+    app = FastAPI(title="Ultimate Journal", lifespan=lifespan)
     hosts = [h.strip() for h in os.environ.get("JOURNAL_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
     app.state.db = Database(db_path)
     app.state.db.init()
     app.state.content = load_content(content_dir)
+    app.state.cloud = CloudService.from_env(app.state.db, cloud_http)
 
     @app.get("/api/health")
     def health() -> dict:
         return {"ok": True}
 
-    for r in (entries.router, prompts.router, habits.router, thoughts.router, export.router, insights.router):
+    for r in (entries.router, prompts.router, habits.router, thoughts.router, export.router, insights.router,
+              cloud.router):
         app.include_router(r)
 
     if (static_dir / "index.html").is_file():
