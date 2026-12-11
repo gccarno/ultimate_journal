@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from "react-router-dom";
+import { CloudSync } from "./components/CloudSync";
 import Export from "./pages/Export";
 import Habits from "./pages/Habits";
 import History from "./pages/History";
@@ -28,6 +29,7 @@ export default function App() {
             </li>
           ))}
         </ul>
+        <CloudSync />
       </nav>
       <Routes>
         <Route path="/" element={<Today />} />

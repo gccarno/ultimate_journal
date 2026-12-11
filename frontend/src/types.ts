@@ -40,3 +40,15 @@ export interface Insights {
   distortions: { id: string; name: string; count: number }[];
   emotion_shift: { records: number; avg_before: number | null; avg_after: number | null };
 }
+
+export interface CloudStatus {
+  configured: boolean;
+  connected: boolean;
+  email: string | null;
+  lastSync: string | null;
+  lastError: string | null;
+  pending: number;
+  syncing: boolean;
+  firebase: import("./lib/firebase").FirebaseWebConfig | null;
+}
+export interface SyncResult { pushed: Record<string, number>; pulled: Record<string, number>; status: CloudStatus }

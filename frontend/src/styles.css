@@ -87,6 +87,13 @@ h3 { font-size: 1.05rem; }
 .nav a:hover { color: var(--ink); }
 .nav a.active { color: var(--ink); border-bottom: 2px solid var(--accent); }
 
+/* Cloud sync control, at the end of the nav */
+.cloud { margin-left: auto; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;
+  font-size: 0.875rem; color: var(--ink-soft); }
+.cloud button.quiet { font-size: 0.875rem; }
+.cloud-pending { color: var(--ink); }
+.cloud-error { flex-basis: 100%; margin: 0; color: var(--danger); text-align: right; }
+
 .page {
   max-width: calc(var(--measure) + 4rem);
   margin: 0 auto;

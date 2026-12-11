@@ -1,6 +1,6 @@
 import type {
-  Checkin, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Slot,
-  ThoughtIn, ThoughtRecord,
+  Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Slot,
+  SyncResult, ThoughtIn, ThoughtRecord,
 } from "./types";
 
 export class ApiError extends Error {
@@ -68,3 +68,9 @@ export const exportMarkdown = (start: string, end: string) => req<string>("GET",
 export const markdownUrl = (start: string, end: string) => `/api/export/markdown?${q({ start, end })}`;
 export const jsonBackupUrl = "/api/export/json";
 export const importJson = (dump: unknown) => req<{ imported: Record<string, number> }>("POST", "/api/import/json", dump);
+
+// Cloud sync
+export const cloudStatus = () => req<CloudStatus>("GET", "/api/cloud/status");
+export const cloudConnect = (body: { idToken: string; refreshToken: string }) => req<CloudStatus>("POST", "/api/cloud/session", body);
+export const cloudDisconnect = () => req<void>("DELETE", "/api/cloud/session");
+export const cloudSync = () => req<SyncResult>("POST", "/api/cloud/sync");
