@@ -112,6 +112,29 @@ Dockerfile (backend serves the built frontend), CLAUDE.md
 - Then add backend sync and Google sign-in in the web app's UI, and a Dockerfile.
 - Cloud Run, Artifact Registry and Secret Manager are deferred to a later "host it" step.
 
+**Phase 2 decisions (2026-12-10):**
+- **A new, dedicated GCP project** (the user's choice), not mequizme's. Journal data stays isolated.
+- **No Sentry for now** (the user's choice). It can be added later as its own `sentry.tf`.
+- My calls:
+  - **Collections:** `entries`, `habits`, `checkins`, `thoughtRecords`, `prompts` under `users/{uid}/`.
+    - Field names are camelCase.
+    - `fields` and `emotions` are JSON strings; `distortions` is an array of strings.
+    - `createdAt`/`updatedAt` are client ISO strings (UTC, ms, `Z`); `syncedAt` is a server timestamp.
+    - `docs/sync.md` is the contract the Kotlin app follows.
+  - **Rules:** the owner may read, create and update; **delete is denied** (deleted records stay as markers).
+  - **Merge:** the later `updatedAt` wins, and a tie keeps the local copy.
+    - Pushes are conditional on the cloud copy we compared against (`updateTime`, or `exists=false`). If the phone wrote in between, the write fails and the next sync decides again.
+    - A row edited during a sync stays dirty.
+  - **Sync triggers:** right after sign-in, "Sync now", and a background loop every 5 minutes (`JOURNAL_SYNC_INTERVAL`).
+  - **Firebase web config** is served by the backend (`/api/cloud/status`), not baked into the build, so one set of env vars works locally and in Docker.
+    - Env: `JOURNAL_FIREBASE_API_KEY`, `JOURNAL_FIREBASE_PROJECT`, `JOURNAL_FIREBASE_AUTH_DOMAIN`, `JOURNAL_FIREBASE_APP_ID`.
+    - These are read from `backend/.env`, which `scripts/render_env.py` writes from `terraform output`.
+  - **Sign in from `http://localhost:8000`:** Firebase authorizes `localhost` by default but not `127.0.0.1`. The UI says so if you're on `127.0.0.1`.
+  - **Android app:** the Firebase Android app (`com.ultimatejournal.app`) is registered now, so Phase 3 gets its `google-services.json`.
+  - **Dockerfile:** binds `0.0.0.0:8080` via `JOURNAL_HOST`/`JOURNAL_PORT`.
+    - The app itself has no login, so it must not be exposed publicly until the "host it" step adds one.
+    - Docker isn't installed on this machine, so the image build is checked later.
+
 **Phase 3: Android companion.**
 - Built with Kotlin, Compose with Material 3, Room, Hilt, KSP, and Firebase Auth and Firestore, on the same structure as StudyDeck.
 - Offline-first: every edit goes to Room and is marked dirty.
