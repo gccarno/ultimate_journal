@@ -1,19 +1,27 @@
 # Ultimate Journal
 
 Personal journaling + habits + CBT app. Spec: `docs/superpowers/specs/2026-12-09-ultimate-journal-design.md`.
-Phase 1 plan (done): `docs/superpowers/plans/2026-12-09-phase1-web-app.md`. Modeled on the user's mequizme
+Phase 1 plan (done): `docs/superpowers/plans/2026-12-09-phase1-web-app.md`.
+Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync contract: `docs/sync.md`. Modeled on the user's mequizme
 (`C:\Users\gccar\Documents\databricks\mequizme`) + StudyDeck pattern.
 
 ## Layout
 - `backend/` FastAPI + plain sqlite3. `app/core/` pure logic (rotation, habits, export, insights, store),
   `app/api/` one router per area, `create_app()` factory in `app/main.py`.
 - `frontend/` React 18 + TS + Vite + TanStack Query. Pages in `src/pages/`, typed client in `src/api.ts`.
+- `backend/app/cloud/` Firestore sync: `firestore.py` (REST client), `auth.py` (tokens, stored account),
+  `mapping.py` (row ↔ doc), `sync.py` (merge), `service.py` (session + background loop); routes in `app/api/cloud.py`.
+  Tests use `tests/fake_firestore.py` (tokens `good-<uid>` / `rt-<uid>`); no real cloud in tests.
+- `infra/` Terraform for the dedicated Firebase project (local state, gitignored); `scripts/render_env.py`
+  writes `backend/.env` from its outputs.
 - `content/` built-in CBT prompts and thinking traps (JSON).
 
 ## Commands
 - Backend tests: `cd backend && uv run pytest`
 - Frontend tests: `cd frontend && npm test`; build: `npm run build`; e2e: `npm run e2e` (needs a build)
-- Run: `cd backend && uv run journal` (serves `frontend/dist` at http://127.0.0.1:8000)
+- Run: `cd backend && uv run journal` (loads `backend/.env`, serves `frontend/dist` at http://localhost:8000;
+  use `localhost`, Firebase sign-in doesn't allow `127.0.0.1`)
+- Infra: `cd infra && terraform validate`. Never apply without the user's approval.
 
 ## Rules
 - Dates are local `YYYY-MM-DD` and are always sent by the client; the backend never computes "today".
@@ -24,5 +32,10 @@ Phase 1 plan (done): `docs/superpowers/plans/2026-12-09-phase1-web-app.md`. Mode
 - An entry's prompt is pinned on first save; later saves never change it.
 - Prompt rotation and habit streaks are pure functions that Phase 3 ports to Kotlin: keep them deterministic.
 - Markdown export quotes all user text with `> `.
+- Sync (see `docs/sync.md`): the later `updatedAt` wins, a tie keeps local; pushes are conditional; clear `dirty`
+  only where `updated_at` still matches; remote rows are applied by `sync._apply`, never `store.upsert`.
+  No network calls inside a DB transaction. New synced columns must be added to `mapping.COLUMNS` (a test checks).
+- Non-GET requests must be same-origin (middleware in `main.py`); the app has no login, so never expose it publicly.
+- Never commit `backend/.env`, `infra/terraform.tfvars`, `infra/*.tfstate*` or `google-services.json`.
 - UI: the light follows the slot (`data-light="dawn"|"dusk"`); chart colors in `styles.css` were checked
   with the dataviz palette validator; re-validate if you change them.

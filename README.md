@@ -15,7 +15,7 @@ Design: `docs/superpowers/specs/2026-12-09-ultimate-journal-design.md`.
 
 Needs Python 3.11+ with [uv](https://docs.astral.sh/uv/) and Node 20+.
 
-One process (serves the built frontend at http://127.0.0.1:8000):
+One process (serves the built frontend at http://localhost:8000):
 
 ```bash
 cd frontend && npm install && npm run build
@@ -32,16 +32,46 @@ cd frontend && npm run dev        # http://localhost:5173
 Data lives in `data/journal.db` (SQLite). Settings come from environment variables:
 `JOURNAL_DB`, `JOURNAL_CONTENT`, `JOURNAL_ALLOWED_HOSTS` (default `127.0.0.1,localhost`).
 
+## Cloud sync (Phase 2)
+
+Sync is optional and off until you set it up. Your journal is kept in a dedicated Firebase project
+that Terraform creates. Each device signs in with your Google account and can only reach
+`users/<your uid>/` (see `infra/firestore.rules`). The contract the Android app follows is in
+`docs/sync.md`.
+
+1. Set up the cloud once: follow `infra/README.md` (`gcloud projects create`, `terraform apply`,
+   turn on Google sign-in, then `uv run python ../scripts/render_env.py` from `backend/`).
+2. Start the app with `uv run journal` and open **http://localhost:8000**. Firebase allows Google
+   sign-in from `localhost` but not from `127.0.0.1`, so the app shows a link if you're on the other address.
+3. Click **Sign in to sync**. After that it syncs when you sign in, when you click **Sync now**, and every
+   5 minutes in the background (`JOURNAL_SYNC_INTERVAL`, in seconds; `0` turns the background sync off).
+
+`uv run journal` reads `backend/.env` (gitignored); variables already set in the environment win.
+`JOURNAL_HOST` and `JOURNAL_PORT` choose where it listens (default `127.0.0.1:8000`).
+
+To check the live security rules after signing in: `cd backend && uv run python ../scripts/check_rules.py`.
+
+### Docker
+
+```bash
+docker build -t ultimate-journal .
+docker run -p 127.0.0.1:8080:8080 -v journal-data:/data --env-file backend/.env ultimate-journal
+```
+
+**The app has no login of its own.** Anyone who can reach it can read the journal, so publish the
+port on `127.0.0.1` only. Hosting it (e.g. Cloud Run) has to wait until a login is added.
+
 ## Tests
 
 ```bash
 cd backend && uv run pytest                           # API and core logic
 cd frontend && npm test                               # components and pages
 cd frontend && npm run build && npm run e2e           # a full day in a real browser
+cd infra && terraform init -backend=false && terraform validate
 ```
 
 ## Roadmap
 
-1. **Local web app** (this): done.
-2. **Cloud**: Terraform for a Firebase project (Firestore, Google sign-in, rules), web sync, Dockerfile.
+1. **Local web app**: done.
+2. **Cloud** (built; provisioning is a manual step): Terraform for a Firebase project (Firestore, Google sign-in, rules), web sync, Dockerfile.
 3. **Android**: Kotlin + Compose + Room, offline-first, syncs through Firestore.
