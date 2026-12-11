@@ -142,3 +142,15 @@ def test_background_loop_survives_revoked_token(tmp_path, fake):
     svc.stop()
     thread.join(1)
     assert not thread.is_alive()
+
+
+def test_cross_site_writes_refused(client):
+    evil = {"Origin": "https://evil.example"}
+    r = client.post("/api/cloud/session", json={"idToken": "good-mallory", "refreshToken": "rt-mallory"}, headers=evil)
+    assert r.status_code == 403
+    assert client.get("/api/cloud/status").json()["connected"] is False
+    assert client.put(f"/api/entries/{D}/morning", json={"fields": {}}, headers=evil).status_code == 403
+    assert client.get("/api/cloud/status", headers=evil).status_code == 200
+    ok = {"Origin": "http://testserver"}
+    assert connect(client).status_code == 200
+    assert client.post("/api/cloud/sync", headers=ok).status_code == 200

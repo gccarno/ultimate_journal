@@ -9,8 +9,10 @@ from pathlib import Path
 
 import httpx
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import cloud, entries, export, habits, insights, prompts, thoughts
@@ -36,6 +38,17 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
     app = FastAPI(title="Ultimate Journal", lifespan=lifespan)
     hosts = [h.strip() for h in os.environ.get("JOURNAL_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
+    @app.middleware("http")
+    async def same_origin_writes(request: Request, call_next):
+        """Refuse state-changing requests sent by another site open in the same browser
+        (e.g. one trying to bind the journal to its own cloud account)."""
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            origin = request.headers.get("origin")
+            cross = request.headers.get("sec-fetch-site") == "cross-site"
+            if cross or (origin and urlsplit(origin).hostname not in hosts):
+                return JSONResponse({"detail": "Cross-site request refused"}, status_code=403)
+        return await call_next(request)
 
     app.state.db = Database(db_path)
     app.state.db.init()
