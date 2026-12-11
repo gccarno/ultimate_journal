@@ -67,7 +67,19 @@ CREATE TABLE IF NOT EXISTS prompts ({_COMMON},
 );
 """
 
-SCHEMA_VERSION = 1
+# v2: sync bookkeeping. Kept apart from SCHEMA, which is the v1 (Phase 1) tables.
+SYNC_SCHEMA = """
+CREATE TABLE IF NOT EXISTS sync_meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS cloud_account (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    uid TEXT NOT NULL,
+    email TEXT,
+    refresh_token TEXT NOT NULL,
+    connected_at TEXT NOT NULL
+);
+"""
+
+SCHEMA_VERSION = 2
 
 
 class Database:
@@ -94,5 +106,5 @@ class Database:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode = WAL")  # readers don't block the writer
-            conn.executescript(SCHEMA)
+            conn.executescript(SCHEMA + SYNC_SCHEMA)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
