@@ -45,8 +45,9 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
         (e.g. one trying to bind the journal to its own cloud account)."""
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             origin = request.headers.get("origin")
-            cross = request.headers.get("sec-fetch-site") == "cross-site"
-            if cross or (origin and urlsplit(origin).hostname not in hosts):
+            site = request.headers.get("sec-fetch-site")
+            if (site and site not in ("same-origin", "none")) or (
+                    origin and urlsplit(origin).netloc != request.headers.get("host")):
                 return JSONResponse({"detail": "Cross-site request refused"}, status_code=403)
         return await call_next(request)
 

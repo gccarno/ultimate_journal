@@ -154,3 +154,11 @@ def test_cross_site_writes_refused(client):
     ok = {"Origin": "http://testserver"}
     assert connect(client).status_code == 200
     assert client.post("/api/cloud/sync", headers=ok).status_code == 200
+
+
+def test_other_local_port_and_same_site_refused(client):
+    body = {"idToken": "good-mallory", "refreshToken": "rt-mallory"}
+    assert client.post("/api/cloud/session", json=body, headers={"Origin": "http://testserver:3000"}).status_code == 403
+    assert client.post("/api/cloud/session", json=body, headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
+    assert client.post("/api/cloud/session", json=body,
+                       headers={"Origin": "http://testserver", "Sec-Fetch-Site": "same-origin"}).status_code == 200
