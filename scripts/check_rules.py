@@ -45,7 +45,7 @@ def main() -> int:
         root = f"{API}/projects/{project}/databases/(default)/documents"
         checks = [
             ("read another user's entries is refused", "GET", f"{root}/users/someone-else/entries", 403),
-            ("delete one of your own docs is refused", "DELETE", f"{root}/users/{uid}/entries/__rules_check__", 403),
+            ("delete one of your own docs is refused", "DELETE", f"{root}/users/{uid}/entries/rules-check-nonexistent", 403),
             ("read your own entries is allowed", "GET", f"{root}/users/{uid}/entries?pageSize=1", 200),
         ]
         failed = 0
