@@ -11,5 +11,6 @@ playwright-report/
 frontend/tsconfig.tsbuildinfo
 infra/.terraform/
 infra/*.tfstate*
+infra/tfplan
 infra/terraform.tfvars
 android/app/google-services.json
