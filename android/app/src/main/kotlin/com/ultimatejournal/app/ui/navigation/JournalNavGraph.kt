@@ -1,7 +1,6 @@
 package com.ultimatejournal.app.ui.navigation
 
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ultimatejournal.app.core.Slot
+import com.ultimatejournal.app.ui.settings.SettingsScreen
 import com.ultimatejournal.app.ui.theme.JournalTheme
 import com.ultimatejournal.app.ui.thought.ThoughtEditorScreen
 import com.ultimatejournal.app.ui.thought.ThoughtListScreen
@@ -58,8 +58,7 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                         navArgument("entryId") { type = NavType.StringType; defaultValue = "" },
                     ),
                 ) { ThoughtEditorScreen(onDone = { nav.popBackStack() }) }
-                // Placeholder: Task 9 replaces this.
-                composable(Routes.SETTINGS) { Text("Settings") }
+                composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
             }
         }
     }
