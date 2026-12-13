@@ -1,0 +1,96 @@
+package com.ultimatejournal.app.data
+
+import com.ultimatejournal.app.core.Dates
+import com.ultimatejournal.app.core.Habits
+import com.ultimatejournal.app.core.HabitSpec
+import com.ultimatejournal.app.core.Prompt
+import com.ultimatejournal.app.core.Rotation
+import com.ultimatejournal.app.core.Slot
+import com.ultimatejournal.app.core.Timestamps
+import java.time.Clock
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+
+data class HabitRow(val habit: HabitEntity, val value: Double?, val streak: Int, val week: Pair<Int, Int>)
+
+data class DayState(val entry: EntryEntity?, val suggestedPrompt: Prompt?, val habits: List<HabitRow>)
+
+@Singleton
+class JournalRepository @Inject constructor(
+    private val dao: JournalDao,
+    private val content: ContentRepository,
+    private val clock: Clock,
+) {
+    private val _localEdits = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits after every local write; Task 6 schedules a sync from it. */
+    val localEdits: SharedFlow<Unit> = _localEdits.asSharedFlow()
+
+    private fun now() = Timestamps.now(clock)
+
+    private suspend fun suggest(date: String, slot: Slot): Prompt? {
+        val custom = dao.activeCustomPrompts(slot.key).map { Prompt(it.id, it.text, it.slot, it.technique, builtin = false) }
+        val candidates = content.prompts.filter { it.slot == slot.key } + custom
+        return Rotation.pick(candidates, dao.lastUsed(slot.key).associate { it.promptId to it.lastDate }, date)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun day(date: String, slot: Slot): Flow<DayState> {
+        val entryFlow = dao.entry("${date}_${slot.key}").map { e -> e?.takeIf { !it.deleted } }
+        val habitsFlow = dao.activeHabits().flatMapLatest { habits ->
+            if (habits.isEmpty()) {
+                flowOf(habits to emptyList())
+            } else {
+                dao.checkinsFor(habits.map { it.id }, "0000-01-01", date).map { habits to it }
+            }
+        }
+        return combine(entryFlow, habitsFlow) { entry, (habits, checkins) ->
+            val byHabit = checkins.groupBy { it.habitId }
+            val rows = habits.map { h ->
+                val values = byHabit[h.id].orEmpty().associate { it.date to it.value }
+                val spec = HabitSpec(h.kind, h.target, h.frequency, h.perWeek, h.startDate)
+                HabitRow(h, values[date], Habits.currentStreak(spec, values, date), Habits.weekProgress(spec, values, date))
+            }
+            Triple(entry, rows, entry == null)
+        }.map { (entry, rows, needsPrompt) ->
+            DayState(entry, if (needsPrompt) suggest(date, slot) else null, rows)
+        }
+    }
+
+    suspend fun saveEntry(date: String, slot: Slot, mood: Int?, fields: Map<String, String>) {
+        val existing = dao.entryOnce("${date}_${slot.key}")
+        val suggested = if (existing == null || existing.deleted) suggest(date, slot) else null
+        dao.upsert(WriteRules.entry(existing, date, slot, mood, fields, suggested, now()))
+        _localEdits.tryEmit(Unit)
+    }
+
+    suspend fun checkIn(habitId: String, date: String, value: Double) {
+        val habit = dao.habitOnce(habitId) ?: return
+        val (checkin, moved) = WriteRules.checkin(habit, date, value, now())
+        val prior = dao.checkinOnce(checkin.id) // an update keeps the original created_at
+        dao.upsert(if (prior != null) checkin.copy(createdAt = prior.createdAt) else checkin)
+        moved?.let { dao.upsert(it) }
+        _localEdits.tryEmit(Unit)
+    }
+
+    suspend fun saveThought(id: String?, input: ThoughtInput): String {
+        val existing = id?.let { dao.thoughtRecord(it) }
+        val record = WriteRules.thoughtRecord(existing, input, now()) { UUID.randomUUID().toString() }
+        dao.upsert(record)
+        _localEdits.tryEmit(Unit)
+        return record.id
+    }
+
+    fun recentThoughts(today: String): Flow<List<ThoughtRecordEntity>> =
+        dao.thoughtRecordsSince(Dates.shift(today, -30))
+}

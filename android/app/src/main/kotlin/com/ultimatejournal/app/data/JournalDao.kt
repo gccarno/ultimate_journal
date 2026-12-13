@@ -1,0 +1,60 @@
+package com.ultimatejournal.app.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+data class PromptUse(
+    @ColumnInfo(name = "prompt_id") val promptId: String,
+    @ColumnInfo(name = "last_date") val lastDate: String,
+)
+
+@Dao
+interface JournalDao {
+    @Query("SELECT * FROM entries WHERE id = :id")
+    fun entry(id: String): Flow<EntryEntity?>
+
+    @Query("SELECT * FROM entries WHERE id = :id")
+    suspend fun entryOnce(id: String): EntryEntity?
+
+    @Query("SELECT * FROM habits WHERE deleted = 0 AND archived = 0 ORDER BY sort, created_at")
+    fun activeHabits(): Flow<List<HabitEntity>>
+
+    @Query("SELECT * FROM habits WHERE id = :id AND deleted = 0")
+    suspend fun habitOnce(id: String): HabitEntity?
+
+    @Query(
+        "SELECT * FROM checkins WHERE deleted = 0 AND habit_id IN (:habitIds) AND date BETWEEN :from AND :to",
+    )
+    fun checkinsFor(habitIds: List<String>, from: String, to: String): Flow<List<CheckinEntity>>
+
+    @Query("SELECT * FROM checkins WHERE id = :id")
+    suspend fun checkinOnce(id: String): CheckinEntity?
+
+    @Query("SELECT * FROM thought_records WHERE deleted = 0 AND date >= :date ORDER BY date DESC, created_at DESC")
+    fun thoughtRecordsSince(date: String): Flow<List<ThoughtRecordEntity>>
+
+    @Query("SELECT * FROM thought_records WHERE id = :id")
+    suspend fun thoughtRecord(id: String): ThoughtRecordEntity?
+
+    @Query("SELECT * FROM prompts WHERE deleted = 0 AND active = 1 AND slot = :slot")
+    suspend fun activeCustomPrompts(slot: String): List<PromptEntity>
+
+    @Query(
+        "SELECT prompt_id, MAX(date) AS last_date FROM entries " +
+            "WHERE slot = :slot AND deleted = 0 AND prompt_id IS NOT NULL GROUP BY prompt_id",
+    )
+    suspend fun lastUsed(slot: String): List<PromptUse>
+
+    @Upsert suspend fun upsert(entry: EntryEntity)
+
+    @Upsert suspend fun upsert(habit: HabitEntity)
+
+    @Upsert suspend fun upsert(checkin: CheckinEntity)
+
+    @Upsert suspend fun upsert(record: ThoughtRecordEntity)
+
+    @Upsert suspend fun upsert(prompt: PromptEntity)
+}
