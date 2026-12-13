@@ -14,6 +14,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ultimatejournal.app.core.Slot
 import com.ultimatejournal.app.ui.theme.JournalTheme
+import com.ultimatejournal.app.ui.thought.ThoughtEditorScreen
+import com.ultimatejournal.app.ui.thought.ThoughtListScreen
 import com.ultimatejournal.app.ui.today.TodayScreen
 
 object Routes {
@@ -42,15 +44,21 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                         onOpenThoughtRecord = { nav.navigate(Routes.thought(entryId = it)) },
                     )
                 }
-                // Placeholders: Tasks 8 and 9 replace these.
-                composable(Routes.THOUGHTS) { Text("Thought records") }
+                composable(Routes.THOUGHTS) {
+                    ThoughtListScreen(
+                        onBack = { nav.popBackStack() },
+                        onNew = { nav.navigate(Routes.thought()) },
+                        onOpen = { nav.navigate(Routes.thought(id = it)) },
+                    )
+                }
                 composable(
                     Routes.THOUGHT,
                     arguments = listOf(
                         navArgument("id") { type = NavType.StringType; defaultValue = "" },
                         navArgument("entryId") { type = NavType.StringType; defaultValue = "" },
                     ),
-                ) { Text("Thought record") }
+                ) { ThoughtEditorScreen(onDone = { nav.popBackStack() }) }
+                // Placeholder: Task 9 replaces this.
                 composable(Routes.SETTINGS) { Text("Settings") }
             }
         }

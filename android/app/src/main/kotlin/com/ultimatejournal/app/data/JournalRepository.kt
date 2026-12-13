@@ -83,6 +83,8 @@ class JournalRepository @Inject constructor(
         _localEdits.tryEmit(Unit)
     }
 
+    suspend fun thoughtRecord(id: String): ThoughtRecordEntity? = dao.thoughtRecord(id)?.takeIf { !it.deleted }
+
     suspend fun saveThought(id: String?, input: ThoughtInput): String {
         val existing = id?.let { dao.thoughtRecord(it) }
         val record = WriteRules.thoughtRecord(existing, input, now()) { UUID.randomUUID().toString() }
