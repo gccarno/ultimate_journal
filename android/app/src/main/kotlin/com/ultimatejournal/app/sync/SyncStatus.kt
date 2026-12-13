@@ -14,11 +14,15 @@ import kotlinx.coroutines.flow.Flow
 @Singleton
 class SyncStatus @Inject constructor(
     private val local: LocalStore,
-    dao: JournalDao,
+    private val dao: JournalDao,
     private val clock: Clock,
 ) {
     /** Number of rows (all tables) waiting to be pushed. */
     val pending: Flow<Int> = dao.pendingCount()
+
+    suspend fun pendingNow(): Int = pendingOnce()
+
+    private val pendingOnce: suspend () -> Int = { dao.pendingCountOnce() }
 
     suspend fun lastSync(): String? = local.meta(LAST_SYNC)
 

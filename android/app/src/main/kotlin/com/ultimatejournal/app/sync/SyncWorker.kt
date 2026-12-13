@@ -27,7 +27,9 @@ class SyncWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val uid = auth.user.value?.uid ?: return Result.success()
         return try {
-            mutex.withLock { engine.syncOnce(uid) }
+            mutex.withLock {
+                syncUntilClean(MAX_PASSES, status::pendingNow) { engine.syncOnce(uid) }
+            }
             status.recordSuccess()
             Result.success()
         } catch (e: CancellationException) {
@@ -45,9 +47,19 @@ class SyncWorker @AssistedInject constructor(
     }
 
     companion object {
+        const val MAX_PASSES = 3
         private val mutex = Mutex()
         private val TRANSIENT = setOf(
             Code.UNAVAILABLE, Code.DEADLINE_EXCEEDED, Code.ABORTED, Code.RESOURCE_EXHAUSTED, Code.CANCELLED,
         )
     }
+}
+
+/** Runs [once], repeating while edits made during the sync left rows dirty, at most [maxPasses] times in total. */
+suspend fun syncUntilClean(maxPasses: Int, pending: suspend () -> Int, once: suspend () -> Unit) {
+    var passes = 0
+    do {
+        once()
+        passes++
+    } while (passes < maxPasses && pending() > 0)
 }
