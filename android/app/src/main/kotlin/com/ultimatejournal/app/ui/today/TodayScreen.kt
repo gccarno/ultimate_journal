@@ -1,0 +1,148 @@
+package com.ultimatejournal.app.ui.today
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ultimatejournal.app.core.Slot
+import com.ultimatejournal.app.data.HabitRow
+import com.ultimatejournal.app.ui.components.DictationField
+import com.ultimatejournal.app.ui.components.MoodPicker
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TodayScreen(
+    requestedSlot: Slot?,
+    onSlot: (Slot) -> Unit,
+    onThoughts: () -> Unit,
+    onSettings: () -> Unit,
+    onOpenThoughtRecord: (entryId: String) -> Unit,
+    vm: TodayViewModel = hiltViewModel(),
+) {
+    val ui by vm.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(requestedSlot) { requestedSlot?.let(vm::setSlot) }
+    LaunchedEffect(ui.slot) { onSlot(ui.slot) }
+
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) vm.flush() }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Ultimate Journal") },
+                actions = {
+                    IconButton(onClick = onThoughts) { Icon(Icons.Filled.Psychology, contentDescription = "Thought records") }
+                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = vm::prevDay) { Text("‹") }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        if (ui.date == ui.today) "Today" else "Past day",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(LocalDate.parse(ui.date).format(LONG_DATE), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = vm::nextDay, enabled = ui.canGoForward) { Text("›") }
+            }
+            TabRow(selectedTabIndex = ui.slot.ordinal) {
+                Tab(selected = ui.slot == Slot.MORNING, onClick = { vm.setSlot(Slot.MORNING) }, text = { Text("Morning") })
+                Tab(selected = ui.slot == Slot.EVENING, onClick = { vm.setSlot(Slot.EVENING) }, text = { Text("Evening") })
+            }
+            Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                MoodPicker(ui.mood, vm::onMood)
+                val evening = ui.slot == Slot.EVENING
+                if (!evening) {
+                    DictationField("Intention", ui.fields["intention"].orEmpty(), { vm.onField("intention", it) }, multiline = false)
+                } else {
+                    Habits(ui.day?.habits.orEmpty(), editable = true, vm = vm)
+                    DictationField("What went well", ui.fields["went_well"].orEmpty(), { vm.onField("went_well", it) }, multiline = true)
+                }
+                ui.promptText?.let { prompt ->
+                    Text(prompt, style = MaterialTheme.typography.titleMedium)
+                    DictationField("Your answer", ui.fields["answer"].orEmpty(), { vm.onField("answer", it) }, multiline = true)
+                }
+                if (!evening) Habits(ui.day?.habits.orEmpty(), editable = false, vm = vm)
+                if (evening) {
+                    Text("Had a hard moment today?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(onClick = { onOpenThoughtRecord("${ui.date}_evening") }) { Text("Open a thought record") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Habits(rows: List<HabitRow>, editable: Boolean, vm: TodayViewModel) {
+    if (rows.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(if (editable) "Habits" else "Today's habits", style = MaterialTheme.typography.titleMedium)
+        rows.forEach { row ->
+            val h = row.habit
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (editable && h.kind != "numeric") {
+                    Checkbox(checked = (row.value ?: 0.0) > 0.0, onCheckedChange = { vm.toggle(h.id) })
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(h.name)
+                    Text(
+                        TodayLogic.habitLabel(row),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (editable && h.kind == "numeric") {
+                    OutlinedButton(onClick = { vm.step(h.id, -1.0) }) { Text("−") }
+                    Text(TodayLogic.number(row.value ?: 0.0), Modifier.padding(horizontal = 12.dp))
+                    Button(onClick = { vm.step(h.id, 1.0) }) { Text("+") }
+                }
+            }
+        }
+    }
+}
