@@ -48,6 +48,13 @@ interface JournalDao {
     )
     suspend fun lastUsed(slot: String): List<PromptUse>
 
+    @Query(
+        "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
+            "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1)",
+    )
+    fun pendingCount(): Flow<Int>
+
     @Upsert suspend fun upsert(entry: EntryEntity)
 
     @Upsert suspend fun upsert(habit: HabitEntity)
