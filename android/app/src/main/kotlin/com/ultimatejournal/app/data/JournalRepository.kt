@@ -67,10 +67,10 @@ class JournalRepository @Inject constructor(
         }
     }
 
-    suspend fun saveEntry(date: String, slot: Slot, mood: Int?, fields: Map<String, String>) {
+    /** [prompt] is the suggestion the UI displayed (DayState.suggestedPrompt); it is pinned only on first save or revive. */
+    suspend fun saveEntry(date: String, slot: Slot, mood: Int?, fields: Map<String, String>, prompt: Prompt?) {
         val existing = dao.entryOnce("${date}_${slot.key}")
-        val suggested = if (existing == null || existing.deleted) suggest(date, slot) else null
-        dao.upsert(WriteRules.entry(existing, date, slot, mood, fields, suggested, now()))
+        dao.upsert(WriteRules.entry(existing, date, slot, mood, fields, prompt, now()))
         _localEdits.tryEmit(Unit)
     }
 
