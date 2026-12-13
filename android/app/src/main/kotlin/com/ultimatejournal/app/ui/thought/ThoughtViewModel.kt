@@ -37,6 +37,7 @@ data class ThoughtForm(
     val balancedThought: String = "",
     val loading: Boolean = false,
     val saved: Boolean = false,
+    val saving: Boolean = false,
 )
 
 @HiltViewModel
@@ -46,30 +47,34 @@ class ThoughtViewModel @Inject constructor(
     clock: Clock,
     handle: SavedStateHandle,
 ) : ViewModel() {
-    private val id: String? = handle.get<String>("id")?.takeIf { it.isNotBlank() }
+    private val existingId: String? = handle.get<String>("id")?.takeIf { it.isNotBlank() }
+    // A new record's id is fixed up front so repeated saves update one record.
+    private val id: String = existingId ?: java.util.UUID.randomUUID().toString()
+    private var preserved: List<String> = emptyList()
     private val entryId: String? = handle.get<String>("entryId")?.takeIf { it.isNotBlank() }
     val distortionList: List<Distortion> = content.distortions
     private val known = distortionList.map { it.id }.toSet()
 
     private val _form = MutableStateFlow(
-        ThoughtForm(date = LocalDate.now(clock.withZone(ZoneId.systemDefault())).toString(), entryId = entryId, loading = id != null),
+        ThoughtForm(date = LocalDate.now(clock.withZone(ZoneId.systemDefault())).toString(), entryId = entryId, loading = existingId != null),
     )
     val form: StateFlow<ThoughtForm> = _form.asStateFlow()
 
     init {
         // Load once; later DB emissions never overwrite in-progress edits.
-        if (id != null) viewModelScope.launch {
-            val r = repo.thoughtRecord(id)
+        if (existingId != null) viewModelScope.launch {
+            val r = runCatching { repo.thoughtRecord(existingId) }.getOrNull()
             _form.update { cur ->
                 if (r == null) cur.copy(loading = false) else {
-                    val emotions = Json.decodeFromString<List<Emotion>>(r.emotions)
-                    val ids = Json.decodeFromString(ListSerializer(String.serializer()), r.distortions)
+                    val emotions = ThoughtLogic.decodeEmotions(r.emotions)
+                    val ids = ThoughtLogic.decodeIds(r.distortions)
+                    preserved = ids.filter { it !in known }
                     cur.copy(
                         date = r.date, entryId = r.entryId, situation = r.situation,
                         automaticThought = r.automaticThought,
                         emotions = emotions.map { EmotionRow(it.name, it.before.toString(), it.after?.toString().orEmpty()) }
                             .ifEmpty { listOf(EmotionRow()) },
-                        distortions = ids, evidenceFor = r.evidenceFor, evidenceAgainst = r.evidenceAgainst,
+                        distortions = ids.filter { it in known }, evidenceFor = r.evidenceFor, evidenceAgainst = r.evidenceAgainst,
                         balancedThought = r.balancedThought, loading = false,
                     )
                 }
@@ -93,19 +98,24 @@ class ThoughtViewModel @Inject constructor(
         }
         return ThoughtInput(
             date = f.date, entryId = f.entryId, situation = f.situation, automaticThought = f.automaticThought,
-            emotions = emotions, distortions = ThoughtLogic.knownDistortions(f.distortions, known),
+            emotions = emotions, distortions = ThoughtLogic.knownDistortions(f.distortions, known, preserved),
             evidenceFor = f.evidenceFor, evidenceAgainst = f.evidenceAgainst, balancedThought = f.balancedThought,
         )
     }
 
-    fun canSave(f: ThoughtForm): Boolean = !f.loading && input(f)?.let(ThoughtLogic::canSave) == true
+    fun canSave(f: ThoughtForm): Boolean = !f.loading && !f.saving && input(f)?.let(ThoughtLogic::canSave) == true
 
     fun save() {
         val f = _form.value
-        val input = input(f)?.takeIf { !f.loading && ThoughtLogic.canSave(it) } ?: return
+        val input = input(f)?.takeIf { !f.loading && !f.saving && ThoughtLogic.canSave(it) } ?: return
+        _form.update { it.copy(saving = true) }
         viewModelScope.launch {
-            repo.saveThought(id, input)
-            _form.update { it.copy(saved = true) }
+            try {
+                repo.saveThought(id, input)
+                _form.update { it.copy(saved = true) }
+            } catch (e: Exception) {
+                _form.update { it.copy(saving = false) }
+            }
         }
     }
 }

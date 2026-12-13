@@ -31,4 +31,16 @@ class ThoughtLogicTest {
         listOf("labeling", "mind_reading"),
         ThoughtLogic.knownDistortions(listOf("labeling", "bogus", "mind_reading"), setOf("labeling", "mind_reading")),
     )
+
+    @Test fun preservedUnknownIdsKeptAfterKnown() = assertEquals(
+        listOf("labeling", "future_thing"),
+        ThoughtLogic.knownDistortions(listOf("labeling", "bogus"), setOf("labeling"), listOf("future_thing", "labeling")),
+    )
+
+    @Test fun corruptJsonFallsBackToEmpty() {
+        assertEquals(emptyList<Emotion>(), ThoughtLogic.decodeEmotions("not json"))
+        assertEquals(emptyList<String>(), ThoughtLogic.decodeIds("{\"a\":1}"))
+        assertEquals(listOf("a"), ThoughtLogic.decodeIds("[\"a\"]"))
+        assertEquals(listOf(Emotion("x", 5, null)), ThoughtLogic.decodeEmotions("[{\"name\":\"x\",\"before\":5}]"))
+    }
 }

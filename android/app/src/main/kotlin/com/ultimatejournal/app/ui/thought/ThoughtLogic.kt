@@ -1,6 +1,10 @@
 package com.ultimatejournal.app.ui.thought
 
+import com.ultimatejournal.app.data.Emotion
 import com.ultimatejournal.app.data.ThoughtInput
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 
 object ThoughtLogic {
     fun canSave(input: ThoughtInput): Boolean =
@@ -15,6 +19,16 @@ object ThoughtLogic {
         return t.toInt().takeIf { it in 0..100 }
     }
 
-    fun knownDistortions(selected: List<String>, known: Set<String>): List<String> =
-        selected.filter { it in known }
+    /** Known selected ids in order, then preserved unknown ids (written by another client) in their original order. */
+    fun knownDistortions(selected: List<String>, known: Set<String>, preserved: List<String> = emptyList()): List<String> {
+        val kept = selected.filter { it in known }
+        return kept + preserved.filter { it !in known && it !in kept }.distinct()
+    }
+
+    /** Corrupt or foreign JSON falls back to an empty list. */
+    fun decodeEmotions(json: String): List<Emotion> =
+        runCatching { Json.decodeFromString<List<Emotion>>(json) }.getOrDefault(emptyList())
+
+    fun decodeIds(json: String): List<String> =
+        runCatching { Json.decodeFromString(ListSerializer(String.serializer()), json) }.getOrDefault(emptyList())
 }
