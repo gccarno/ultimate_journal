@@ -38,7 +38,7 @@ Every collection also has these fields:
 | mood | int? | 1–10 |
 | promptId | string? | built-in or custom prompt id; pinned on first save |
 | promptText | string? | the prompt as shown, pinned on first save |
-| fields | string (JSON) | object of answers: `intention`, `answer`, `wentWell`, … |
+| fields | string (JSON) | object of answers: `intention`, `answer`, `went_well`, … |
 
 ### `habits/{uuid}`
 | field | type | notes |

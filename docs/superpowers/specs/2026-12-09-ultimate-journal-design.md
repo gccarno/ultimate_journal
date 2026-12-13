@@ -57,7 +57,7 @@ Approaches considered for the web app:
 
 ## Data model (the same in SQLite, Room and Firestore under `users/{uid}/…`)
 Every record has an `id`, an `updatedAt` (client time, ISO in milliseconds), a `deleted` flag (a marker so a deleted record doesn't come back on the next sync), and `device`. Firestore docs also get a server-set `syncedAt`.
-- `entries/{date}_{slot}`: `date`, `slot` (morning or evening), `mood`, `promptId`, `promptText`, `fields` (a JSON string: intention, answer, wentWell, …). The ID is built from the date and slot on purpose, so an entry for the same day written on two devices settles to one record.
+- `entries/{date}_{slot}`: `date`, `slot` (morning or evening), `mood`, `promptId`, `promptText`, `fields` (a JSON string: intention, answer, went_well, …). The ID is built from the date and slot on purpose, so an entry for the same day written on two devices settles to one record.
 - `habits/{uuid}`: `name`, `kind`, `unit`, `target`, `frequency`, `perWeek`, `archived`, `sort`.
 - `checkins/{habitId}_{date}`: `habitId`, `date`, `value`.
 - `thoughtRecords/{uuid}`: `entryId?`, `situation`, `automaticThought`, `emotions` (a JSON string: `[{name, before, after}]`), `distortions` (an array), `evidenceFor`, `evidenceAgainst`, `balancedThought`.

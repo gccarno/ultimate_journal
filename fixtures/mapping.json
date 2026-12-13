@@ -1,0 +1,96 @@
+{
+ "arrays": [
+  "distortions"
+ ],
+ "bools": [
+  "active",
+  "archived",
+  "deleted"
+ ],
+ "collections": {
+  "checkins": "checkins",
+  "entries": "entries",
+  "habits": "habits",
+  "prompts": "prompts",
+  "thought_records": "thoughtRecords"
+ },
+ "columns": {
+  "checkins": {
+   "created_at": "__required__",
+   "date": "__required__",
+   "deleted": 0,
+   "device": "web",
+   "habit_id": "__required__",
+   "id": "__required__",
+   "updated_at": "__required__",
+   "value": "__required__"
+  },
+  "entries": {
+   "created_at": "__required__",
+   "date": "__required__",
+   "deleted": 0,
+   "device": "web",
+   "fields": "{}",
+   "id": "__required__",
+   "mood": null,
+   "prompt_id": null,
+   "prompt_text": null,
+   "slot": "__required__",
+   "updated_at": "__required__"
+  },
+  "habits": {
+   "archived": 0,
+   "created_at": "__required__",
+   "deleted": 0,
+   "device": "web",
+   "frequency": "__required__",
+   "id": "__required__",
+   "kind": "__required__",
+   "name": "__required__",
+   "per_week": null,
+   "sort": 0,
+   "start_date": "__required__",
+   "target": null,
+   "unit": null,
+   "updated_at": "__required__"
+  },
+  "prompts": {
+   "active": 1,
+   "created_at": "__required__",
+   "deleted": 0,
+   "device": "web",
+   "id": "__required__",
+   "slot": "__required__",
+   "technique": "__required__",
+   "text": "__required__",
+   "updated_at": "__required__"
+  },
+  "thought_records": {
+   "automatic_thought": "__required__",
+   "balanced_thought": "",
+   "created_at": "__required__",
+   "date": "__required__",
+   "deleted": 0,
+   "device": "web",
+   "distortions": "[]",
+   "emotions": "[]",
+   "entry_id": null,
+   "evidence_against": "",
+   "evidence_for": "",
+   "id": "__required__",
+   "situation": "",
+   "updated_at": "__required__"
+  }
+ },
+ "floats": [
+  "target",
+  "value"
+ ],
+ "order": [
+  "habits",
+  "prompts",
+  "entries",
+  "checkins",
+  "thought_records"
+ ]
+}

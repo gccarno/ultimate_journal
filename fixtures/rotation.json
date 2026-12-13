@@ -1,0 +1,1645 @@
+[
+ {
+  "candidates": [
+   "m-decatastrophizing-02",
+   "m-values-01",
+   "m-self-compassion-01",
+   "m-gratitude-02",
+   "m-evidence-02",
+   "m-reframing-02",
+   "custom-morning-2",
+   "m-problem-solving-02",
+   "m-reframing-01",
+   "m-decatastrophizing-01"
+  ],
+  "date": "2026-05-19",
+  "expected": "m-gratitude-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-problem-solving-02",
+   "m-gratitude-01",
+   "m-gratitude-02",
+   "m-behavioral-activation-02",
+   "m-behavioral-activation-01",
+   "m-decatastrophizing-02",
+   "m-decatastrophizing-01",
+   "m-reframing-02",
+   "m-problem-solving-01",
+   "m-values-02",
+   "custom-morning-1",
+   "m-evidence-02"
+  ],
+  "date": "2026-03-08",
+  "expected": "m-gratitude-01",
+  "lastUsed": {
+   "custom-morning-2": "2026-11-18",
+   "m-behavioral-activation-02": "2026-07-12",
+   "m-decatastrophizing-02": "2026-04-02",
+   "m-evidence-01": "2026-06-25",
+   "m-evidence-02": "2026-12-01",
+   "m-reframing-02": "2026-03-07",
+   "m-values-01": "2026-02-03",
+   "m-values-02": "2026-03-15"
+  }
+ },
+ {
+  "candidates": [
+   "m-gratitude-01",
+   "m-reframing-01",
+   "m-values-01",
+   "custom-morning-1",
+   "m-decatastrophizing-01",
+   "m-behavioral-activation-01",
+   "m-problem-solving-02",
+   "m-evidence-01",
+   "m-problem-solving-01",
+   "m-evidence-02",
+   "m-self-compassion-02",
+   "m-gratitude-02",
+   "m-values-02",
+   "m-behavioral-activation-02",
+   "m-decatastrophizing-02",
+   "m-self-compassion-01",
+   "m-reframing-03",
+   "m-reframing-02",
+   "custom-morning-2"
+  ],
+  "date": "2026-11-14",
+  "expected": "m-self-compassion-02",
+  "lastUsed": {
+   "custom-morning-2": "2026-12-20",
+   "m-behavioral-activation-01": "2026-02-15",
+   "m-behavioral-activation-02": "2026-09-19",
+   "m-decatastrophizing-01": "2026-10-08",
+   "m-decatastrophizing-02": "2026-12-24",
+   "m-evidence-01": "2026-03-08",
+   "m-evidence-02": "2026-12-16",
+   "m-gratitude-01": "2026-09-15",
+   "m-gratitude-02": "2026-06-22",
+   "m-problem-solving-01": "2026-08-19",
+   "m-problem-solving-02": "2026-04-17",
+   "m-reframing-03": "2026-09-23",
+   "m-self-compassion-01": "2026-06-12",
+   "m-values-02": "2026-04-01"
+  }
+ },
+ {
+  "candidates": [
+   "m-evidence-02",
+   "m-behavioral-activation-02",
+   "custom-morning-1",
+   "m-gratitude-01",
+   "m-decatastrophizing-02",
+   "m-reframing-01",
+   "m-reframing-02",
+   "m-behavioral-activation-01",
+   "m-values-01",
+   "m-evidence-01",
+   "custom-morning-2",
+   "m-reframing-03",
+   "m-values-02",
+   "m-gratitude-02",
+   "m-problem-solving-02",
+   "m-decatastrophizing-01"
+  ],
+  "date": "2026-06-14",
+  "expected": "m-gratitude-01",
+  "lastUsed": {
+   "custom-morning-2": "2026-12-18",
+   "m-decatastrophizing-02": "2026-12-03",
+   "m-evidence-02": "2026-07-08",
+   "m-problem-solving-01": "2026-05-14",
+   "m-reframing-01": "2026-10-03",
+   "m-self-compassion-01": "2026-01-02",
+   "m-values-01": "2026-05-29",
+   "m-values-02": "2026-09-13"
+  }
+ },
+ {
+  "candidates": [
+   "m-gratitude-01",
+   "m-decatastrophizing-01",
+   "custom-morning-2",
+   "m-self-compassion-01",
+   "m-reframing-01",
+   "m-decatastrophizing-02",
+   "m-gratitude-02",
+   "m-behavioral-activation-01",
+   "m-reframing-02",
+   "m-evidence-02",
+   "m-values-01",
+   "m-behavioral-activation-02",
+   "custom-morning-1",
+   "m-self-compassion-02",
+   "m-problem-solving-02",
+   "m-evidence-01",
+   "m-reframing-03",
+   "m-problem-solving-01",
+   "m-values-02"
+  ],
+  "date": "2026-05-07",
+  "expected": "m-values-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-evidence-02",
+   "m-reframing-02",
+   "m-problem-solving-01",
+   "m-decatastrophizing-02",
+   "m-values-01",
+   "m-values-02",
+   "m-gratitude-01"
+  ],
+  "date": "2026-03-22",
+  "expected": "m-evidence-02",
+  "lastUsed": {
+   "custom-morning-1": "2026-12-03",
+   "custom-morning-2": "2026-07-26",
+   "m-decatastrophizing-02": "2026-11-09",
+   "m-gratitude-01": "2026-03-30",
+   "m-gratitude-02": "2026-11-28",
+   "m-problem-solving-01": "2026-08-25",
+   "m-problem-solving-02": "2026-03-19",
+   "m-reframing-01": "2026-04-29",
+   "m-reframing-02": "2026-11-13",
+   "m-reframing-03": "2026-12-08",
+   "m-self-compassion-01": "2026-05-06",
+   "m-self-compassion-02": "2026-03-05"
+  }
+ },
+ {
+  "candidates": [
+   "m-evidence-02",
+   "m-values-01",
+   "custom-morning-2",
+   "m-values-02",
+   "m-behavioral-activation-02",
+   "m-gratitude-01",
+   "m-evidence-01",
+   "m-reframing-01",
+   "m-reframing-03",
+   "m-reframing-02",
+   "m-self-compassion-02",
+   "m-decatastrophizing-01",
+   "m-gratitude-02",
+   "custom-morning-1"
+  ],
+  "date": "2026-02-12",
+  "expected": "m-reframing-03",
+  "lastUsed": {
+   "custom-morning-1": "2026-12-13",
+   "custom-morning-2": "2026-09-08",
+   "m-behavioral-activation-01": "2026-10-28",
+   "m-behavioral-activation-02": "2026-04-26",
+   "m-decatastrophizing-01": "2026-06-04",
+   "m-decatastrophizing-02": "2026-05-08",
+   "m-evidence-01": "2026-03-20",
+   "m-evidence-02": "2026-10-21",
+   "m-gratitude-01": "2026-01-25",
+   "m-gratitude-02": "2026-01-08",
+   "m-problem-solving-02": "2026-05-08",
+   "m-reframing-01": "2026-10-29",
+   "m-reframing-02": "2026-01-16",
+   "m-self-compassion-01": "2026-05-09",
+   "m-self-compassion-02": "2026-08-12",
+   "m-values-02": "2026-09-23"
+  }
+ },
+ {
+  "candidates": [
+   "m-values-02",
+   "m-decatastrophizing-01",
+   "m-reframing-02",
+   "m-self-compassion-01",
+   "custom-morning-2",
+   "m-evidence-01",
+   "m-behavioral-activation-02",
+   "m-gratitude-01",
+   "m-behavioral-activation-01",
+   "m-problem-solving-01",
+   "m-reframing-03",
+   "m-evidence-02",
+   "custom-morning-1",
+   "m-self-compassion-02",
+   "m-decatastrophizing-02",
+   "m-reframing-01",
+   "m-values-01",
+   "m-problem-solving-02"
+  ],
+  "date": "2026-07-12",
+  "expected": "m-reframing-01",
+  "lastUsed": {
+   "m-behavioral-activation-01": "2026-03-12",
+   "m-decatastrophizing-01": "2026-04-07",
+   "m-evidence-02": "2026-07-25"
+  }
+ },
+ {
+  "candidates": [
+   "m-evidence-02",
+   "m-evidence-01"
+  ],
+  "date": "2026-12-29",
+  "expected": "m-evidence-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-reframing-03",
+   "m-values-01",
+   "m-reframing-01",
+   "m-behavioral-activation-02",
+   "m-decatastrophizing-02",
+   "m-behavioral-activation-01",
+   "m-gratitude-01",
+   "m-gratitude-02",
+   "m-problem-solving-01"
+  ],
+  "date": "2026-07-25",
+  "expected": "m-behavioral-activation-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-09-05",
+   "custom-morning-2": "2026-06-20",
+   "m-behavioral-activation-02": "2026-02-26",
+   "m-evidence-01": "2026-09-29",
+   "m-evidence-02": "2026-02-11",
+   "m-gratitude-01": "2026-12-21",
+   "m-problem-solving-02": "2026-08-18",
+   "m-reframing-01": "2026-06-07",
+   "m-reframing-03": "2026-11-18",
+   "m-values-02": "2026-09-22"
+  }
+ },
+ {
+  "candidates": [
+   "m-decatastrophizing-01",
+   "m-behavioral-activation-02",
+   "m-reframing-02",
+   "m-gratitude-02",
+   "m-behavioral-activation-01",
+   "m-gratitude-01",
+   "custom-morning-2",
+   "m-reframing-01",
+   "m-values-02",
+   "m-problem-solving-02",
+   "m-decatastrophizing-02"
+  ],
+  "date": "2026-12-15",
+  "expected": "m-reframing-02",
+  "lastUsed": {
+   "m-behavioral-activation-01": "2026-04-26",
+   "m-behavioral-activation-02": "2026-01-19",
+   "m-decatastrophizing-01": "2026-08-13",
+   "m-evidence-02": "2026-11-09",
+   "m-gratitude-02": "2026-04-26",
+   "m-problem-solving-01": "2026-06-10",
+   "m-problem-solving-02": "2026-10-15",
+   "m-reframing-01": "2026-04-07"
+  }
+ },
+ {
+  "candidates": [
+   "m-gratitude-01",
+   "m-reframing-01",
+   "m-behavioral-activation-02",
+   "m-problem-solving-02",
+   "m-decatastrophizing-01",
+   "m-reframing-03",
+   "m-decatastrophizing-02",
+   "m-self-compassion-01",
+   "m-self-compassion-02",
+   "m-reframing-02",
+   "m-values-02",
+   "m-problem-solving-01",
+   "m-evidence-01",
+   "m-gratitude-02",
+   "custom-morning-1",
+   "m-values-01",
+   "custom-morning-2",
+   "m-behavioral-activation-01",
+   "m-evidence-02"
+  ],
+  "date": "2026-07-31",
+  "expected": "m-problem-solving-02",
+  "lastUsed": {
+   "custom-morning-1": "2026-10-27",
+   "custom-morning-2": "2026-12-13",
+   "m-behavioral-activation-01": "2026-06-20",
+   "m-behavioral-activation-02": "2026-10-24",
+   "m-decatastrophizing-02": "2026-02-02",
+   "m-evidence-01": "2026-03-30",
+   "m-evidence-02": "2026-03-29",
+   "m-gratitude-01": "2026-01-21",
+   "m-gratitude-02": "2026-01-11",
+   "m-problem-solving-01": "2026-01-02",
+   "m-self-compassion-02": "2026-01-17",
+   "m-values-02": "2026-03-07"
+  }
+ },
+ {
+  "candidates": [
+   "m-self-compassion-02",
+   "m-reframing-02",
+   "m-reframing-03",
+   "m-gratitude-01"
+  ],
+  "date": "2026-05-24",
+  "expected": "m-gratitude-01",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-reframing-01",
+   "m-self-compassion-01",
+   "m-decatastrophizing-01",
+   "m-reframing-02",
+   "m-decatastrophizing-02",
+   "m-reframing-03",
+   "custom-morning-1",
+   "m-evidence-01",
+   "m-values-01",
+   "m-problem-solving-02",
+   "custom-morning-2",
+   "m-gratitude-01",
+   "m-behavioral-activation-02",
+   "m-behavioral-activation-01",
+   "m-problem-solving-01",
+   "m-gratitude-02",
+   "m-evidence-02"
+  ],
+  "date": "2026-11-21",
+  "expected": "m-decatastrophizing-01",
+  "lastUsed": {
+   "m-behavioral-activation-01": "2026-07-29",
+   "m-decatastrophizing-02": "2026-01-21",
+   "m-gratitude-02": "2026-01-10",
+   "m-reframing-01": "2026-07-25"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-02",
+   "m-values-02",
+   "m-decatastrophizing-02",
+   "m-behavioral-activation-02",
+   "m-problem-solving-01",
+   "m-problem-solving-02",
+   "m-evidence-01",
+   "m-values-01",
+   "m-gratitude-02",
+   "m-evidence-02",
+   "m-behavioral-activation-01",
+   "m-reframing-01",
+   "custom-morning-1",
+   "m-self-compassion-01",
+   "m-decatastrophizing-01",
+   "custom-morning-2",
+   "m-reframing-03"
+  ],
+  "date": "2026-01-22",
+  "expected": "m-problem-solving-01",
+  "lastUsed": {
+   "m-behavioral-activation-01": "2026-04-28",
+   "m-decatastrophizing-01": "2026-12-01",
+   "m-problem-solving-02": "2026-05-10"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-01",
+   "custom-morning-1",
+   "m-decatastrophizing-01",
+   "m-decatastrophizing-02"
+  ],
+  "date": "2026-02-10",
+  "expected": "m-reframing-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-07-17",
+   "custom-morning-2": "2026-01-19",
+   "m-behavioral-activation-01": "2026-07-22",
+   "m-decatastrophizing-01": "2026-08-02",
+   "m-gratitude-02": "2026-11-03",
+   "m-problem-solving-01": "2026-03-11",
+   "m-values-01": "2026-11-03",
+   "m-values-02": "2026-12-07"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-03",
+   "m-self-compassion-01",
+   "custom-morning-2",
+   "m-values-02",
+   "m-reframing-01",
+   "m-problem-solving-02",
+   "m-gratitude-01",
+   "m-problem-solving-01"
+  ],
+  "date": "2026-07-18",
+  "expected": "custom-morning-2",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-reframing-03",
+   "m-evidence-02",
+   "m-decatastrophizing-02",
+   "m-values-01",
+   "m-self-compassion-01",
+   "m-problem-solving-02",
+   "m-problem-solving-01"
+  ],
+  "date": "2026-08-29",
+  "expected": "m-reframing-03",
+  "lastUsed": {
+   "custom-morning-1": "2026-03-20",
+   "m-behavioral-activation-02": "2026-05-07",
+   "m-decatastrophizing-01": "2026-01-21",
+   "m-decatastrophizing-02": "2026-07-28",
+   "m-problem-solving-02": "2026-05-26",
+   "m-reframing-01": "2026-05-28",
+   "m-self-compassion-01": "2026-10-14",
+   "m-self-compassion-02": "2026-12-29",
+   "m-values-01": "2026-11-10",
+   "m-values-02": "2026-12-12"
+  }
+ },
+ {
+  "candidates": [
+   "m-problem-solving-02",
+   "custom-morning-1",
+   "custom-morning-2",
+   "m-problem-solving-01",
+   "m-reframing-01",
+   "m-evidence-02",
+   "m-values-02",
+   "m-decatastrophizing-02",
+   "m-gratitude-01",
+   "m-reframing-03",
+   "m-self-compassion-01"
+  ],
+  "date": "2026-09-18",
+  "expected": "m-problem-solving-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-05-18",
+   "m-behavioral-activation-01": "2026-11-21",
+   "m-behavioral-activation-02": "2026-03-02",
+   "m-decatastrophizing-01": "2026-07-03",
+   "m-decatastrophizing-02": "2026-01-31",
+   "m-evidence-01": "2026-09-03",
+   "m-gratitude-01": "2026-01-25",
+   "m-gratitude-02": "2026-09-18",
+   "m-problem-solving-02": "2026-07-04",
+   "m-reframing-02": "2026-03-10",
+   "m-reframing-03": "2026-01-20",
+   "m-self-compassion-02": "2026-01-03",
+   "m-values-02": "2026-02-06"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-01",
+   "m-gratitude-01",
+   "m-values-02",
+   "m-problem-solving-01",
+   "m-decatastrophizing-01",
+   "m-evidence-02",
+   "m-gratitude-02",
+   "custom-morning-1",
+   "m-reframing-02",
+   "custom-morning-2"
+  ],
+  "date": "2026-08-13",
+  "expected": "m-decatastrophizing-01",
+  "lastUsed": {
+   "custom-morning-2": "2026-12-31",
+   "m-evidence-01": "2026-05-01",
+   "m-gratitude-02": "2026-04-06",
+   "m-problem-solving-01": "2026-07-12",
+   "m-reframing-01": "2026-05-11",
+   "m-reframing-02": "2026-04-29",
+   "m-values-01": "2026-06-27"
+  }
+ },
+ {
+  "candidates": [
+   "m-behavioral-activation-02"
+  ],
+  "date": "2026-10-21",
+  "expected": "m-behavioral-activation-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-behavioral-activation-02",
+   "custom-morning-1",
+   "m-decatastrophizing-01",
+   "m-reframing-02",
+   "m-gratitude-01",
+   "m-self-compassion-02",
+   "m-problem-solving-02"
+  ],
+  "date": "2026-03-30",
+  "expected": "m-gratitude-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-01-13",
+   "custom-morning-2": "2026-08-05",
+   "m-behavioral-activation-02": "2026-07-29",
+   "m-reframing-01": "2026-06-02",
+   "m-self-compassion-01": "2026-11-24",
+   "m-self-compassion-02": "2026-07-16",
+   "m-values-02": "2026-09-11"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-01",
+   "m-evidence-01",
+   "m-reframing-03",
+   "m-gratitude-02",
+   "m-decatastrophizing-01",
+   "m-self-compassion-01",
+   "m-problem-solving-02",
+   "m-values-02",
+   "m-values-01"
+  ],
+  "date": "2026-12-29",
+  "expected": "m-values-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-03-02",
+   "custom-morning-2": "2026-10-02",
+   "m-behavioral-activation-01": "2026-06-02",
+   "m-behavioral-activation-02": "2026-09-09",
+   "m-decatastrophizing-01": "2026-08-24",
+   "m-decatastrophizing-02": "2026-05-10",
+   "m-evidence-01": "2026-05-17",
+   "m-evidence-02": "2026-04-25",
+   "m-gratitude-01": "2026-03-10",
+   "m-gratitude-02": "2026-11-12",
+   "m-problem-solving-01": "2026-07-30",
+   "m-problem-solving-02": "2026-07-12",
+   "m-reframing-01": "2026-10-03",
+   "m-reframing-02": "2026-11-26",
+   "m-reframing-03": "2026-06-27",
+   "m-self-compassion-01": "2026-01-21",
+   "m-self-compassion-02": "2026-05-25",
+   "m-values-01": "2026-01-02",
+   "m-values-02": "2026-01-16"
+  }
+ },
+ {
+  "candidates": [
+   "m-self-compassion-01",
+   "m-evidence-02",
+   "m-decatastrophizing-01",
+   "m-problem-solving-01",
+   "m-decatastrophizing-02",
+   "m-problem-solving-02",
+   "m-behavioral-activation-01",
+   "m-reframing-02",
+   "custom-morning-1",
+   "m-self-compassion-02",
+   "m-behavioral-activation-02",
+   "m-values-01",
+   "m-values-02",
+   "m-reframing-03",
+   "m-gratitude-01"
+  ],
+  "date": "2026-06-30",
+  "expected": "m-behavioral-activation-02",
+  "lastUsed": {
+   "custom-morning-1": "2026-02-06",
+   "custom-morning-2": "2026-08-05",
+   "m-behavioral-activation-01": "2026-05-19",
+   "m-decatastrophizing-01": "2026-11-25",
+   "m-decatastrophizing-02": "2026-09-06",
+   "m-evidence-01": "2026-07-03",
+   "m-evidence-02": "2026-05-31",
+   "m-gratitude-01": "2026-12-25",
+   "m-gratitude-02": "2026-01-09",
+   "m-problem-solving-01": "2026-12-30",
+   "m-problem-solving-02": "2026-02-20",
+   "m-reframing-01": "2026-08-29",
+   "m-reframing-02": "2026-03-03",
+   "m-reframing-03": "2026-11-02",
+   "m-self-compassion-01": "2026-11-14",
+   "m-self-compassion-02": "2026-11-20",
+   "m-values-01": "2026-03-07",
+   "m-values-02": "2026-10-03"
+  }
+ },
+ {
+  "candidates": [
+   "m-problem-solving-01",
+   "m-behavioral-activation-02",
+   "custom-morning-2",
+   "m-self-compassion-02",
+   "m-reframing-01",
+   "m-gratitude-01",
+   "m-evidence-02",
+   "m-problem-solving-02",
+   "m-behavioral-activation-01",
+   "m-decatastrophizing-02",
+   "m-values-02",
+   "m-reframing-03",
+   "m-evidence-01",
+   "m-self-compassion-01",
+   "m-values-01",
+   "m-reframing-02",
+   "m-decatastrophizing-01",
+   "m-gratitude-02",
+   "custom-morning-1"
+  ],
+  "date": "2026-06-06",
+  "expected": "m-self-compassion-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "m-problem-solving-01",
+   "m-evidence-01",
+   "m-reframing-02",
+   "m-gratitude-02",
+   "m-gratitude-01",
+   "m-values-01",
+   "custom-morning-1",
+   "m-decatastrophizing-02",
+   "m-behavioral-activation-01",
+   "m-self-compassion-02",
+   "m-reframing-01",
+   "m-behavioral-activation-02",
+   "m-reframing-03",
+   "custom-morning-2",
+   "m-self-compassion-01",
+   "m-decatastrophizing-01",
+   "m-values-02",
+   "m-evidence-02"
+  ],
+  "date": "2026-04-30",
+  "expected": "m-reframing-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-06-15",
+   "m-behavioral-activation-02": "2026-05-13",
+   "m-decatastrophizing-01": "2026-12-12",
+   "m-decatastrophizing-02": "2026-10-11",
+   "m-gratitude-01": "2026-08-24",
+   "m-gratitude-02": "2026-08-29",
+   "m-reframing-02": "2026-11-18",
+   "m-reframing-03": "2026-02-18"
+  }
+ },
+ {
+  "candidates": [
+   "m-evidence-02",
+   "m-reframing-01",
+   "m-values-02",
+   "custom-morning-1",
+   "m-decatastrophizing-01",
+   "m-reframing-03",
+   "m-problem-solving-01",
+   "m-self-compassion-01",
+   "m-problem-solving-02",
+   "m-evidence-01"
+  ],
+  "date": "2026-07-17",
+  "expected": "m-problem-solving-01",
+  "lastUsed": {
+   "m-behavioral-activation-01": "2026-06-15",
+   "m-evidence-02": "2026-12-03",
+   "m-reframing-01": "2026-07-14",
+   "m-reframing-03": "2026-09-22",
+   "m-self-compassion-01": "2026-06-10",
+   "m-self-compassion-02": "2026-05-18"
+  }
+ },
+ {
+  "candidates": [
+   "m-problem-solving-01",
+   "m-self-compassion-02",
+   "m-evidence-01",
+   "m-self-compassion-01",
+   "m-decatastrophizing-02",
+   "custom-morning-1",
+   "m-gratitude-02",
+   "m-behavioral-activation-02"
+  ],
+  "date": "2026-09-27",
+  "expected": "m-decatastrophizing-02",
+  "lastUsed": {
+   "m-evidence-01": "2026-08-08",
+   "m-gratitude-02": "2026-01-07",
+   "m-reframing-02": "2026-02-18",
+   "m-self-compassion-01": "2026-09-10"
+  }
+ },
+ {
+  "candidates": [
+   "m-decatastrophizing-01",
+   "m-self-compassion-02",
+   "m-gratitude-01",
+   "m-reframing-01",
+   "m-behavioral-activation-02",
+   "m-evidence-01",
+   "m-self-compassion-01"
+  ],
+  "date": "2026-09-12",
+  "expected": "m-reframing-01",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "custom-morning-1",
+   "m-self-compassion-02",
+   "m-decatastrophizing-02",
+   "custom-morning-2",
+   "m-reframing-02",
+   "m-self-compassion-01",
+   "m-behavioral-activation-02",
+   "m-reframing-03"
+  ],
+  "date": "2026-12-04",
+  "expected": "m-behavioral-activation-02",
+  "lastUsed": {
+   "custom-morning-1": "2026-03-08",
+   "m-problem-solving-01": "2026-05-09",
+   "m-self-compassion-02": "2026-12-15",
+   "m-values-01": "2026-08-10",
+   "m-values-02": "2026-12-01"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-01"
+  ],
+  "date": "2026-06-12",
+  "expected": "m-reframing-01",
+  "lastUsed": {
+   "custom-morning-1": "2026-02-20",
+   "custom-morning-2": "2026-02-12",
+   "m-behavioral-activation-01": "2026-10-02",
+   "m-decatastrophizing-01": "2026-01-13",
+   "m-decatastrophizing-02": "2026-08-20",
+   "m-evidence-02": "2026-11-12",
+   "m-gratitude-01": "2026-10-17",
+   "m-gratitude-02": "2026-10-03",
+   "m-problem-solving-01": "2026-05-20",
+   "m-reframing-01": "2026-09-29",
+   "m-self-compassion-02": "2026-11-30",
+   "m-values-01": "2026-06-01",
+   "m-values-02": "2026-10-21"
+  }
+ },
+ {
+  "candidates": [
+   "m-reframing-01",
+   "m-behavioral-activation-02",
+   "m-self-compassion-02",
+   "m-evidence-02",
+   "m-values-02",
+   "m-decatastrophizing-01",
+   "m-gratitude-01",
+   "m-reframing-03",
+   "m-problem-solving-01",
+   "m-reframing-02"
+  ],
+  "date": "2026-05-24",
+  "expected": "m-evidence-02",
+  "lastUsed": {
+   "custom-morning-1": "2026-06-05",
+   "m-behavioral-activation-01": "2026-08-26",
+   "m-evidence-01": "2026-07-16",
+   "m-problem-solving-02": "2026-01-13",
+   "m-reframing-03": "2026-08-24"
+  }
+ },
+ {
+  "candidates": [
+   "e-problem-solving-01",
+   "e-reframing-02",
+   "e-evidence-02",
+   "e-reframing-03",
+   "e-gratitude-02",
+   "e-gratitude-01",
+   "e-behavioral-activation-02",
+   "e-decatastrophizing-01",
+   "e-self-compassion-02",
+   "e-reframing-01",
+   "e-behavioral-activation-01",
+   "custom-evening-1",
+   "e-evidence-03",
+   "e-values-01",
+   "e-evidence-01",
+   "custom-evening-2",
+   "e-problem-solving-02",
+   "e-self-compassion-01"
+  ],
+  "date": "2026-11-12",
+  "expected": "e-problem-solving-01",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-behavioral-activation-02",
+   "e-evidence-03",
+   "e-reframing-01",
+   "e-gratitude-01",
+   "e-problem-solving-02",
+   "e-behavioral-activation-01",
+   "e-evidence-02",
+   "e-self-compassion-02",
+   "custom-evening-2",
+   "e-self-compassion-01",
+   "custom-evening-1",
+   "e-reframing-03",
+   "e-values-02",
+   "e-decatastrophizing-01",
+   "e-evidence-01"
+  ],
+  "date": "2026-07-14",
+  "expected": "e-evidence-03",
+  "lastUsed": {
+   "custom-evening-1": "2026-09-29",
+   "custom-evening-2": "2026-06-04",
+   "e-behavioral-activation-02": "2026-01-12",
+   "e-decatastrophizing-01": "2026-05-04",
+   "e-evidence-01": "2026-02-14",
+   "e-evidence-02": "2026-10-09",
+   "e-gratitude-01": "2026-11-06",
+   "e-gratitude-02": "2026-11-11",
+   "e-problem-solving-01": "2026-01-31",
+   "e-problem-solving-02": "2026-08-05",
+   "e-reframing-01": "2026-09-26",
+   "e-reframing-02": "2026-06-22",
+   "e-reframing-03": "2026-02-19",
+   "e-self-compassion-01": "2026-07-24",
+   "e-self-compassion-02": "2026-11-08",
+   "e-values-01": "2026-10-04",
+   "e-values-02": "2026-06-19"
+  }
+ },
+ {
+  "candidates": [
+   "e-values-02",
+   "e-values-01",
+   "e-reframing-02",
+   "e-reframing-03",
+   "e-evidence-03",
+   "custom-evening-2",
+   "e-gratitude-02",
+   "e-problem-solving-02"
+  ],
+  "date": "2026-10-31",
+  "expected": "custom-evening-2",
+  "lastUsed": {
+   "custom-evening-1": "2026-06-04",
+   "custom-evening-2": "2026-01-17",
+   "e-behavioral-activation-01": "2026-04-19",
+   "e-behavioral-activation-02": "2026-07-21",
+   "e-decatastrophizing-01": "2026-05-18",
+   "e-evidence-01": "2026-06-28",
+   "e-evidence-02": "2026-03-21",
+   "e-evidence-03": "2026-12-02",
+   "e-gratitude-01": "2026-05-09",
+   "e-gratitude-02": "2026-06-11",
+   "e-problem-solving-01": "2026-12-22",
+   "e-problem-solving-02": "2026-11-09",
+   "e-reframing-01": "2026-10-15",
+   "e-reframing-02": "2026-03-03",
+   "e-reframing-03": "2026-03-14",
+   "e-self-compassion-01": "2026-01-22",
+   "e-self-compassion-02": "2026-12-05",
+   "e-values-01": "2026-08-25",
+   "e-values-02": "2026-08-13"
+  }
+ },
+ {
+  "candidates": [
+   "e-reframing-01",
+   "e-evidence-03",
+   "e-self-compassion-01",
+   "e-values-02",
+   "e-values-01"
+  ],
+  "date": "2026-01-08",
+  "expected": "e-reframing-01",
+  "lastUsed": {
+   "custom-evening-2": "2026-05-26",
+   "e-decatastrophizing-01": "2026-06-29"
+  }
+ },
+ {
+  "candidates": [
+   "e-self-compassion-02",
+   "e-evidence-02",
+   "custom-evening-1",
+   "e-values-02",
+   "e-reframing-02",
+   "e-reframing-03",
+   "e-values-01",
+   "e-behavioral-activation-01",
+   "e-gratitude-02",
+   "e-problem-solving-01",
+   "custom-evening-2",
+   "e-decatastrophizing-01",
+   "e-problem-solving-02",
+   "e-self-compassion-01",
+   "e-gratitude-01",
+   "e-evidence-03"
+  ],
+  "date": "2026-01-18",
+  "expected": "e-evidence-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-problem-solving-02",
+   "e-gratitude-01",
+   "e-self-compassion-02"
+  ],
+  "date": "2026-01-23",
+  "expected": "e-problem-solving-02",
+  "lastUsed": {
+   "e-evidence-01": "2026-05-30",
+   "e-gratitude-01": "2026-09-20",
+   "e-reframing-01": "2026-08-24",
+   "e-reframing-02": "2026-04-03",
+   "e-reframing-03": "2026-11-14",
+   "e-self-compassion-01": "2026-07-28",
+   "e-self-compassion-02": "2026-12-05",
+   "e-values-01": "2026-09-07"
+  }
+ },
+ {
+  "candidates": [
+   "e-gratitude-02",
+   "e-decatastrophizing-01",
+   "e-behavioral-activation-01",
+   "e-evidence-02",
+   "e-values-01",
+   "e-reframing-02"
+  ],
+  "date": "2026-06-21",
+  "expected": "e-gratitude-02",
+  "lastUsed": {
+   "custom-evening-1": "2026-06-02",
+   "e-decatastrophizing-01": "2026-11-04",
+   "e-evidence-01": "2026-06-06",
+   "e-evidence-02": "2026-09-15",
+   "e-problem-solving-02": "2026-10-20",
+   "e-reframing-01": "2026-12-20",
+   "e-self-compassion-01": "2026-04-23",
+   "e-self-compassion-02": "2026-01-10",
+   "e-values-01": "2026-11-19"
+  }
+ },
+ {
+  "candidates": [
+   "e-decatastrophizing-01"
+  ],
+  "date": "2026-10-13",
+  "expected": "e-decatastrophizing-01",
+  "lastUsed": {
+   "custom-evening-2": "2026-07-15",
+   "e-decatastrophizing-01": "2026-10-02",
+   "e-evidence-03": "2026-07-31",
+   "e-problem-solving-02": "2026-08-16",
+   "e-reframing-01": "2026-04-05",
+   "e-self-compassion-01": "2026-06-21",
+   "e-self-compassion-02": "2026-06-02",
+   "e-values-01": "2026-05-08",
+   "e-values-02": "2026-02-09"
+  }
+ },
+ {
+  "candidates": [
+   "custom-evening-2",
+   "e-evidence-01",
+   "e-reframing-03",
+   "e-decatastrophizing-01"
+  ],
+  "date": "2026-12-24",
+  "expected": "e-decatastrophizing-01",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-self-compassion-02",
+   "e-behavioral-activation-02",
+   "e-problem-solving-02",
+   "e-decatastrophizing-01",
+   "e-gratitude-01",
+   "e-behavioral-activation-01",
+   "e-evidence-02",
+   "e-gratitude-02"
+  ],
+  "date": "2026-12-29",
+  "expected": "e-behavioral-activation-02",
+  "lastUsed": {
+   "e-evidence-01": "2026-11-05",
+   "e-evidence-02": "2026-11-22",
+   "e-evidence-03": "2026-11-01",
+   "e-gratitude-01": "2026-01-18",
+   "e-problem-solving-01": "2026-11-13",
+   "e-problem-solving-02": "2026-09-30",
+   "e-reframing-01": "2026-07-14",
+   "e-reframing-02": "2026-07-28",
+   "e-reframing-03": "2026-07-07",
+   "e-self-compassion-01": "2026-08-13",
+   "e-self-compassion-02": "2026-02-13",
+   "e-values-01": "2026-05-16",
+   "e-values-02": "2026-05-12"
+  }
+ },
+ {
+  "candidates": [
+   "custom-evening-2",
+   "custom-evening-1",
+   "e-values-01",
+   "e-values-02",
+   "e-decatastrophizing-01",
+   "e-evidence-03",
+   "e-self-compassion-02",
+   "e-gratitude-02",
+   "e-behavioral-activation-02",
+   "e-problem-solving-01",
+   "e-reframing-02",
+   "e-reframing-03",
+   "e-reframing-01",
+   "e-evidence-01",
+   "e-behavioral-activation-01",
+   "e-self-compassion-01"
+  ],
+  "date": "2026-04-02",
+  "expected": "e-values-01",
+  "lastUsed": {
+   "custom-evening-2": "2026-05-27",
+   "e-behavioral-activation-02": "2026-03-30",
+   "e-evidence-02": "2026-04-13",
+   "e-evidence-03": "2026-11-04",
+   "e-problem-solving-01": "2026-02-18",
+   "e-reframing-03": "2026-02-14",
+   "e-self-compassion-01": "2026-02-18",
+   "e-self-compassion-02": "2026-12-17",
+   "e-values-02": "2026-10-27"
+  }
+ },
+ {
+  "candidates": [
+   "e-values-02",
+   "custom-evening-1",
+   "e-self-compassion-01",
+   "e-reframing-02",
+   "e-reframing-01",
+   "e-reframing-03",
+   "custom-evening-2",
+   "e-evidence-01",
+   "e-problem-solving-01",
+   "e-problem-solving-02",
+   "e-decatastrophizing-01",
+   "e-gratitude-01",
+   "e-evidence-03"
+  ],
+  "date": "2026-01-27",
+  "expected": "e-reframing-03",
+  "lastUsed": {
+   "custom-evening-1": "2026-06-24",
+   "custom-evening-2": "2026-09-21",
+   "e-behavioral-activation-02": "2026-11-09",
+   "e-evidence-03": "2026-12-17",
+   "e-gratitude-02": "2026-08-28",
+   "e-self-compassion-02": "2026-07-13",
+   "e-values-01": "2026-01-28",
+   "e-values-02": "2026-10-20"
+  }
+ },
+ {
+  "candidates": [
+   "e-gratitude-02",
+   "custom-evening-1",
+   "e-behavioral-activation-02",
+   "e-evidence-03",
+   "e-behavioral-activation-01",
+   "e-reframing-01",
+   "e-gratitude-01",
+   "e-evidence-01",
+   "e-self-compassion-01",
+   "e-problem-solving-01"
+  ],
+  "date": "2026-09-30",
+  "expected": "e-gratitude-02",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-gratitude-01",
+   "e-values-01",
+   "e-reframing-03",
+   "e-evidence-03"
+  ],
+  "date": "2026-04-16",
+  "expected": "e-evidence-03",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-self-compassion-01",
+   "e-values-01",
+   "e-problem-solving-01",
+   "e-decatastrophizing-01",
+   "e-problem-solving-02",
+   "e-reframing-01",
+   "e-evidence-02",
+   "custom-evening-1",
+   "e-behavioral-activation-01",
+   "e-reframing-03"
+  ],
+  "date": "2026-01-06",
+  "expected": "e-problem-solving-01",
+  "lastUsed": {
+   "custom-evening-2": "2026-06-22",
+   "e-behavioral-activation-01": "2026-12-05",
+   "e-behavioral-activation-02": "2026-01-08",
+   "e-evidence-03": "2026-03-25",
+   "e-gratitude-01": "2026-03-04",
+   "e-reframing-01": "2026-03-06",
+   "e-reframing-02": "2026-04-29",
+   "e-self-compassion-01": "2026-10-08",
+   "e-values-02": "2026-03-20"
+  }
+ },
+ {
+  "candidates": [
+   "e-evidence-02",
+   "custom-evening-1",
+   "e-values-02",
+   "e-problem-solving-01",
+   "e-behavioral-activation-01",
+   "e-reframing-01",
+   "e-evidence-03",
+   "e-evidence-01",
+   "e-reframing-02",
+   "custom-evening-2",
+   "e-gratitude-01",
+   "e-behavioral-activation-02",
+   "e-values-01",
+   "e-self-compassion-01",
+   "e-decatastrophizing-01"
+  ],
+  "date": "2026-02-06",
+  "expected": "e-behavioral-activation-02",
+  "lastUsed": {
+   "custom-evening-1": "2026-05-14",
+   "custom-evening-2": "2026-01-25",
+   "e-behavioral-activation-01": "2026-04-07",
+   "e-decatastrophizing-01": "2026-07-14",
+   "e-evidence-01": "2026-07-10",
+   "e-evidence-02": "2026-09-03",
+   "e-evidence-03": "2026-12-19",
+   "e-gratitude-01": "2026-03-02",
+   "e-gratitude-02": "2026-10-26",
+   "e-problem-solving-01": "2026-06-20",
+   "e-reframing-01": "2026-06-11",
+   "e-reframing-03": "2026-12-11",
+   "e-self-compassion-01": "2026-01-10",
+   "e-self-compassion-02": "2026-12-14",
+   "e-values-01": "2026-01-25",
+   "e-values-02": "2026-11-17"
+  }
+ },
+ {
+  "candidates": [
+   "e-evidence-03"
+  ],
+  "date": "2026-10-24",
+  "expected": "e-evidence-03",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-problem-solving-02",
+   "e-self-compassion-02",
+   "e-problem-solving-01",
+   "e-self-compassion-01",
+   "e-gratitude-02",
+   "custom-evening-1",
+   "e-values-02",
+   "e-decatastrophizing-01",
+   "e-reframing-01",
+   "e-values-01",
+   "e-evidence-01",
+   "e-behavioral-activation-02",
+   "e-gratitude-01",
+   "e-evidence-02",
+   "custom-evening-2",
+   "e-reframing-03"
+  ],
+  "date": "2026-05-09",
+  "expected": "custom-evening-2",
+  "lastUsed": {
+   "custom-evening-1": "2026-09-06",
+   "e-behavioral-activation-01": "2026-01-05",
+   "e-behavioral-activation-02": "2026-03-16",
+   "e-decatastrophizing-01": "2026-08-06",
+   "e-evidence-01": "2026-05-22",
+   "e-evidence-02": "2026-07-16",
+   "e-evidence-03": "2026-09-20",
+   "e-problem-solving-01": "2026-08-13",
+   "e-problem-solving-02": "2026-05-03",
+   "e-reframing-01": "2026-09-21",
+   "e-reframing-02": "2026-09-24",
+   "e-reframing-03": "2026-01-08",
+   "e-self-compassion-01": "2026-03-03",
+   "e-self-compassion-02": "2026-04-22",
+   "e-values-01": "2026-06-21",
+   "e-values-02": "2026-04-19"
+  }
+ },
+ {
+  "candidates": [
+   "e-self-compassion-01",
+   "e-evidence-02",
+   "e-reframing-03",
+   "custom-evening-2",
+   "e-reframing-02",
+   "e-self-compassion-02",
+   "e-behavioral-activation-02",
+   "e-evidence-01",
+   "e-decatastrophizing-01",
+   "e-gratitude-02",
+   "e-behavioral-activation-01"
+  ],
+  "date": "2026-02-10",
+  "expected": "custom-evening-2",
+  "lastUsed": {
+   "e-decatastrophizing-01": "2026-08-28",
+   "e-evidence-01": "2026-09-10",
+   "e-evidence-03": "2026-07-03",
+   "e-gratitude-01": "2026-06-08",
+   "e-problem-solving-01": "2026-12-06",
+   "e-problem-solving-02": "2026-05-28",
+   "e-reframing-01": "2026-02-26",
+   "e-self-compassion-01": "2026-12-20",
+   "e-self-compassion-02": "2026-10-17"
+  }
+ },
+ {
+  "candidates": [
+   "e-reframing-03",
+   "custom-evening-2",
+   "e-evidence-03",
+   "e-gratitude-02",
+   "e-behavioral-activation-01",
+   "e-decatastrophizing-01"
+  ],
+  "date": "2026-05-26",
+  "expected": "custom-evening-2",
+  "lastUsed": {
+   "e-decatastrophizing-01": "2026-05-31",
+   "e-values-01": "2026-11-26"
+  }
+ },
+ {
+  "candidates": [
+   "e-problem-solving-01",
+   "e-gratitude-01",
+   "e-self-compassion-01",
+   "e-values-02",
+   "custom-evening-2",
+   "e-self-compassion-02",
+   "e-behavioral-activation-01",
+   "e-reframing-03",
+   "e-reframing-02",
+   "e-decatastrophizing-01",
+   "e-evidence-01"
+  ],
+  "date": "2026-12-02",
+  "expected": "e-decatastrophizing-01",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-self-compassion-01",
+   "e-values-01",
+   "e-gratitude-01",
+   "e-reframing-02",
+   "e-reframing-03",
+   "e-problem-solving-01",
+   "e-problem-solving-02",
+   "e-decatastrophizing-01",
+   "e-behavioral-activation-01",
+   "e-behavioral-activation-02",
+   "custom-evening-1",
+   "e-evidence-01",
+   "e-reframing-01",
+   "e-gratitude-02",
+   "e-evidence-02",
+   "custom-evening-2",
+   "e-values-02",
+   "e-self-compassion-02",
+   "e-evidence-03"
+  ],
+  "date": "2026-09-28",
+  "expected": "e-self-compassion-02",
+  "lastUsed": {
+   "custom-evening-1": "2026-09-21",
+   "custom-evening-2": "2026-07-29",
+   "e-behavioral-activation-01": "2026-04-23",
+   "e-behavioral-activation-02": "2026-08-20",
+   "e-decatastrophizing-01": "2026-11-18",
+   "e-evidence-01": "2026-09-13",
+   "e-evidence-02": "2026-02-04",
+   "e-evidence-03": "2026-11-27",
+   "e-gratitude-01": "2026-07-17",
+   "e-gratitude-02": "2026-11-07",
+   "e-problem-solving-01": "2026-09-12",
+   "e-reframing-01": "2026-03-22",
+   "e-reframing-02": "2026-02-10",
+   "e-self-compassion-01": "2026-08-23",
+   "e-values-01": "2026-11-18",
+   "e-values-02": "2026-05-11"
+  }
+ },
+ {
+  "candidates": [
+   "custom-evening-2",
+   "e-behavioral-activation-02",
+   "e-evidence-01",
+   "e-evidence-03",
+   "e-values-02",
+   "e-problem-solving-02",
+   "e-self-compassion-02",
+   "e-reframing-03",
+   "e-evidence-02",
+   "e-gratitude-02",
+   "e-gratitude-01",
+   "custom-evening-1",
+   "e-reframing-02",
+   "e-reframing-01"
+  ],
+  "date": "2026-07-27",
+  "expected": "e-self-compassion-02",
+  "lastUsed": {
+   "custom-evening-1": "2026-01-07",
+   "custom-evening-2": "2026-08-19",
+   "e-behavioral-activation-01": "2026-06-13",
+   "e-behavioral-activation-02": "2026-02-21",
+   "e-decatastrophizing-01": "2026-08-20",
+   "e-evidence-01": "2026-06-27",
+   "e-evidence-02": "2026-03-18",
+   "e-evidence-03": "2026-09-25",
+   "e-gratitude-01": "2026-11-09",
+   "e-gratitude-02": "2026-01-13",
+   "e-problem-solving-01": "2026-06-03",
+   "e-problem-solving-02": "2026-12-22",
+   "e-reframing-01": "2026-01-09",
+   "e-reframing-02": "2026-03-01",
+   "e-reframing-03": "2026-10-29",
+   "e-self-compassion-01": "2026-09-06",
+   "e-self-compassion-02": "2026-01-01",
+   "e-values-01": "2026-09-23",
+   "e-values-02": "2026-06-21"
+  }
+ },
+ {
+  "candidates": [
+   "e-behavioral-activation-01",
+   "e-values-02",
+   "e-self-compassion-02",
+   "e-gratitude-01",
+   "e-values-01",
+   "custom-evening-1"
+  ],
+  "date": "2026-01-23",
+  "expected": "e-behavioral-activation-01",
+  "lastUsed": {
+   "custom-evening-2": "2026-03-25",
+   "e-behavioral-activation-02": "2026-01-03",
+   "e-evidence-01": "2026-12-11",
+   "e-evidence-02": "2026-02-15",
+   "e-reframing-03": "2026-11-16",
+   "e-values-01": "2026-01-09"
+  }
+ },
+ {
+  "candidates": [
+   "custom-evening-1",
+   "e-reframing-03"
+  ],
+  "date": "2026-02-27",
+  "expected": "e-reframing-03",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-reframing-01",
+   "e-evidence-03",
+   "e-decatastrophizing-01",
+   "e-problem-solving-01",
+   "e-values-01",
+   "e-problem-solving-02",
+   "e-behavioral-activation-02",
+   "e-gratitude-01",
+   "e-reframing-03",
+   "e-evidence-02",
+   "custom-evening-1"
+  ],
+  "date": "2026-02-16",
+  "expected": "e-reframing-01",
+  "lastUsed": {
+   "custom-evening-1": "2026-11-15",
+   "custom-evening-2": "2026-09-22",
+   "e-behavioral-activation-01": "2026-06-11",
+   "e-behavioral-activation-02": "2026-02-25",
+   "e-decatastrophizing-01": "2026-05-27",
+   "e-evidence-01": "2026-10-19",
+   "e-evidence-02": "2026-07-20",
+   "e-evidence-03": "2026-04-15",
+   "e-gratitude-01": "2026-11-26",
+   "e-gratitude-02": "2026-02-08",
+   "e-problem-solving-01": "2026-04-04",
+   "e-problem-solving-02": "2026-11-08",
+   "e-reframing-01": "2026-01-12",
+   "e-reframing-02": "2026-06-16",
+   "e-reframing-03": "2026-02-28",
+   "e-self-compassion-01": "2026-04-29",
+   "e-self-compassion-02": "2026-10-31",
+   "e-values-01": "2026-04-04",
+   "e-values-02": "2026-06-26"
+  }
+ },
+ {
+  "candidates": [
+   "custom-evening-2",
+   "e-evidence-02",
+   "e-values-02",
+   "e-problem-solving-02"
+  ],
+  "date": "2026-02-03",
+  "expected": "e-problem-solving-02",
+  "lastUsed": {
+   "custom-evening-1": "2026-03-13",
+   "custom-evening-2": "2026-04-27",
+   "e-behavioral-activation-01": "2026-10-20",
+   "e-behavioral-activation-02": "2026-09-01",
+   "e-decatastrophizing-01": "2026-01-20",
+   "e-evidence-01": "2026-05-16",
+   "e-evidence-02": "2026-08-29",
+   "e-evidence-03": "2026-06-01",
+   "e-gratitude-01": "2026-07-21",
+   "e-gratitude-02": "2026-09-14",
+   "e-problem-solving-01": "2026-11-06",
+   "e-reframing-01": "2026-04-22",
+   "e-reframing-02": "2026-04-15",
+   "e-self-compassion-02": "2026-03-06",
+   "e-values-01": "2026-11-14",
+   "e-values-02": "2026-07-29"
+  }
+ },
+ {
+  "candidates": [
+   "e-evidence-02",
+   "e-problem-solving-01"
+  ],
+  "date": "2026-03-28",
+  "expected": "e-problem-solving-01",
+  "lastUsed": {
+   "e-evidence-03": "2026-12-03"
+  }
+ },
+ {
+  "candidates": [
+   "e-problem-solving-02",
+   "e-behavioral-activation-02",
+   "e-self-compassion-02",
+   "e-evidence-03",
+   "e-values-02",
+   "e-problem-solving-01",
+   "e-gratitude-02",
+   "e-gratitude-01",
+   "e-reframing-02",
+   "e-values-01",
+   "custom-evening-2"
+  ],
+  "date": "2026-09-29",
+  "expected": "e-problem-solving-01",
+  "lastUsed": {}
+ },
+ {
+  "candidates": [
+   "e-gratitude-02",
+   "e-gratitude-01",
+   "e-behavioral-activation-02",
+   "e-reframing-02",
+   "e-reframing-01",
+   "e-evidence-02",
+   "e-problem-solving-02",
+   "e-reframing-03",
+   "e-self-compassion-01",
+   "e-behavioral-activation-01",
+   "e-values-01",
+   "custom-evening-2",
+   "e-values-02",
+   "e-self-compassion-02",
+   "e-problem-solving-01",
+   "e-decatastrophizing-01",
+   "e-evidence-03",
+   "e-evidence-01"
+  ],
+  "date": "2026-01-04",
+  "expected": "e-problem-solving-01",
+  "lastUsed": {
+   "custom-evening-1": "2026-05-28",
+   "custom-evening-2": "2026-02-13",
+   "e-behavioral-activation-01": "2026-06-21",
+   "e-behavioral-activation-02": "2026-06-10",
+   "e-decatastrophizing-01": "2026-05-19",
+   "e-evidence-01": "2026-01-25",
+   "e-evidence-02": "2026-08-18",
+   "e-evidence-03": "2026-04-07",
+   "e-gratitude-01": "2026-02-01",
+   "e-gratitude-02": "2026-06-04",
+   "e-problem-solving-01": "2026-01-12",
+   "e-problem-solving-02": "2026-03-28",
+   "e-reframing-01": "2026-04-04",
+   "e-reframing-02": "2026-08-04",
+   "e-reframing-03": "2026-08-22",
+   "e-self-compassion-01": "2026-01-18",
+   "e-self-compassion-02": "2026-05-06",
+   "e-values-01": "2026-02-03",
+   "e-values-02": "2026-08-03"
+  }
+ },
+ {
+  "candidates": [
+   "e-behavioral-activation-01",
+   "e-evidence-03",
+   "e-evidence-01"
+  ],
+  "date": "2026-02-08",
+  "expected": "e-evidence-01",
+  "lastUsed": {
+   "custom-evening-1": "2026-03-14",
+   "custom-evening-2": "2026-04-13",
+   "e-behavioral-activation-02": "2026-06-12",
+   "e-decatastrophizing-01": "2026-02-18",
+   "e-evidence-02": "2026-01-09",
+   "e-gratitude-01": "2026-10-18",
+   "e-reframing-03": "2026-07-04",
+   "e-self-compassion-01": "2026-01-10",
+   "e-values-01": "2026-01-24",
+   "e-values-02": "2026-03-26"
+  }
+ },
+ {
+  "candidates": [
+   "e-problem-solving-01",
+   "e-problem-solving-02",
+   "custom-evening-1",
+   "e-evidence-01",
+   "e-self-compassion-02",
+   "e-decatastrophizing-01",
+   "custom-evening-2",
+   "e-reframing-03",
+   "e-evidence-02",
+   "e-behavioral-activation-01",
+   "e-values-02",
+   "e-evidence-03",
+   "e-values-01",
+   "e-self-compassion-01",
+   "e-reframing-02",
+   "e-behavioral-activation-02",
+   "e-gratitude-02",
+   "e-gratitude-01"
+  ],
+  "date": "2026-03-27",
+  "expected": "e-gratitude-01",
+  "lastUsed": {
+   "custom-evening-1": "2026-04-24",
+   "custom-evening-2": "2026-11-23",
+   "e-behavioral-activation-01": "2026-01-13",
+   "e-behavioral-activation-02": "2026-07-16",
+   "e-evidence-01": "2026-08-29",
+   "e-evidence-02": "2026-09-14",
+   "e-evidence-03": "2026-08-27",
+   "e-gratitude-02": "2026-01-28",
+   "e-problem-solving-01": "2026-05-26",
+   "e-problem-solving-02": "2026-09-01",
+   "e-reframing-01": "2026-05-22",
+   "e-reframing-02": "2026-09-23",
+   "e-reframing-03": "2026-05-02",
+   "e-self-compassion-01": "2026-01-14",
+   "e-self-compassion-02": "2026-03-07",
+   "e-values-01": "2026-07-28",
+   "e-values-02": "2026-05-05"
+  }
+ },
+ {
+  "candidates": [],
+  "date": "2026-06-15",
+  "expected": null,
+  "lastUsed": {}
+ }
+]
