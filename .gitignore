@@ -14,3 +14,9 @@ infra/*.tfstate*
 infra/tfplan
 infra/terraform.tfvars
 android/app/google-services.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
