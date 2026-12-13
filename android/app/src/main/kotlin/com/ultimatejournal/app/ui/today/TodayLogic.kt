@@ -34,4 +34,35 @@ object TodayLogic {
 
     fun fieldKeys(slotKey: String): List<String> =
         if (slotKey == "morning") listOf("intention", "answer") else listOf("went_well", "answer")
+
+    /** Where `date` goes when the local day may have changed: only a screen sitting on the old "today" follows. */
+    fun rollover(date: String, oldToday: String, newToday: String): String =
+        if (date == oldToday) newToday else date
+
+    /**
+     * Decides the draft for [key] given the day state that was loaded for [dayKey].
+     * Returns null (leave the draft alone) when the day is for another (date, slot), or the user has already edited.
+     */
+    fun seed(current: Draft?, key: String, dayKey: String, entryMood: Int?, entryFields: Map<String, String>, slotKey: String): Draft? {
+        if (dayKey != key) return null
+        if (current != null && current.key == key && current.touched) return null
+        val stored = fieldKeys(slotKey).associateWith { entryFields[it] ?: "" }
+        return Draft(key, entryMood, stored)
+    }
+
+    /** Mood and fields to save: only what the user touched; stored mood is kept unless mood was changed. */
+    fun savePayload(draft: Draft, storedMood: Int?): Pair<Int?, Map<String, String>> =
+        (if (draft.moodTouched) draft.mood else storedMood) to draft.fields.filterKeys { it in draft.touchedFields }
+}
+
+data class Draft(
+    val key: String,
+    val mood: Int?,
+    val fields: Map<String, String>,
+    val moodTouched: Boolean = false,
+    val touchedFields: Set<String> = emptySet(),
+) {
+    val touched get() = moodTouched || touchedFields.isNotEmpty()
+    fun withMood(m: Int) = copy(mood = m, moodTouched = true)
+    fun withField(k: String, v: String) = copy(fields = fields + (k to v), touchedFields = touchedFields + k)
 }

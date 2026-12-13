@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -37,8 +38,6 @@ data class TodayUi(
     val promptText: String? get() = day?.entry?.promptText ?: day?.suggestedPrompt?.text
 }
 
-private data class Draft(val key: String, val mood: Int?, val fields: Map<String, String>)
-
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel @Inject constructor(
@@ -47,35 +46,46 @@ class TodayViewModel @Inject constructor(
 ) : ViewModel() {
     // The app clock is UTC (for timestamps); dates and the default slot are local.
     private val local = clock.withZone(ZoneId.systemDefault())
-    private val today = LocalDate.now(local).toString()
+    private val todayFlow = MutableStateFlow(LocalDate.now(local).toString())
+    private val today get() = todayFlow.value
 
-    private val date = MutableStateFlow(today)
+    private val date = MutableStateFlow(todayFlow.value)
     private val slot = MutableStateFlow(Dates.defaultSlot(LocalTime.now(local)))
     private val draft = MutableStateFlow<Draft?>(null)
     private var saveJob: Job? = null
 
     private fun key(d: String, s: Slot) = "${d}_${s.key}"
 
-    private val dayFlow = combine(date, slot) { d, s -> d to s }.flatMapLatest { (d, s) -> repo.day(d, s) }
+    private val dayFlow = combine(date, slot) { d, s -> d to s }.flatMapLatest { (d, s) -> repo.day(d, s).map { key(d, s) to it } }
 
-    val state: StateFlow<TodayUi> = combine(date, slot, dayFlow, draft) { d, s, day, dr ->
+    val state: StateFlow<TodayUi> = combine(date, slot, dayFlow, draft, todayFlow) { d, s, keyed, dr, today ->
+        val day = keyed.second.takeIf { keyed.first == key(d, s) }
         // dayFlow can briefly lag date/slot; only trust a day state that matches.
         val current = dr?.takeIf { it.key == key(d, s) }
         TodayUi(d, today, s, day, current?.mood, current?.fields ?: emptyMap())
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUi(today, today, slot.value, null, null, emptyMap()))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUi(todayFlow.value, todayFlow.value, slot.value, null, null, emptyMap()))
 
     init {
         // Seed the draft from the stored entry the first time a (date, slot) loads.
         viewModelScope.launch {
-            combine(date, slot, dayFlow) { d, s, day -> Triple(d, s, day) }.collect { (d, s, day) ->
-                val k = key(d, s)
-                val entryMatches = day.entry == null || day.entry.id == k
-                if (entryMatches && draft.value?.key != k) {
-                    val stored = TodayLogic.parseFields(day.entry?.fields)
-                    draft.value = Draft(k, day.entry?.mood, TodayLogic.fieldKeys(s.key).associateWith { stored[it] ?: "" })
-                }
+            dayFlow.collect { (dayKey, day) ->
+                val k = key(date.value, slot.value)
+                TodayLogic.seed(
+                    draft.value, k, dayKey, day.entry?.mood,
+                    TodayLogic.parseFields(day.entry?.fields), slot.value.key,
+                )?.let { draft.value = it }
             }
         }
+    }
+
+    /** Re-reads the local date (ON_START, reminder intent); a screen on the old "today" moves to the new one. */
+    fun refreshToday() {
+        val old = todayFlow.value
+        val new = LocalDate.now(local).toString()
+        if (new == old) return
+        flush()
+        todayFlow.value = new
+        date.value = TodayLogic.rollover(date.value, old, new)
     }
 
     fun setSlot(s: Slot) {
@@ -95,9 +105,9 @@ class TodayViewModel @Inject constructor(
         date.value = d
     }
 
-    fun onMood(mood: Int) = edit { it.copy(mood = mood) }
+    fun onMood(mood: Int) = edit { it.withMood(mood) }
 
-    fun onField(key: String, text: String) = edit { it.copy(fields = it.fields + (key to text)) }
+    fun onField(key: String, text: String) = edit { it.withField(key, text) }
 
     private fun edit(change: (Draft) -> Draft) {
         val current = draft.value ?: return
@@ -124,8 +134,8 @@ class TodayViewModel @Inject constructor(
         val dr = draft.value?.takeIf { it.key == key(d, s) } ?: return
         val day = state.value.day
         val shown: Prompt? = day?.suggestedPrompt
-        val existing = TodayLogic.parseFields(day?.entry?.fields)
-        repo.saveEntry(d, s, dr.mood, existing + dr.fields, shown)
+        val (mood, fields) = TodayLogic.savePayload(dr, day?.entry?.mood)
+        repo.saveEntry(d, s, mood, fields, shown)
     }
 
     fun toggle(habitId: String) {

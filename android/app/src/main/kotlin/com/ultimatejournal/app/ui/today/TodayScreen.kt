@@ -58,12 +58,18 @@ fun TodayScreen(
 ) {
     val ui by vm.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(requestedSlot) { requestedSlot?.let(vm::setSlot) }
+    LaunchedEffect(requestedSlot) { vm.refreshToday(); requestedSlot?.let(vm::setSlot) }
     LaunchedEffect(ui.slot) { onSlot(ui.slot) }
 
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) vm.flush() }
+        val observer = LifecycleEventObserver { _, event -> 
+            when (event) {
+                Lifecycle.Event.ON_STOP -> vm.flush()
+                Lifecycle.Event.ON_START -> vm.refreshToday()
+                else -> {}
+            }
+        }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
