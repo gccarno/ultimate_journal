@@ -20,4 +20,13 @@ class SyncStatusTest {
 
     @Test fun days() =
         assertEquals("Synced on 2026-12-10", SyncStatus.describe("2026-12-10T12:00:00.000Z", now))
+
+    @Test fun lineWhileRunning() =
+        assertEquals("Syncing...", SyncStatus.line("2026-12-12T11:59:30.000Z", null, now, running = true).text)
+
+    @Test fun lineShowsFreshTimeAndError() {
+        val l = SyncStatus.line("2026-12-12T11:55:00.000Z", "boom", now, running = false)
+        assertEquals("Synced 5 min ago", l.text)
+        assertEquals("boom", l.error)
+    }
 }

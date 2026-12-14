@@ -9,6 +9,7 @@ import com.ultimatejournal.app.auth.SignedInUser
 import com.ultimatejournal.app.core.Slot
 import com.ultimatejournal.app.notify.ReminderPrefs
 import com.ultimatejournal.app.notify.ReminderScheduler
+import com.ultimatejournal.app.sync.SyncLine
 import com.ultimatejournal.app.sync.SyncScheduler
 import com.ultimatejournal.app.sync.SyncStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,9 +20,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import androidx.work.WorkInfo
 import kotlinx.coroutines.launch
-
-data class SyncLine(val text: String = "", val error: String? = null)
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -42,11 +42,13 @@ class SettingsViewModel @Inject constructor(
     val morning = MutableStateFlow(prefs.time(Slot.MORNING))
     val evening = MutableStateFlow(prefs.time(Slot.EVENING))
 
-    init { refreshSync() }
-
-    fun refreshSync() {
+    init {
+        // Recompute on every sync work state change, so a finished sync (success or error) shows at once.
         viewModelScope.launch {
-            syncLine.value = SyncLine(SyncStatus.describe(status.lastSync(), clock.instant()), status.lastError())
+            syncScheduler.workInfos().collect { infos ->
+                val running = infos.any { it.state == WorkInfo.State.RUNNING }
+                syncLine.value = SyncStatus.line(status.lastSync(), status.lastError(), clock.instant(), running)
+            }
         }
     }
 
@@ -65,7 +67,6 @@ class SettingsViewModel @Inject constructor(
     fun syncNow() {
         syncScheduler.now()
         message.value = "Sync requested"
-        refreshSync()
     }
 
     fun setEnabled(on: Boolean) {
@@ -78,6 +79,12 @@ class SettingsViewModel @Inject constructor(
         prefs.setTime(slot, time)
         (if (slot == Slot.MORNING) morning else evening).value = time
         reminders.schedule(slot)
+    }
+
+    /** The user refused the notification permission: reminders can't show, so turn them off and say so. */
+    fun notificationPermissionDenied() {
+        setEnabled(false)
+        message.value = "Notifications are blocked, so reminders are off"
     }
 
     fun messageShown() { message.value = null }

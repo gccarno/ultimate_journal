@@ -10,6 +10,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
+data class SyncLine(val text: String = "", val error: String? = null)
+
 /** Last-sync bookkeeping, stored in `sync_meta`. */
 @Singleton
 class SyncStatus @Inject constructor(
@@ -38,6 +40,10 @@ class SyncStatus @Inject constructor(
     companion object {
         const val LAST_SYNC = "status.lastSync"
         const val LAST_ERROR = "status.lastError"
+
+        /** The Settings status line: "Syncing..." while work runs, else the last-sync text and error. */
+        fun line(lastSync: String?, error: String?, now: Instant, running: Boolean): SyncLine =
+            SyncLine(if (running) "Syncing..." else describe(lastSync, now), error)
 
         fun describe(lastSync: String?, now: Instant): String {
             if (lastSync == null) return "Never synced"

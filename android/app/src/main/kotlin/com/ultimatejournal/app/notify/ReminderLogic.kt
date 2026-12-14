@@ -12,4 +12,8 @@ object ReminderLogic {
 
     /** Skip the reminder when the slot's entry already exists. */
     fun shouldNotify(entryExists: Boolean): Boolean = !entryExists
+
+    /** Android 13+ needs a runtime grant before notifications show; ask when reminders are on without it. */
+    fun shouldRequestNotificationPermission(enabled: Boolean, granted: Boolean, sdk: Int): Boolean =
+        enabled && !granted && sdk >= 33
 }

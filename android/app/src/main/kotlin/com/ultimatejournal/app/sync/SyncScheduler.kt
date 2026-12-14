@@ -5,11 +5,13 @@ import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
 
 @Singleton
 class SyncScheduler @Inject constructor(@ApplicationContext private val context: Context) {
@@ -29,6 +31,10 @@ class SyncScheduler @Inject constructor(@ApplicationContext private val context:
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, request)
     }
+
+    /** Emits whenever the sync work changes state (enqueued, running, finished). */
+    fun workInfos(): Flow<List<WorkInfo>> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(WORK_NAME)
 
     companion object {
         const val WORK_NAME = "sync"

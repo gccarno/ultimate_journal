@@ -3,6 +3,7 @@ package com.ultimatejournal.app.ui.settings
 import android.Manifest
 import android.app.Activity
 import android.app.TimePickerDialog
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,8 +37,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ultimatejournal.app.core.Slot
+import com.ultimatejournal.app.notify.ReminderLogic
 import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +58,17 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) 
     LaunchedEffect(message) {
         message?.let { snackbar.showSnackbar(it); vm.messageShown() }
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) vm.notificationPermissionDenied()
+    }
+    // First run: reminders default to on, so ask once up front rather than waiting for a switch flip.
+    LaunchedEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (ReminderLogic.shouldRequestNotificationPermission(vm.enabled.value, granted, Build.VERSION.SDK_INT)) {
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     fun pickTime(current: LocalTime, onPicked: (LocalTime) -> Unit) {
         TimePickerDialog(context, { _, h, m -> onPicked(LocalTime.of(h, m)) }, current.hour, current.minute, true).show()

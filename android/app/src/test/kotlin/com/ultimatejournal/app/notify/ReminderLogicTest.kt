@@ -32,4 +32,11 @@ class ReminderLogicTest {
         assertFalse(ReminderLogic.shouldNotify(true))
         assertTrue(ReminderLogic.shouldNotify(false))
     }
+
+    @Test fun requestsPermissionOnlyWhenEnabledMissingAndApi33() {
+        assertTrue(ReminderLogic.shouldRequestNotificationPermission(enabled = true, granted = false, sdk = 33))
+        assertFalse(ReminderLogic.shouldRequestNotificationPermission(enabled = false, granted = false, sdk = 33))
+        assertFalse(ReminderLogic.shouldRequestNotificationPermission(enabled = true, granted = true, sdk = 34))
+        assertFalse(ReminderLogic.shouldRequestNotificationPermission(enabled = true, granted = false, sdk = 32))
+    }
 }
