@@ -45,7 +45,11 @@ class RoomLocalStore @Inject constructor(private val db: JournalDatabase) : Loca
         }
     }
 
-    private fun refresh() = db.invalidationTracker.refreshVersionsAsync()
+    /**
+     * Raw-SQL writes bypass Room's DAO invalidation; refreshVersionsAsync() relies on the temp-trigger log, which can
+     * miss a write made before an observer's triggers exist. Notify the observers of the changed tables directly.
+     */
+    private fun notifyChanged(vararg tables: String) = db.invalidationTracker.notifyObserversByTableNames(*tables)
 
     override suspend fun dirtyRows(table: String): List<Map<String, Any?>> = withContext(Dispatchers.IO) {
         columns(table)
@@ -79,14 +83,19 @@ class RoomLocalStore @Inject constructor(private val db: JournalDatabase) : Loca
             names.forEachIndexed { i, n -> s.bindAny(i + 1, values[n]) }
             s.executeUpdateDelete() > 0
         }
-        if (changed) refresh()
+        if (changed) notifyChanged(table)
         changed
     }
 
     override suspend fun clearDirty(table: String, id: String, updatedAt: String) = withContext(Dispatchers.IO) {
         columns(table)
-        sql.execSQL("UPDATE $table SET dirty = 0 WHERE id = ? AND updated_at = ?", arrayOf(id, updatedAt))
-        refresh()
+        val statement = sql.compileStatement("UPDATE $table SET dirty = 0 WHERE id = ? AND updated_at = ? AND dirty = 1")
+        val changed = statement.use { s ->
+            s.bindString(1, id)
+            s.bindString(2, updatedAt)
+            s.executeUpdateDelete() > 0
+        }
+        if (changed) notifyChanged(table)
     }
 
     override suspend fun meta(key: String): String? = withContext(Dispatchers.IO) {
@@ -111,6 +120,6 @@ class RoomLocalStore @Inject constructor(private val db: JournalDatabase) : Loca
         } finally {
             sql.endTransaction()
         }
-        refresh()
+        notifyChanged(*Schema.columns.keys.toTypedArray())
     }
 }
