@@ -40,25 +40,53 @@ object TodayLogic {
         if (date == oldToday) newToday else date
 
     /**
-     * Decides the draft for [key] given the day state that was loaded for [dayKey].
-     * Returns null (leave the draft alone) when the day is for another (date, slot), or the user has already edited.
+     * Decides the draft for [key] given the day state that was loaded for [dayKey] (entry stored at [entryUpdatedAt]).
+     * Returns null (leave the draft alone) when the day is for another (date, slot), the draft has unsaved edits or a
+     * save in flight, or the stored row is not newer than the one the draft shows (a query result from before our own
+     * save can arrive after it). A clean draft follows newer stored rows (e.g. pulled by sync).
      */
-    fun seed(current: Draft?, key: String, dayKey: String, entryMood: Int?, entryFields: Map<String, String>, slotKey: String): Draft? {
+    fun seed(
+        current: Draft?,
+        key: String,
+        dayKey: String,
+        entryUpdatedAt: String?,
+        entryMood: Int?,
+        entryFields: Map<String, String>,
+        slotKey: String,
+        saving: Boolean = false,
+    ): Draft? {
         if (dayKey != key) return null
-        if (current != null && current.key == key && current.touched) return null
+        if (current != null && current.key == key) {
+            if (current.touched || saving) return null
+            if (!isNewer(entryUpdatedAt, current.baseUpdatedAt)) return null
+        }
         val stored = fieldKeys(slotKey).associateWith { entryFields[it] ?: "" }
-        return Draft(key, entryMood, stored)
+        return Draft(key, entryMood, stored, entryUpdatedAt)
     }
 
-    /** Mood and fields to save: only what the user touched; stored mood is kept unless mood was changed. */
-    fun savePayload(draft: Draft, storedMood: Int?): Pair<Int?, Map<String, String>> =
-        (if (draft.moodTouched) draft.mood else storedMood) to draft.fields.filterKeys { it in draft.touchedFields }
+    /** Timestamps share one fixed UTC format, so string order is time order; no entry is oldest. */
+    private fun isNewer(a: String?, b: String?): Boolean = a != null && (b == null || a > b)
+
+    /**
+     * After [saved] was written at [savedUpdatedAt]: the clean draft to show, or null when [current] is no longer the
+     * object that was saved (keystrokes typed during the save keep their touched flags for the next save).
+     */
+    fun afterSave(current: Draft?, saved: Draft, savedUpdatedAt: String): Draft? =
+        if (current === saved) saved.copy(baseUpdatedAt = savedUpdatedAt, moodTouched = false, touchedFields = emptySet()) else null
+
+    /** What to save: only the touched fields; mood only counts when [SavePayload.moodChanged] (the repository keeps the stored one). */
+    fun savePayload(draft: Draft): SavePayload =
+        SavePayload(draft.mood, draft.moodTouched, draft.fields.filterKeys { it in draft.touchedFields })
 }
+
+data class SavePayload(val mood: Int?, val moodChanged: Boolean, val fields: Map<String, String>)
 
 data class Draft(
     val key: String,
     val mood: Int?,
     val fields: Map<String, String>,
+    /** updated_at of the stored entry this draft was seeded from (null: no entry yet). */
+    val baseUpdatedAt: String? = null,
     val moodTouched: Boolean = false,
     val touchedFields: Set<String> = emptySet(),
 ) {

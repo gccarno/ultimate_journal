@@ -47,6 +47,15 @@ class WriteRulesTest {
         assertFalse(e.deleted)
     }
 
+    @Test fun `entry keeps stored mood when mood was not changed`() {
+        val e = WriteRules.entry(existing(), "2026-12-12", Slot.MORNING, null, mapOf("answer" to "x"), null, now, moodChanged = false)
+        assertEquals(3, e.mood)
+        val revived = WriteRules.entry(existing(deleted = true), "2026-12-12", Slot.MORNING, null, emptyMap(), null, now, moodChanged = false)
+        assertNull(revived.mood)
+        val changed = WriteRules.entry(existing(), "2026-12-12", Slot.MORNING, null, emptyMap(), null, now, moodChanged = true)
+        assertNull(changed.mood)
+    }
+
     @Test fun `entry merges fields`() {
         val e = WriteRules.entry(existing(fields = """{"intention":"a"}"""), "2026-12-12", Slot.MORNING, null,
             mapOf("answer" to "b"), null, now)

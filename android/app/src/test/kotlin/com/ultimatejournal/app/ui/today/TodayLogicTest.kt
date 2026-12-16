@@ -37,34 +37,77 @@ class TodayLogicTest {
     private val k = "2026-12-11_morning"
 
     @Test fun staleDayForAnotherKeyNeverSeeds() {
-        assertNull(TodayLogic.seed(null, k, "2026-12-12_morning", 7, mapOf("intention" to "x"), "morning"))
+        assertNull(TodayLogic.seed(null, k, "2026-12-12_morning", "t1", 7, mapOf("intention" to "x"), "morning"))
     }
 
     @Test fun matchingDaySeedsFromStoredEntry() {
-        val d = TodayLogic.seed(null, k, k, 7, mapOf("intention" to "x"), "morning")!!
+        val d = TodayLogic.seed(null, k, k, "t1", 7, mapOf("intention" to "x"), "morning")!!
         assertEquals(7, d.mood)
         assertEquals(mapOf("intention" to "x", "answer" to ""), d.fields)
+        assertEquals("t1", d.baseUpdatedAt)
         assertFalse(d.touched)
     }
 
     @Test fun untouchedDraftReseedsWhenEntryArrives() {
-        val blank = TodayLogic.seed(null, k, k, null, emptyMap(), "morning")!!
-        val later = TodayLogic.seed(blank, k, k, 5, mapOf("answer" to "hi"), "morning")!!
+        val blank = TodayLogic.seed(null, k, k, null, null, emptyMap(), "morning")!!
+        val later = TodayLogic.seed(blank, k, k, "t1", 5, mapOf("answer" to "hi"), "morning")!!
         assertEquals(5, later.mood)
         assertEquals("hi", later.fields["answer"])
     }
 
-    @Test fun touchedDraftIsNotReseeded() {
-        val edited = TodayLogic.seed(null, k, k, null, emptyMap(), "morning")!!.withField("intention", "mine")
-        assertNull(TodayLogic.seed(edited, k, k, 5, mapOf("intention" to "other"), "morning"))
+    @Test fun unsavedEditIsNotReseeded() {
+        val edited = TodayLogic.seed(null, k, k, null, null, emptyMap(), "morning")!!.withField("intention", "mine")
+        assertNull(TodayLogic.seed(edited, k, k, "t5", 5, mapOf("intention" to "other"), "morning"))
     }
 
-    @Test fun savePayloadHasOnlyTouchedKeysAndKeepsStoredMood() {
-        val d = TodayLogic.seed(null, k, k, 4, mapOf("intention" to "old", "answer" to "old"), "morning")!!
+    @Test fun untouchedDraftIsNotReseededWhileASaveIsInFlight() {
+        val d = TodayLogic.seed(null, k, k, "t1", null, emptyMap(), "morning")!!
+        assertNull(TodayLogic.seed(d, k, k, "t5", 5, mapOf("intention" to "other"), "morning", saving = true))
+    }
+
+    // C1: once a save lands, the draft is clean again, so a newer remote edit replaces it on screen.
+    @Test fun typeSaveThenRemoteApplyReseeds() {
+        val typed = TodayLogic.seed(null, k, k, "t1", 3, mapOf("intention" to "old"), "morning")!!
+            .withField("intention", "mine")
+        val clean = TodayLogic.afterSave(typed, typed, "t2")!!
+        assertFalse(clean.touched)
+        assertEquals("t2", clean.baseUpdatedAt)
+        assertEquals("mine", clean.fields["intention"])
+        // Our own write echoing back from Room changes nothing.
+        assertNull(TodayLogic.seed(clean, k, k, "t2", 3, mapOf("intention" to "mine"), "morning"))
+        // A newer edit from the web is shown, and a later local save would not resend the stale "mine".
+        val remote = TodayLogic.seed(clean, k, k, "t3", 8, mapOf("intention" to "web", "answer" to "web a"), "morning")!!
+        assertEquals("web", remote.fields["intention"])
+        assertEquals(8, remote.mood)
+        assertEquals("t3", remote.baseUpdatedAt)
+        val next = remote.withField("answer", "phone a")
+        assertEquals(SavePayload(8, false, mapOf("answer" to "phone a")), TodayLogic.savePayload(next))
+    }
+
+    @Test fun staleQueryResultAfterSaveDoesNotRevertTheDraft() {
+        val typed = TodayLogic.seed(null, k, k, "2026-12-12T10:00:00.000Z", null, mapOf("answer" to "old"), "morning")!!
             .withField("answer", "new")
-        assertEquals(6 to mapOf("answer" to "new"), TodayLogic.savePayload(d, 6))
+        val clean = TodayLogic.afterSave(typed, typed, "2026-12-12T10:05:00.000Z")!!
+        assertNull(TodayLogic.seed(clean, k, k, "2026-12-12T10:00:00.000Z", null, mapOf("answer" to "old"), "morning"))
+    }
+
+    @Test fun typeThenRemoteApplyMidDebounceKeepsEdit() {
+        val typed = TodayLogic.seed(null, k, k, "t1", null, emptyMap(), "morning")!!.withField("answer", "mine")
+        assertNull(TodayLogic.seed(typed, k, k, "t3", 8, mapOf("answer" to "web"), "morning"))
+    }
+
+    @Test fun keystrokesDuringSaveKeepTheDraftDirty() {
+        val saved = TodayLogic.seed(null, k, k, "t1", null, emptyMap(), "morning")!!.withField("answer", "mi")
+        val typingOn = saved.withField("answer", "mine")
+        assertNull(TodayLogic.afterSave(typingOn, saved, "t2"))
+    }
+
+    @Test fun savePayloadHasOnlyTouchedKeysAndFlagsMood() {
+        val d = TodayLogic.seed(null, k, k, "t1", 4, mapOf("intention" to "old", "answer" to "old"), "morning")!!
+            .withField("answer", "new")
+        assertEquals(SavePayload(4, false, mapOf("answer" to "new")), TodayLogic.savePayload(d))
         val moody = d.withMood(9)
-        assertEquals(9 to mapOf("answer" to "new"), TodayLogic.savePayload(moody, 6))
+        assertEquals(SavePayload(9, true, mapOf("answer" to "new")), TodayLogic.savePayload(moody))
     }
 
     @Test fun rolloverMovesOnlyFromOldToday() {

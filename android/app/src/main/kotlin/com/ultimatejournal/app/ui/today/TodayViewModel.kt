@@ -9,9 +9,6 @@ import com.ultimatejournal.app.data.DayState
 import com.ultimatejournal.app.data.JournalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,15 +41,19 @@ class TodayViewModel @Inject constructor(
     private val repo: JournalRepository,
     clock: Clock,
 ) : ViewModel() {
-    // The app clock is UTC (for timestamps); dates and the default slot are local.
-    private val local = clock.withZone(ZoneId.systemDefault())
-    private val todayFlow = MutableStateFlow(LocalDate.now(local).toString())
+    // The app clock is UTC (for timestamps); dates and the default slot are local, in the zone current at each call.
+    private val local = LocalClock(clock)
+    private val todayFlow = MutableStateFlow(local.today())
     private val today get() = todayFlow.value
 
     private val date = MutableStateFlow(todayFlow.value)
-    private val slot = MutableStateFlow(Dates.defaultSlot(LocalTime.now(local)))
+    private val slot = MutableStateFlow(local.defaultSlot())
     private val draft = MutableStateFlow<Draft?>(null)
     private var saveJob: Job? = null
+    /** Saves currently writing (all on the main thread). */
+    private var inFlight = 0
+    /** The latest day state loaded, so a save that finishes can catch up with rows that arrived meanwhile. */
+    private var latestDay: Pair<String, DayState>? = null
 
     private fun key(d: String, s: Slot) = "${d}_${s.key}"
 
@@ -66,22 +67,27 @@ class TodayViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUi(todayFlow.value, todayFlow.value, slot.value, null, null, emptyMap()))
 
     init {
-        // Seed the draft from the stored entry the first time a (date, slot) loads.
+        // Seed the draft from the stored entry; a clean draft follows newer stored versions (e.g. pulled by sync).
         viewModelScope.launch {
-            dayFlow.collect { (dayKey, day) ->
-                val k = key(date.value, slot.value)
-                TodayLogic.seed(
-                    draft.value, k, dayKey, day.entry?.mood,
-                    TodayLogic.parseFields(day.entry?.fields), slot.value.key,
-                )?.let { draft.value = it }
+            dayFlow.collect { keyed ->
+                latestDay = keyed
+                reseed(keyed)
             }
         }
+    }
+
+    private fun reseed(keyed: Pair<String, DayState>) {
+        val (dayKey, day) = keyed
+        TodayLogic.seed(
+            draft.value, key(date.value, slot.value), dayKey, day.entry?.updatedAt, day.entry?.mood,
+            TodayLogic.parseFields(day.entry?.fields), slot.value.key, saving = inFlight > 0,
+        )?.let { draft.value = it }
     }
 
     /** Re-reads the local date (ON_START, reminder intent); a screen on the old "today" moves to the new one. */
     fun refreshToday() {
         val old = todayFlow.value
-        val new = LocalDate.now(local).toString()
+        val new = local.today()
         if (new == old) return
         flush()
         todayFlow.value = new
@@ -132,10 +138,19 @@ class TodayViewModel @Inject constructor(
 
     private suspend fun save(d: String = date.value, s: Slot = slot.value) {
         val dr = draft.value?.takeIf { it.key == key(d, s) } ?: return
-        val day = state.value.day
-        val shown: Prompt? = day?.suggestedPrompt
-        val (mood, fields) = TodayLogic.savePayload(dr, day?.entry?.mood)
-        repo.saveEntry(d, s, mood, fields, shown)
+        val shown: Prompt? = state.value.day?.suggestedPrompt
+        val payload = TodayLogic.savePayload(dr)
+        inFlight++
+        val saved = try {
+            repo.saveEntry(d, s, payload.mood, payload.moodChanged, payload.fields, shown)
+        } finally {
+            inFlight--
+        }
+        // Saved: the draft is clean again (unless typing continued), so later sync pulls can replace it.
+        TodayLogic.afterSave(draft.value, dr, saved.updatedAt)?.let { clean ->
+            draft.value = clean
+            latestDay?.let(::reseed)
+        }
     }
 
     fun toggle(habitId: String) {

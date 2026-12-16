@@ -1,5 +1,6 @@
 package com.ultimatejournal.app.data
 
+import androidx.room.withTransaction
 import com.ultimatejournal.app.core.Dates
 import com.ultimatejournal.app.core.Habits
 import com.ultimatejournal.app.core.HabitSpec
@@ -27,10 +28,12 @@ data class DayState(val entry: EntryEntity?, val suggestedPrompt: Prompt?, val h
 
 @Singleton
 class JournalRepository @Inject constructor(
-    private val dao: JournalDao,
+    private val db: JournalDatabase,
     private val content: ContentRepository,
     private val clock: Clock,
 ) {
+    private val dao: JournalDao = db.dao()
+
     private val _localEdits = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Emits after every local write; Task 6 schedules a sync from it. */
@@ -67,20 +70,37 @@ class JournalRepository @Inject constructor(
         }
     }
 
-    /** [prompt] is the suggestion the UI displayed (DayState.suggestedPrompt); it is pinned only on first save or revive. */
-    suspend fun saveEntry(date: String, slot: Slot, mood: Int?, fields: Map<String, String>, prompt: Prompt?) {
-        val existing = dao.entryOnce("${date}_${slot.key}")
-        dao.upsert(WriteRules.entry(existing, date, slot, mood, fields, prompt, now()))
+    /**
+     * [prompt] is the suggestion the UI displayed (DayState.suggestedPrompt); it is pinned only on first save or revive.
+     * When [moodChanged] is false the stored mood is kept (read inside the transaction, not from UI state).
+     * Returns the row as written.
+     */
+    suspend fun saveEntry(
+        date: String,
+        slot: Slot,
+        mood: Int?,
+        moodChanged: Boolean,
+        fields: Map<String, String>,
+        prompt: Prompt?,
+    ): EntryEntity {
+        val saved = db.withTransaction {
+            val existing = dao.entryOnce("${date}_${slot.key}")
+            WriteRules.entry(existing, date, slot, mood, fields, prompt, now(), moodChanged).also { dao.upsert(it) }
+        }
         _localEdits.tryEmit(Unit)
+        return saved
     }
 
     suspend fun checkIn(habitId: String, date: String, value: Double) {
-        val habit = dao.habitOnce(habitId) ?: return
-        val (checkin, moved) = WriteRules.checkin(habit, date, value, now())
-        val prior = dao.checkinOnce(checkin.id) // an update keeps the original created_at
-        dao.upsert(if (prior != null) checkin.copy(createdAt = prior.createdAt) else checkin)
-        moved?.let { dao.upsert(it) }
-        _localEdits.tryEmit(Unit)
+        val wrote = db.withTransaction {
+            val habit = dao.habitOnce(habitId) ?: return@withTransaction false
+            val (checkin, moved) = WriteRules.checkin(habit, date, value, now())
+            val prior = dao.checkinOnce(checkin.id) // an update keeps the original created_at
+            dao.upsert(if (prior != null) checkin.copy(createdAt = prior.createdAt) else checkin)
+            moved?.let { dao.upsert(it) }
+            true
+        }
+        if (wrote) _localEdits.tryEmit(Unit)
     }
 
     suspend fun thoughtRecord(id: String): ThoughtRecordEntity? = dao.thoughtRecord(id)?.takeIf { !it.deleted }

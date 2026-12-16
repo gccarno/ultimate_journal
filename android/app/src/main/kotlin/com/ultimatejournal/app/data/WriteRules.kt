@@ -37,6 +37,7 @@ object WriteRules {
         fields: Map<String, String>,
         suggested: Prompt?,
         now: String,
+        moodChanged: Boolean = true,
     ): EntryEntity {
         val live = existing?.takeIf { !it.deleted }
         val merged = (live?.let { json.decodeFromString(fieldsSerializer, it.fields) } ?: emptyMap()) + fields
@@ -44,7 +45,7 @@ object WriteRules {
             id = "${date}_${slot.key}",
             createdAt = existing?.createdAt ?: now, // store.upsert never rewrites created_at, even when reviving
             updatedAt = now, deleted = false, dirty = true, device = DEVICE,
-            date = date, slot = slot.key, mood = mood,
+            date = date, slot = slot.key, mood = if (moodChanged) mood else live?.mood,
             promptId = if (live != null) live.promptId else suggested?.id,
             promptText = if (live != null) live.promptText else suggested?.text,
             fields = json.encodeToString(fieldsSerializer, merged),
