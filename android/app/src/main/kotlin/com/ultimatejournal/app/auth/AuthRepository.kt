@@ -6,7 +6,6 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
-import com.ultimatejournal.app.sync.SyncEngine
 import com.ultimatejournal.app.sync.SyncScheduler
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -26,7 +25,6 @@ data class SignedInUser(val uid: String, val email: String?)
 class AuthRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val auth: FirebaseAuth,
-    private val engine: SyncEngine,
     private val scheduler: SyncScheduler,
 ) {
     /** The OAuth web client id from google-services.json; null means cloud sync is not set up. */
@@ -51,8 +49,8 @@ class AuthRepository @Inject constructor(
         return try {
             val idToken = GoogleSignIn.idToken(activity, clientId)
             val result = auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
-            val uid = result.user?.uid ?: error("Sign-in returned no user")
-            engine.onSignedIn(uid)
+            result.user?.uid ?: error("Sign-in returned no user")
+            // The sync worker resets sync state for a new account under its mutex (SyncWorker / syncAccount).
             scheduler.now()
             Result.success(Unit)
         } catch (e: CancellationException) {

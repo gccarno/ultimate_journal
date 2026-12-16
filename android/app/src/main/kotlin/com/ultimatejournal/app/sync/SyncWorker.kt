@@ -27,9 +27,7 @@ class SyncWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val uid = auth.user.value?.uid ?: return Result.success()
         return try {
-            mutex.withLock {
-                syncUntilClean(MAX_PASSES, status::pendingNow) { engine.syncOnce(uid) }
-            }
+            mutex.withLock { syncAccount(engine, uid, MAX_PASSES, status::pendingNow) }
             status.recordSuccess()
             Result.success()
         } catch (e: CancellationException) {
@@ -53,6 +51,15 @@ class SyncWorker @AssistedInject constructor(
             Code.UNAVAILABLE, Code.DEADLINE_EXCEEDED, Code.ABORTED, Code.RESOURCE_EXHAUSTED, Code.CANCELLED,
         )
     }
+}
+
+/**
+ * One worker run for [uid]: first make sure local sync state belongs to this account (no-op for the same uid; covers
+ * an account switch that happened outside [AuthRepository.signIn]), then sync until clean.
+ */
+suspend fun syncAccount(engine: SyncEngine, uid: String, maxPasses: Int, pending: suspend () -> Int) {
+    engine.onSignedIn(uid)
+    syncUntilClean(maxPasses, pending) { engine.syncOnce(uid) }
 }
 
 /** Runs [once], repeating while edits made during the sync left rows dirty, at most [maxPasses] times in total. */

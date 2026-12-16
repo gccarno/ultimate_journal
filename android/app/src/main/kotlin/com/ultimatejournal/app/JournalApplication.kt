@@ -32,7 +32,8 @@ class JournalApplication : Application(), Configuration.Provider {
             NotificationChannel(ReminderReceiver.CHANNEL_ID, "Reminders", NotificationManager.IMPORTANCE_DEFAULT),
         )
         reminders.scheduleAll()
-        scheduler.soon()
+        // App open syncs now, replacing a retry that may be waiting out its backoff (sync is idempotent).
+        scheduler.now()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             repository.localEdits.collect { scheduler.soon() }
         }
