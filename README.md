@@ -61,6 +61,12 @@ docker run -p 127.0.0.1:8080:8080 -v journal-data:/data --env-file backend/.env 
 **The app has no login of its own.** Anyone who can reach it can read the journal, so publish the
 port on `127.0.0.1` only. Hosting it (e.g. Cloud Run) has to wait until a login is added.
 
+## Android (Phase 3)
+
+An offline-first Kotlin + Compose + Room companion in `android/`: Today (morning/evening entries, habits),
+thought records, reminders, and sync with the same Firebase project. Setup, signing key and emulator notes are in
+`android/README.md`; the sync contract is `docs/sync.md`.
+
 ## Tests
 
 ```bash
@@ -68,10 +74,11 @@ cd backend && uv run pytest                           # API and core logic
 cd frontend && npm test                               # components and pages
 cd frontend && npm run build && npm run e2e           # a full day in a real browser
 cd infra && terraform init -backend=false && terraform validate
+cd android && ./gradlew testDebugUnitTest            # Android unit tests (see android/README.md for JAVA_HOME)
 ```
 
 ## Roadmap
 
 1. **Local web app**: done.
 2. **Cloud** (built; provisioning is a manual step): Terraform for a Firebase project (Firestore, Google sign-in, rules), web sync, Dockerfile.
-3. **Android**: Kotlin + Compose + Room, offline-first, syncs through Firestore.
+3. **Android**: built; Kotlin + Compose + Room, offline-first, syncs through Firestore.

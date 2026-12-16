@@ -3,7 +3,7 @@
 The local web app and the Phase 3 Android app share one Firestore database, provisioned by `infra/`. They never talk to each other directly. Each one signs in with Google through Firebase Auth, so both see the same `uid`, and each reads and writes only `users/{uid}/...`. Any client that follows this document can take part.
 
 - **Web implementation:** `backend/app/cloud/sync.py` (the merge) and `backend/app/cloud/mapping.py` (the fields). Tested in `backend/tests/test_sync.py` and `test_mapping.py`.
-- **Android implementation:** Phase 3. It must follow every rule below.
+- **Android implementation:** `android/app/src/main/kotlin/com/ultimatejournal/app/sync/` (`SyncEngine.kt` the merge, `Mapping.kt` the fields, `FirestoreRemoteStore.kt` the conditional writes, `SyncWorker.kt`/`SyncScheduler.kt` the background runs) and `data/LocalStore.kt` + `RoomLocalStore.kt` (`applyIfNewer`). Unit tests in `android/app/src/test/.../sync/` (`SyncEngineTest`, `MappingTest`, `SyncUntilCleanTest`, `SyncStatusTest`) against the shared `fixtures/`; `LocalStoreContractTest` and `MigrationTest` run on a device (`androidTest/.../data/`).
 
 ## Conventions
 - **One doc per local row.** The doc id is the row id:
