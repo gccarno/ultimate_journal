@@ -37,7 +37,7 @@ fun DictationField(
     var listening by remember { mutableStateOf(false) }
     val currentValue by rememberUpdatedState(value)
     val currentChange by rememberUpdatedState(onValueChange)
-    DisposableEffect(Unit) { onDispose { speech.stop() } }
+    DisposableEffect(Unit) { onDispose { speech.cancel() } }
 
     fun start() {
         listening = true

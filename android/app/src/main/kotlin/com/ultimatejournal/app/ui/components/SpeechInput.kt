@@ -14,7 +14,7 @@ class SpeechInput(private val context: Context) {
     fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
     fun listen(onText: (String) -> Unit, onEnd: () -> Unit) {
-        stop()
+        cancel()
         val r = SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = r
         r.setRecognitionListener(object : RecognitionListener {
@@ -46,8 +46,17 @@ class SpeechInput(private val context: Context) {
         onEnd()
     }
 
+    /**
+     * User tapped stop: end the audio but keep the recognizer, so what was said still arrives in onResults
+     * (onResults/onError then destroy it via finish).
+     */
     fun stop() {
-        recognizer?.let { it.stopListening(); it.destroy() }
+        recognizer?.stopListening()
+    }
+
+    /** Leaving the screen: drop the recognizer immediately; pending results are discarded. */
+    fun cancel() {
+        recognizer?.destroy()
         recognizer = null
     }
 }
