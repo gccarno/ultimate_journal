@@ -69,7 +69,7 @@ class TodayLogicTest {
     @Test fun typeSaveThenRemoteApplyReseeds() {
         val typed = TodayLogic.seed(null, k, k, "t1", 3, mapOf("intention" to "old"), "morning")!!
             .withField("intention", "mine")
-        val clean = TodayLogic.afterSave(typed, typed, "t2")!!
+        val clean = TodayLogic.afterSave(typed, typed, "t2", 3, mapOf("intention" to "mine"))!!
         assertFalse(clean.touched)
         assertEquals("t2", clean.baseUpdatedAt)
         assertEquals("mine", clean.fields["intention"])
@@ -87,7 +87,7 @@ class TodayLogicTest {
     @Test fun staleQueryResultAfterSaveDoesNotRevertTheDraft() {
         val typed = TodayLogic.seed(null, k, k, "2026-12-12T10:00:00.000Z", null, mapOf("answer" to "old"), "morning")!!
             .withField("answer", "new")
-        val clean = TodayLogic.afterSave(typed, typed, "2026-12-12T10:05:00.000Z")!!
+        val clean = TodayLogic.afterSave(typed, typed, "2026-12-12T10:05:00.000Z", null, mapOf("answer" to "new"))!!
         assertNull(TodayLogic.seed(clean, k, k, "2026-12-12T10:00:00.000Z", null, mapOf("answer" to "old"), "morning"))
     }
 
@@ -99,7 +99,7 @@ class TodayLogicTest {
     @Test fun keystrokesDuringSaveKeepTheDraftDirty() {
         val saved = TodayLogic.seed(null, k, k, "t1", null, emptyMap(), "morning")!!.withField("answer", "mi")
         val typingOn = saved.withField("answer", "mine")
-        assertNull(TodayLogic.afterSave(typingOn, saved, "t2"))
+        assertNull(TodayLogic.afterSave(typingOn, saved, "t2", null, mapOf("answer" to "mi")))
     }
 
     @Test fun savePayloadHasOnlyTouchedKeysAndFlagsMood() {
@@ -108,6 +108,28 @@ class TodayLogicTest {
         assertEquals(SavePayload(4, false, mapOf("answer" to "new")), TodayLogic.savePayload(d))
         val moody = d.withMood(9)
         assertEquals(SavePayload(9, true, mapOf("answer" to "new")), TodayLogic.savePayload(moody))
+    }
+
+    // C1 residual: a remote edit applied to another field while we typed is merged into the save; the clean draft
+    // must show the stored row, not the draft's old copy of the untouched field and mood.
+    @Test fun remoteApplyMidDebounceToAnotherFieldThenSaveShowsRemoteField() {
+        val typed = TodayLogic.seed(null, k, k, "t1", 3, mapOf("intention" to "old", "answer" to "old"), "morning")!!
+            .withField("answer", "mine")
+        assertNull(TodayLogic.seed(typed, k, k, "t2", 8, mapOf("intention" to "web", "answer" to "old"), "morning"))
+        val clean = TodayLogic.afterSave(typed, typed, "t3", 8, mapOf("intention" to "web", "answer" to "mine"))!!
+        assertFalse(clean.touched)
+        assertEquals("t3", clean.baseUpdatedAt)
+        assertEquals(8, clean.mood)
+        assertEquals(mapOf("intention" to "web", "answer" to "mine"), clean.fields)
+    }
+
+    // A web delete arrives as a newer deleted row: a clean draft goes blank instead of keeping the old text.
+    @Test fun remoteDeleteBlanksACleanDraft() {
+        val clean = TodayLogic.seed(null, k, k, "t1", 6, mapOf("intention" to "old", "answer" to "old"), "morning")!!
+        val blank = TodayLogic.seed(clean, k, k, "t5", null, emptyMap(), "morning")!!
+        assertNull(blank.mood)
+        assertEquals(mapOf("intention" to "", "answer" to ""), blank.fields)
+        assertEquals("t5", blank.baseUpdatedAt)
     }
 
     @Test fun rolloverMovesOnlyFromOldToday() {

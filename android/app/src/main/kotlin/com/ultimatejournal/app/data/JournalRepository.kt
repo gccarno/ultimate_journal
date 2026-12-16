@@ -24,7 +24,16 @@ import kotlinx.coroutines.flow.map
 
 data class HabitRow(val habit: HabitEntity, val value: Double?, val streak: Int, val week: Pair<Int, Int>)
 
-data class DayState(val entry: EntryEntity?, val suggestedPrompt: Prompt?, val habits: List<HabitRow>)
+/**
+ * [entry] is the live entry (null when missing or deleted); [entryVersion] is the stored row's updated_at even when it is
+ * deleted, so the Today screen can tell a newer delete from a stale query result.
+ */
+data class DayState(
+    val entry: EntryEntity?,
+    val suggestedPrompt: Prompt?,
+    val habits: List<HabitRow>,
+    val entryVersion: String? = entry?.updatedAt,
+)
 
 @Singleton
 class JournalRepository @Inject constructor(
@@ -49,7 +58,7 @@ class JournalRepository @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun day(date: String, slot: Slot): Flow<DayState> {
-        val entryFlow = dao.entry("${date}_${slot.key}").map { e -> e?.takeIf { !it.deleted } }
+        val entryFlow = dao.entry("${date}_${slot.key}")
         val habitsFlow = dao.activeHabits().flatMapLatest { habits ->
             if (habits.isEmpty()) {
                 flowOf(habits to emptyList())
@@ -57,16 +66,17 @@ class JournalRepository @Inject constructor(
                 dao.checkinsFor(habits.map { it.id }, "0000-01-01", date).map { habits to it }
             }
         }
-        return combine(entryFlow, habitsFlow) { entry, (habits, checkins) ->
+        return combine(entryFlow, habitsFlow) { stored, (habits, checkins) ->
             val byHabit = checkins.groupBy { it.habitId }
             val rows = habits.map { h ->
                 val values = byHabit[h.id].orEmpty().associate { it.date to it.value }
                 val spec = HabitSpec(h.kind, h.target, h.frequency, h.perWeek, h.startDate)
                 HabitRow(h, values[date], Habits.currentStreak(spec, values, date), Habits.weekProgress(spec, values, date))
             }
-            Triple(entry, rows, entry == null)
-        }.map { (entry, rows, needsPrompt) ->
-            DayState(entry, if (needsPrompt) suggest(date, slot) else null, rows)
+            stored to rows
+        }.map { (stored, rows) ->
+            val entry = stored?.takeIf { !it.deleted }
+            DayState(entry, if (entry == null) suggest(date, slot) else null, rows, stored?.updatedAt)
         }
     }
 

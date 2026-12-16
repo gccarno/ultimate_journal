@@ -68,11 +68,23 @@ object TodayLogic {
     private fun isNewer(a: String?, b: String?): Boolean = a != null && (b == null || a > b)
 
     /**
-     * After [saved] was written at [savedUpdatedAt]: the clean draft to show, or null when [current] is no longer the
-     * object that was saved (keystrokes typed during the save keep their touched flags for the next save).
+     * After [saved] was written as the stored row ([storedUpdatedAt], [storedMood], [storedFields]): the clean draft to
+     * show, or null when [current] is no longer the object that was saved (keystrokes typed during the save keep their
+     * touched flags for the next save). The clean draft is built from the stored row, because the save merged only the
+     * touched values into it: untouched fields and mood may hold a newer remote edit the draft never showed.
      */
-    fun afterSave(current: Draft?, saved: Draft, savedUpdatedAt: String): Draft? =
-        if (current === saved) saved.copy(baseUpdatedAt = savedUpdatedAt, moodTouched = false, touchedFields = emptySet()) else null
+    fun afterSave(
+        current: Draft?,
+        saved: Draft,
+        storedUpdatedAt: String,
+        storedMood: Int?,
+        storedFields: Map<String, String>,
+    ): Draft? =
+        if (current === saved) {
+            Draft(saved.key, storedMood, saved.fields.keys.associateWith { storedFields[it] ?: "" }, storedUpdatedAt)
+        } else {
+            null
+        }
 
     /** What to save: only the touched fields; mood only counts when [SavePayload.moodChanged] (the repository keeps the stored one). */
     fun savePayload(draft: Draft): SavePayload =

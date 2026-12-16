@@ -79,7 +79,7 @@ class TodayViewModel @Inject constructor(
     private fun reseed(keyed: Pair<String, DayState>) {
         val (dayKey, day) = keyed
         TodayLogic.seed(
-            draft.value, key(date.value, slot.value), dayKey, day.entry?.updatedAt, day.entry?.mood,
+            draft.value, key(date.value, slot.value), dayKey, day.entryVersion, day.entry?.mood,
             TodayLogic.parseFields(day.entry?.fields), slot.value.key, saving = inFlight > 0,
         )?.let { draft.value = it }
     }
@@ -147,7 +147,7 @@ class TodayViewModel @Inject constructor(
             inFlight--
         }
         // Saved: the draft is clean again (unless typing continued), so later sync pulls can replace it.
-        TodayLogic.afterSave(draft.value, dr, saved.updatedAt)?.let { clean ->
+        TodayLogic.afterSave(draft.value, dr, saved.updatedAt, saved.mood, TodayLogic.parseFields(saved.fields))?.let { clean ->
             draft.value = clean
             latestDay?.let(::reseed)
         }
