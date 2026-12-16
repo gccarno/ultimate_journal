@@ -22,8 +22,12 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** Emotion ratings are kept as text while editing so partial input survives. */
-data class EmotionRow(val name: String = "", val before: String = "", val after: String = "")
+/** Emotion ratings are kept as text while editing so partial input survives; "before" starts at 50 like the web. */
+data class EmotionRow(val name: String = "", val before: String = DEFAULT_BEFORE, val after: String = "") {
+    companion object {
+        const val DEFAULT_BEFORE = "50"
+    }
+}
 
 data class ThoughtForm(
     val date: String,
@@ -36,6 +40,8 @@ data class ThoughtForm(
     val evidenceAgainst: String = "",
     val balancedThought: String = "",
     val loading: Boolean = false,
+    /** An existing record could not be loaded: saving would overwrite it with this empty form. */
+    val loadFailed: Boolean = false,
     val saved: Boolean = false,
     val saving: Boolean = false,
 )
@@ -59,13 +65,15 @@ class ThoughtViewModel @Inject constructor(
         ThoughtForm(date = LocalDate.now(clock.withZone(ZoneId.systemDefault())).toString(), entryId = entryId, loading = existingId != null),
     )
     val form: StateFlow<ThoughtForm> = _form.asStateFlow()
+    /** What the form held when loaded (or blank), to tell whether leaving would discard edits. */
+    private var baseline: ThoughtForm = _form.value
 
     init {
         // Load once; later DB emissions never overwrite in-progress edits.
         if (existingId != null) viewModelScope.launch {
             val r = runCatching { repo.thoughtRecord(existingId) }.getOrNull()
             _form.update { cur ->
-                if (r == null) cur.copy(loading = false) else {
+                if (r == null) cur.copy(loading = false, loadFailed = true) else {
                     val emotions = ThoughtLogic.decodeEmotions(r.emotions)
                     val ids = ThoughtLogic.decodeIds(r.distortions)
                     preserved = ids.filter { it !in known }
@@ -79,8 +87,11 @@ class ThoughtViewModel @Inject constructor(
                     )
                 }
             }
+            baseline = _form.value
         }
     }
+
+    fun isDirty(f: ThoughtForm): Boolean = !f.saved && !f.loading && !f.loadFailed && ThoughtLogic.isDirty(baseline, f)
 
     fun edit(f: (ThoughtForm) -> ThoughtForm) = _form.update(f)
 
@@ -88,14 +99,9 @@ class ThoughtViewModel @Inject constructor(
         it.copy(distortions = if (did in it.distortions) it.distortions - did else it.distortions + did)
     }
 
-    /** Null when a rating is unparseable (blank "before" is invalid; blank "after" is none). */
+    /** Null when a rating is unparseable (see [ThoughtLogic.emotions]). */
     private fun input(f: ThoughtForm): ThoughtInput? {
-        val rows = f.emotions.filter { it.name.isNotBlank() || it.before.isNotBlank() || it.after.isNotBlank() }
-        val emotions = rows.map { r ->
-            val before = ThoughtLogic.clampRating(r.before) ?: return null
-            val after = if (r.after.isBlank()) null else (ThoughtLogic.clampRating(r.after) ?: return null)
-            Emotion(r.name.trim(), before, after)
-        }
+        val emotions = ThoughtLogic.emotions(f.emotions) ?: return null
         return ThoughtInput(
             date = f.date, entryId = f.entryId, situation = f.situation, automaticThought = f.automaticThought,
             emotions = emotions, distortions = ThoughtLogic.knownDistortions(f.distortions, known, preserved),
@@ -103,11 +109,11 @@ class ThoughtViewModel @Inject constructor(
         )
     }
 
-    fun canSave(f: ThoughtForm): Boolean = !f.loading && !f.saving && input(f)?.let(ThoughtLogic::canSave) == true
+    fun canSave(f: ThoughtForm): Boolean = !ThoughtLogic.blocked(f) && input(f)?.let(ThoughtLogic::canSave) == true
 
     fun save() {
         val f = _form.value
-        val input = input(f)?.takeIf { !f.loading && !f.saving && ThoughtLogic.canSave(it) } ?: return
+        val input = input(f)?.takeIf { !ThoughtLogic.blocked(f) && ThoughtLogic.canSave(it) } ?: return
         _form.update { it.copy(saving = true) }
         viewModelScope.launch {
             try {

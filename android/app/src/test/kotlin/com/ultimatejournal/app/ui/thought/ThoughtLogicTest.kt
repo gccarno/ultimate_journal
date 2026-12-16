@@ -43,4 +43,35 @@ class ThoughtLogicTest {
         assertEquals(listOf("a"), ThoughtLogic.decodeIds("[\"a\"]"))
         assertEquals(listOf(Emotion("x", 5, null)), ThoughtLogic.decodeEmotions("[{\"name\":\"x\",\"before\":5}]"))
     }
+    // I4: a new emotion row starts at 50 (like the web), so naming an emotion is enough to save.
+    @Test fun newEmotionRowDefaultsBeforeTo50() {
+        assertEquals("50", EmotionRow().before)
+        assertEquals(listOf(Emotion("sad", 50)), ThoughtLogic.emotions(listOf(EmotionRow().copy(name = "sad"))))
+    }
+
+    @Test fun untouchedDefaultRowIsIgnored() {
+        assertEquals(emptyList<Emotion>(), ThoughtLogic.emotions(listOf(EmotionRow())))
+    }
+
+    @Test fun clearedBeforeIsInvalid() {
+        assertNull(ThoughtLogic.emotions(listOf(EmotionRow("sad", "", ""))))
+        assertEquals(listOf(Emotion("sad", 40, 10)), ThoughtLogic.emotions(listOf(EmotionRow("sad", "40", "10"))))
+    }
+
+    private val blank = ThoughtForm(date = "2026-12-12", entryId = null)
+
+    @Test fun dirtyOnlyWhenContentChanged() {
+        assertFalse(ThoughtLogic.isDirty(blank, blank.copy(saving = true, loading = true)))
+        assertTrue(ThoughtLogic.isDirty(blank, blank.copy(situation = "x")))
+        assertTrue(ThoughtLogic.isDirty(blank, blank.copy(emotions = listOf(EmotionRow("sad")))))
+    }
+
+    // I4: an existing id that failed to load must not be saved over with an empty form.
+    @Test fun failedLoadBlocksSave() {
+        assertFalse(ThoughtLogic.blocked(blank))
+        assertTrue(ThoughtLogic.blocked(blank.copy(loadFailed = true)))
+        assertTrue(ThoughtLogic.blocked(blank.copy(loading = true)))
+        assertTrue(ThoughtLogic.blocked(blank.copy(saving = true)))
+    }
 }
+
