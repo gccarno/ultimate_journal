@@ -196,7 +196,7 @@ function HabitForm({ editing, today, onDone }: { editing: HabitView | null; toda
         <span id="h-color">Color</span>
         <div className="row swatches" role="group" aria-labelledby="h-color">
           {SWATCHES.map((sw) => (
-            <button key={sw} type="button" className="swatch" aria-label={sw} title={sw}
+            <button key={sw} type="button" className="color-swatch" aria-label={sw} title={sw}
               aria-pressed={habitColor({ polarity, color }) === sw && color !== null}
               style={{ "--habit": `var(--habit-${sw})` } as React.CSSProperties}
               onClick={() => setColor(sw)} />

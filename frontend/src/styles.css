@@ -239,11 +239,11 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 .habit-slip { color: var(--ink-soft); font-size: 0.85rem; }
 .habit-group + .habit-group { margin-top: 1.25rem; }
 .swatches { flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-.swatch {
+.color-swatch {
   width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%;
   background: var(--habit); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line);
 }
-.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.color-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
 .hint { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.85rem; }
 .totals ul { list-style: none; padding: 0; margin: 0; }
 .totals li { display: flex; justify-content: space-between; padding: 0.3rem 0 0.3rem 0.6rem; }
