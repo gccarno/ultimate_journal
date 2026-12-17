@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { checkin, getDay, listHabits, saveEntry } from "../api";
 import { DictationField } from "../components/DictationField";
 import { goalText, HabitCheck } from "../components/HabitCheck";
+import { habitStyle } from "../lib/habitColor";
 import { MoodPicker } from "../components/MoodPicker";
 import { addDays, longDate, todayLocal } from "../lib/dates";
 import { lightFor, slotForNow, useLight } from "../lib/light";
@@ -131,20 +132,28 @@ function Habits({ date, editable = false }: { date: string; editable?: boolean }
   if (!habits.data?.length) {
     return editable ? <p className="empty">No habits yet. <Link to="/habits">Add one</Link> to check it off here.</p> : null;
   }
+  const groups = [
+    { title: "Good habits", rows: habits.data.filter((h) => h.polarity !== "bad") },
+    { title: "Bad habits", rows: habits.data.filter((h) => h.polarity === "bad") },
+  ].filter((g) => g.rows.length > 0);
   return (
     <div className="habits-today">
-      <h2>{editable ? "Habits" : "Today's habits"}</h2>
-      {editable ? (
-        <ul className="habit-list">
-          {habits.data.map((h) => <HabitCheck key={h.id} habit={h} onValue={(value) => save.mutate({ id: h.id, value })} />)}
-        </ul>
-      ) : (
-        <ul className="habit-preview">
-          {habits.data.map((h) => (
-            <li key={h.id}><span>{h.name}</span> <span className="habit-goal">{goalText(h)}</span></li>
-          ))}
-        </ul>
-      )}
+      {groups.map((g) => (
+        <section key={g.title} className="habit-group">
+          <h2>{g.title}</h2>
+          {editable ? (
+            <ul className="habit-list">
+              {g.rows.map((h) => <HabitCheck key={h.id} habit={h} onValue={(value) => save.mutate({ id: h.id, value })} />)}
+            </ul>
+          ) : (
+            <ul className="habit-preview">
+              {g.rows.map((h) => (
+                <li key={h.id} style={habitStyle(h)}><span>{h.name}</span> <span className="habit-goal">{goalText(h)}</span></li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
       {save.isError && <p className="error-banner" role="alert">That check-in wasn't saved. Try again.</p>}
     </div>
   );

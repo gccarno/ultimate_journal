@@ -19,6 +19,18 @@ const day: Day = {
 const read: HabitView = {
   id: "h1", name: "Read", kind: "numeric", unit: "pages", target: 30, frequency: "daily", per_week: null,
   start_date: "2026-12-01", archived: false, sort: 0, value_today: null, met_today: false, streak: 2, week: [2, 7],
+  polarity: "good", color: null, has_goal: true, total_7d: 0,
+};
+const snack: HabitView = {
+  ...read, id: "h2", name: "Snacking", kind: "boolean", unit: null, target: null, polarity: "bad",
+  value_today: 1, met_today: false, streak: 0, week: [1, 0],
+};
+const screenTime: HabitView = {
+  ...read, id: "h3", name: "Screen time", unit: "min", target: 60, polarity: "bad", color: "blue",
+  value_today: 45, met_today: true, streak: 5, week: [0, 0],
+};
+const pushups: HabitView = {
+  ...read, id: "h4", name: "Push-ups", unit: "reps", target: null, has_goal: false, streak: null, total_7d: 12,
 };
 
 beforeEach(() => {
@@ -66,6 +78,44 @@ describe("Today", () => {
     renderAt(<Today />, `/?date=${D}&slot=evening`);
     const link = await screen.findByRole("link", { name: "Open a thought record" });
     expect(link).toHaveAttribute("href", `/thought/new?date=${D}&entry=${D}_evening`);
+  });
+
+  it("groups good then bad habits and hides an empty group", async () => {
+    m.listHabits.mockResolvedValue([snack, read]);
+    renderAt(<Today />, `/?date=${D}&slot=evening`);
+    const headings = await screen.findAllByRole("heading", { name: /habits$/ });
+    expect(headings.map((h) => h.textContent)).toEqual(["Good habits", "Bad habits"]);
+  });
+
+  it("hides the bad group when there are no bad habits", async () => {
+    renderAt(<Today />, `/?date=${D}&slot=evening`);
+    expect(await screen.findByRole("heading", { name: "Good habits" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Bad habits" })).toBeNull();
+  });
+
+  it("a slipped bad habit is checked and never shown as met", async () => {
+    m.listHabits.mockResolvedValue([snack]);
+    renderAt(<Today />, `/?date=${D}&slot=evening`);
+    const box = await screen.findByRole("checkbox", { name: "Snacking: slipped" });
+    expect(box).toBeChecked();
+    expect(screen.queryByLabelText("Goal met")).toBeNull();
+    fireEvent.click(box);
+    await waitFor(() => expect(m.checkin).toHaveBeenCalledWith("h2", D, 0));
+  });
+
+  it("bad numeric shows its limit and clean-day streak", async () => {
+    m.listHabits.mockResolvedValue([screenTime]);
+    renderAt(<Today />, `/?date=${D}&slot=evening`);
+    expect(await screen.findByText("/ limit 60 min")).toBeInTheDocument();
+    expect(screen.getByText("5 clean days")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Goal met")).toBeNull();
+  });
+
+  it("tracking-only habit shows its 7-day total", async () => {
+    m.listHabits.mockResolvedValue([pushups]);
+    renderAt(<Today />, `/?date=${D}&slot=evening`);
+    expect(await screen.findByText("12 reps in the last 7 days")).toBeInTheDocument();
+    expect(screen.queryByText(/^\/ /)).toBeNull();
   });
 
   it("morning shows habits read-only", async () => {

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { createHabit, deleteHabit, habitGrid, listHabits, patchHabit } from "../api";
 import { goalText } from "../components/HabitCheck";
+import { habitColor, habitStyle, SWATCHES } from "../lib/habitColor";
 import { addDays, todayLocal } from "../lib/dates";
 import { usePageLight } from "../lib/pageLight";
 import type { HabitIn, HabitView } from "../types";
@@ -25,14 +26,23 @@ export default function Habits() {
       <h1>Habits</h1>
       <p className="lede">Check these off in your evening check-in. Archiving a habit keeps its history.</p>
       {habits.data?.length === 0 && <p className="empty">No habits yet. Add your first one below.</p>}
-      <ul className="habit-rows">
-        {habits.data?.map((h) => (
-          <HabitRow key={h.id} habit={h} today={today}
-            onEdit={() => setEditing(h)}
-            onArchive={() => archive.mutate({ id: h.id, archived: !h.archived })}
-            onDelete={() => remove.mutate(h.id)} />
-        ))}
-      </ul>
+      {(["good", "bad"] as const).map((polarity) => {
+        const rows = habits.data?.filter((h) => h.polarity === polarity) ?? [];
+        if (!rows.length) return null;
+        return (
+          <section key={polarity} className="habit-group">
+            <h2 className="group-title">{polarity === "good" ? "Good habits" : "Bad habits"}</h2>
+            <ul className="habit-rows">
+              {rows.map((h) => (
+                <HabitRow key={h.id} habit={h} today={today}
+                  onEdit={() => setEditing(h)}
+                  onArchive={() => archive.mutate({ id: h.id, archived: !h.archived })}
+                  onDelete={() => remove.mutate(h.id)} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       <label className="row toggle">
         <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
         Show archived habits
@@ -49,22 +59,35 @@ function HabitRow({ habit: h, today, onEdit, onArchive, onDelete }: {
   const [confirming, setConfirming] = useState(false);
   const start = addDays(today, -34);
   const grid = useQuery({ queryKey: ["grid", h.id, start, today], queryFn: () => habitGrid(h.id, start, today) });
+  const bad = h.polarity === "bad";
+  const unit = (n: number) => h.frequency === "weekly" ? (n === 1 ? "week" : "weeks") : (n === 1 ? "day" : "days");
   return (
-    <li className={`habit-row${h.archived ? " archived" : ""}`}>
+    <li className={`habit-row${h.archived ? " archived" : ""}${bad ? " bad" : ""}`} style={habitStyle(h)}>
       <div className="habit-row-head">
         <div>
           <h2>{h.name}{h.archived && <span className="tag">Archived</span>}</h2>
           <p className="habit-goal">{goalText(h)}</p>
         </div>
         <dl className="habit-stats">
-          <div><dt>Streak</dt><dd>{h.streak} {h.frequency === "weekly" ? (h.streak === 1 ? "week" : "weeks") : (h.streak === 1 ? "day" : "days")}</dd></div>
-          <div><dt>This week</dt><dd>{h.week[0]} of {h.week[1]}</dd></div>
+          {!h.has_goal ? (
+            <div><dt>Last 7 days</dt><dd>{h.total_7d}{h.unit ? ` ${h.unit}` : ""}</dd></div>
+          ) : bad ? <>
+            <div><dt>Clean</dt><dd>{h.streak ?? 0} {unit(h.streak ?? 0)}</dd></div>
+            <div><dt>Slips this week</dt><dd>{h.week[0]}{h.frequency === "weekly" ? ` of ${h.week[1]} allowed` : ""}</dd></div>
+          </> : <>
+            <div><dt>Streak</dt><dd>{h.streak ?? 0} {unit(h.streak ?? 0)}</dd></div>
+            <div><dt>This week</dt><dd>{h.week[0]} of {h.week[1]}</dd></div>
+          </>}
         </dl>
       </div>
       {grid.data && (
-        <div className="grid" role="img" aria-label={`Last 5 weeks of ${h.name}: ${grid.data.filter((c) => c.met).length} days met`}>
+        <div className="grid" role="img" aria-label={bad
+          ? `Last 5 weeks of ${h.name}: ${grid.data.filter((c) => !c.before_start && h.has_goal && !c.met).length} slip days`
+          : `Last 5 weeks of ${h.name}: ${grid.data.filter((c) => c.met).length} days met`}>
           {grid.data.map((c) => (
-            <span key={c.date} className={`cell${c.before_start ? " before" : c.met ? " met" : c.value ? " part" : ""}`}
+            <span key={c.date} className={`cell${c.before_start ? " before"
+              : bad ? (h.has_goal && !c.met ? " slip" : "")
+              : c.met ? " met" : c.value ? " part" : ""}`}
               title={`${c.date}${c.value != null ? `: ${c.value}` : ""}`} />
           ))}
         </div>
@@ -95,13 +118,20 @@ function HabitForm({ editing, today, onDone }: { editing: HabitView | null; toda
   const [unit, setUnit] = useState(editing?.unit ?? "");
   const [frequency, setFrequency] = useState<HabitIn["frequency"]>(editing?.frequency ?? "daily");
   const [perWeek, setPerWeek] = useState(String(editing?.per_week ?? 3));
+  const [polarity, setPolarity] = useState<HabitIn["polarity"]>(editing?.polarity ?? "good");
+  const [color, setColor] = useState<string | null>(editing?.color ?? null);
+  const bad = polarity === "bad";
+  const perWeekOptions = bad ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7];
+  const perWeekValue = perWeekOptions.includes(Number(perWeek)) ? perWeek : String(bad ? 1 : 3);
   const save = useMutation({
     mutationFn: () => {
       const body = {
         name: name.trim(),
-        ...(kind === "numeric" ? { target: Number(target), unit: unit.trim() || null } : {}),
+        ...(kind === "numeric" ? { target: target.trim() === "" ? null : Number(target), unit: unit.trim() || null } : {}),
         frequency,
-        ...(frequency === "weekly" ? { per_week: Number(perWeek) } : {}),
+        ...(frequency === "weekly" ? { per_week: Number(perWeekValue) } : {}),
+        polarity,
+        color,
       };
       return editing ? patchHabit(editing.id, body) : createHabit({ ...body, kind, start_date: today } as HabitIn);
     },
@@ -110,7 +140,8 @@ function HabitForm({ editing, today, onDone }: { editing: HabitView | null; toda
       onDone();
     },
   });
-  const valid = name.trim() && (kind === "boolean" || Number(target) > 0);
+  const targetOk = target.trim() === "" || (Number.isFinite(Number(target)) && (bad ? Number(target) >= 0 : Number(target) > 0));
+  const valid = name.trim() && (kind === "boolean" || targetOk);
   const submit = (e: FormEvent) => { e.preventDefault(); if (valid) save.mutate(); };
 
   return (
@@ -120,20 +151,32 @@ function HabitForm({ editing, today, onDone }: { editing: HabitView | null; toda
         <label htmlFor="h-name">Name</label>
         <input id="h-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Meditate, Read, Walk…" />
 
+        <span id="h-pol">This habit is</span>
+        <div className="row" role="radiogroup" aria-labelledby="h-pol">
+          <label className="row"><input type="radio" name="polarity" checked={!bad}
+            onChange={() => setPolarity("good")} />Good (build it)</label>
+          <label className="row"><input type="radio" name="polarity" checked={bad}
+            onChange={() => setPolarity("bad")} />Bad (break it)</label>
+        </div>
+
         <span id="h-kind">Track it as</span>
         <div className="row" role="radiogroup" aria-labelledby="h-kind">
           <label className="row"><input type="radio" name="kind" checked={kind === "boolean"} disabled={!!editing}
-            onChange={() => setKind("boolean")} />Done or not done</label>
+            onChange={() => setKind("boolean")} />{bad ? "Slipped or not" : "Done or not done"}</label>
           <label className="row"><input type="radio" name="kind" checked={kind === "numeric"} disabled={!!editing}
             onChange={() => setKind("numeric")} />An amount</label>
         </div>
 
         {kind === "numeric" && <>
-          <label htmlFor="h-target">Target</label>
-          <div className="row">
-            <input id="h-target" type="number" min={0} step="any" value={target} onChange={(e) => setTarget(e.target.value)} />
-            <label htmlFor="h-unit" className="sr-only">Unit</label>
-            <input id="h-unit" type="text" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="pages, minutes, glasses…" />
+          <label htmlFor="h-target">{bad ? "Limit" : "Target"}</label>
+          <div>
+            <div className="row">
+              <input id="h-target" type="number" min={0} step="any" value={target} onChange={(e) => setTarget(e.target.value)}
+                aria-describedby="h-target-hint" />
+              <label htmlFor="h-unit" className="sr-only">Unit</label>
+              <input id="h-unit" type="text" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="pages, minutes, glasses…" />
+            </div>
+            <p id="h-target-hint" className="hint">Leave empty to just track</p>
           </div>
         </>}
 
@@ -144,11 +187,22 @@ function HabitForm({ editing, today, onDone }: { editing: HabitView | null; toda
         </select>
 
         {frequency === "weekly" && <>
-          <label htmlFor="h-per">Times per week</label>
-          <select id="h-per" value={perWeek} onChange={(e) => setPerWeek(e.target.value)}>
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n}</option>)}
+          <label htmlFor="h-per">{bad ? "At most N slip days a week" : "Times per week"}</label>
+          <select id="h-per" value={perWeekValue} onChange={(e) => setPerWeek(e.target.value)}>
+            {perWeekOptions.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </>}
+
+        <span id="h-color">Color</span>
+        <div className="row swatches" role="group" aria-labelledby="h-color">
+          {SWATCHES.map((sw) => (
+            <button key={sw} type="button" className="swatch" aria-label={sw} title={sw}
+              aria-pressed={habitColor({ polarity, color }) === sw && color !== null}
+              style={{ "--habit": `var(--habit-${sw})` } as React.CSSProperties}
+              onClick={() => setColor(sw)} />
+          ))}
+          <button type="button" className="quiet" aria-pressed={color === null} onClick={() => setColor(null)}>Default</button>
+        </div>
       </div>
       <div className="row">
         <button type="submit" className="primary" disabled={!valid || save.isPending}>{editing ? "Save habit" : "Add habit"}</button>

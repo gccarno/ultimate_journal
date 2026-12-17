@@ -89,7 +89,11 @@ export function MoodChart({ data, start, end }: { data: Point[]; start: string; 
 }
 
 /** Single-series horizontal bars with the value written beside each bar. */
-export function Bars({ title, rows }: { title: string; rows: { key: string; label: string; value: number; max: number; text: string }[] }) {
+export function Bars({ title, rows }: {
+  title: string;
+  /** `color`: a CSS color for this row's bar (default `--bar`). */
+  rows: { key: string; label: string; value: number; max: number; text: string; color?: string }[];
+}) {
   return (
     <figure className="chart bars">
       <figcaption>{title}</figcaption>
@@ -97,7 +101,7 @@ export function Bars({ title, rows }: { title: string; rows: { key: string; labe
         {rows.map((r) => (
           <li key={r.key} title={`${r.label}: ${r.text}`}>
             <span className="bar-label">{r.label}</span>
-            <span className="bar-track"><span className="bar" style={{ width: `${r.max ? (r.value / r.max) * 100 : 0}%` }} /></span>
+            <span className="bar-track"><span className="bar" style={{ width: `${r.max ? (r.value / r.max) * 100 : 0}%`, ...(r.color ? { background: r.color } : {}) }} /></span>
             <span className="bar-value">{r.text}</span>
           </li>
         ))}

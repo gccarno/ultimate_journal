@@ -19,6 +19,17 @@
   --series-morning: #b26b00;
   --series-evening: #4a5fc8;
   --bar: #4e8b6a;
+  /* Habit swatches (dawn). Checked with the dataviz validator on #f8fafb, in this order: lightness, chroma,
+     adjacent CVD (worst 8.3) and normal-vision separation pass; amber, teal and pink are under 3:1 against
+     the surface, so every stripe and bar sits next to the habit's name. Slate is a deliberate neutral. */
+  --habit-green: #008a17;
+  --habit-red: #ec4647;
+  --habit-amber: #f2a600;
+  --habit-blue: #257de0;
+  --habit-teal: #00b894;
+  --habit-purple: #6a4ce2;
+  --habit-pink: #ee7fac;
+  --habit-slate: #5a6b80;
 
   --measure: 42rem;
   --radius-control: 6px;
@@ -40,6 +51,16 @@
   --series-morning: #c98a1e;
   --series-evening: #7b91e8;
   --bar: #6aae86;
+  /* Habit swatches (dusk), validated on #262c4f: all clear 3:1; adjacent CVD is in the 6-8 floor band
+     (amber/red 6.4, green/red 7.1), legal because names and group headings always go with the color. */
+  --habit-green: #178a31;
+  --habit-red: #f06a6a;
+  --habit-amber: #b89400;
+  --habit-blue: #338ced;
+  --habit-teal: #00a888;
+  --habit-purple: #9887ef;
+  --habit-pink: #e24d8b;
+  --habit-slate: #8e9bb0;
   color-scheme: dark;
 }
 
@@ -213,6 +234,19 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 .habit-meta { display: flex; gap: 0.75rem; color: var(--ink-soft); font-size: 0.85rem; }
 .habit-done { color: var(--met); font-weight: 700; }
 .habit-check.met .habit-bool span, .habit-check.met .habit-num label { color: var(--met); }
+.habit-check, .habit-preview li, .habit-row, .totals li { border-left: 4px solid var(--habit, transparent); padding-left: 0.6rem; }
+.habit-bool input { accent-color: var(--habit, var(--met)); }
+.habit-slip { color: var(--ink-soft); font-size: 0.85rem; }
+.habit-group + .habit-group { margin-top: 1.25rem; }
+.swatches { flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.swatch {
+  width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%;
+  background: var(--habit); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line);
+}
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.hint { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.85rem; }
+.totals ul { list-style: none; padding: 0; margin: 0; }
+.totals li { display: flex; justify-content: space-between; padding: 0.3rem 0 0.3rem 0.6rem; }
 
 .thought-link { color: var(--ink-soft); }
 .thought-link a { color: var(--ink); font-weight: 600; }
@@ -261,8 +295,9 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 /* 5 weeks, one column per day, read left to right like a calendar strip */
 .grid { display: grid; grid-template-columns: repeat(35, 1fr); gap: 3px; margin: 0.9rem 0 0.5rem; max-width: 34rem; }
 .cell { aspect-ratio: 1; border-radius: 2px; background: var(--line); }
-.cell.met { background: var(--met); }
-.cell.part { background: color-mix(in srgb, var(--met) 40%, var(--line)); }
+.cell.met { background: var(--habit, var(--met)); }
+.cell.slip { background: var(--habit, var(--danger)); }
+.cell.part { background: color-mix(in srgb, var(--habit, var(--met)) 40%, var(--line)); }
 .cell.before { background: transparent; border: 1px dashed var(--line); }
 .habit-actions { gap: 0.25rem; }
 .confirm { font-size: 0.9rem; }

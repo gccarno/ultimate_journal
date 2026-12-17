@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { getInsights } from "../api";
+import { fmt } from "../components/HabitCheck";
 import { Bars, MoodChart } from "../components/MoodChart";
+import { habitColor, habitStyle } from "../lib/habitColor";
 import { addDays, todayLocal } from "../lib/dates";
 import { usePageLight } from "../lib/pageLight";
 
@@ -42,8 +44,22 @@ export default function Insights() {
           {d.habits.length > 0 && (
             <Bars title="Habit goals met" rows={d.habits.map((h) => ({
               key: h.habit_id, label: h.name, value: h.met, max: h.possible,
-              text: `${h.met} of ${h.possible} (${Math.round(h.rate * 100)}%)`,
+              text: `${h.met} of ${h.possible} ${h.polarity === "bad" ? "clean " : ""}(${Math.round(h.rate * 100)}%)`,
+              color: `var(--habit-${habitColor(h)})`,
             }))} />
+          )}
+
+          {d.habit_totals.length > 0 && (
+            <figure className="chart totals">
+              <figcaption>Totals for tracked habits</figcaption>
+              <ul>
+                {d.habit_totals.map((t) => (
+                  <li key={t.habit_id} style={habitStyle(t)}>
+                    <span>{t.name}</span> <span className="bar-value">{fmt(t.total)}{t.unit ? ` ${t.unit}` : ""}</span>
+                  </li>
+                ))}
+              </ul>
+            </figure>
           )}
 
           {d.distortions.length > 0 ? (

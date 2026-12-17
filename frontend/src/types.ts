@@ -18,9 +18,19 @@ export interface EntryIn { mood?: number | null; prompt_id?: string; prompt_text
 export interface Habit {
   id: string; name: string; kind: "boolean" | "numeric"; unit: string | null; target: number | null;
   frequency: "daily" | "weekly"; per_week: number | null; start_date: string; archived: boolean; sort: number;
+  /** good: build it; bad: break it (a tick is a slip, a target is a limit). */
+  polarity: "good" | "bad";
+  /** Swatch name, or null for the polarity default (see lib/habitColor). */
+  color: string | null;
 }
 export interface HabitView extends Habit {
-  value_today: number | null; met_today: boolean; streak: number; week: [number, number];
+  value_today: number | null; met_today: boolean;
+  /** null: tracking only (a number habit without a target). */
+  streak: number | null;
+  /** Good: [days met, goal]. Bad: [slip days, slips allowed]. Tracking only: [0, 0]. */
+  week: [number, number];
+  has_goal: boolean;
+  total_7d: number;
 }
 export type HabitIn = Omit<Habit, "id" | "archived" | "sort"> & { sort?: number };
 export interface GridCell { date: string; value: number | null; met: boolean; before_start: boolean }
@@ -36,7 +46,8 @@ export interface Distortion { id: string; name: string; description: string; exa
 
 export interface Insights {
   mood: { date: string; morning: number | null; evening: number | null }[];
-  habits: { habit_id: string; name: string; met: number; possible: number; rate: number }[];
+  habits: { habit_id: string; name: string; met: number; possible: number; rate: number; polarity: "good" | "bad"; color: string | null }[];
+  habit_totals: { habit_id: string; name: string; unit: string | null; color: string | null; polarity: "good" | "bad"; total: number }[];
   distortions: { id: string; name: string; count: number }[];
   emotion_shift: { records: number; avg_before: number | null; avg_after: number | null };
 }
