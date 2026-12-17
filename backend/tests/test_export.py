@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core import clock
+from app.core.export import render_markdown
 from app.main import create_app
 
 D = "2026-12-09"
@@ -139,3 +140,33 @@ def test_import_bad_rows_422_and_nothing_written(client):
            "habits": [{"id": "h", "created_at": NOW, "bogus_column": 1}]}
     assert client.post("/api/import/json", json=bad).status_code == 422
     assert client.get("/api/export/json").json()["entries"] == []
+
+
+def _hb(name, kind, polarity="good", target=None, unit=None):
+    return {"id": name, "name": name, "kind": kind, "polarity": polarity, "target": target, "unit": unit, "sort": 0}
+
+
+def _md(habit, date, value):
+    return render_markdown("2026-12-01", "2026-12-31", [], [habit],
+                           [{"habit_id": habit["id"], "date": date, "value": value}], [], {}, "now")
+
+
+def test_export_bad_boolean_slip():
+    assert "- Snacking: slipped" in _md(_hb("Snacking", "boolean", "bad"), "2026-12-09", 1.0)
+
+
+def test_export_bad_boolean_clean_day_lists_nothing():
+    md = _md(_hb("Snacking", "boolean", "bad"), "2026-12-09", 0.0)
+    assert "### Habits" not in md and "Snacking" not in md and "2026-12-09" not in md
+
+
+def test_export_bad_numeric_limit():
+    h = _hb("Screen time", "numeric", "bad", 60.0, "min")
+    assert "- Screen time 45/60 min (limit) ✓" in _md(h, "2026-12-09", 45.0)
+    assert "- Screen time 61/60 min (limit) ✗" in _md(h, "2026-12-09", 61.0)
+
+
+def test_export_tracking_only():
+    md = _md(_hb("Push-ups", "numeric", unit="reps"), "2026-12-09", 30.0)
+    assert "- Push-ups 30 reps\n" in md or md.rstrip().endswith("- Push-ups 30 reps")
+    assert "✓" not in md and "✗" not in md

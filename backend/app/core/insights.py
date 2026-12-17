@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import date, timedelta
 
-from app.core.habits import HabitSpec, is_met
+from app.core.habits import HabitSpec, has_goal, is_met
 
 
 def mood_series(entries: list[dict]) -> list[dict]:
@@ -19,18 +19,25 @@ def mood_series(entries: list[dict]) -> list[dict]:
 
 def habit_rate(spec: HabitSpec, values: dict[str, float], start: str, end: str) -> tuple[int, int]:
     """(met, possible). Daily: days from max(start, habit start). Weekly: per_week per Mon-Sun week
-    touched by that span, with each week's met count capped at per_week."""
+    touched by that span, with each week's met count capped at per_week.
+    Bad habits: daily = clean days / days; weekly = weeks whose slip days (in the span) are at most per_week /
+    weeks. Tracking-only habits have no rate: (0, 0)."""
     s, e = max(date.fromisoformat(start), date.fromisoformat(spec.start_date)), date.fromisoformat(end)
-    if s > e:
+    if s > e or not has_goal(spec):
         return 0, 0
     met_days = [s + timedelta(days=i) for i in range((e - s).days + 1)
                 if is_met(spec, values.get((s + timedelta(days=i)).isoformat()))]
     if spec.frequency == "daily":
         return len(met_days), (e - s).days + 1
-    goal = spec.per_week or 7
-    weeks: Counter = Counter(d - timedelta(days=d.weekday()) for d in met_days)
     first, last = s - timedelta(days=s.weekday()), e - timedelta(days=e.weekday())
     n_weeks = (last - first).days // 7 + 1
+    if spec.polarity == "bad":
+        span = [s + timedelta(days=i) for i in range((e - s).days + 1)]
+        slips: Counter = Counter(d - timedelta(days=d.weekday()) for d in span if d not in set(met_days))
+        clean = sum(1 for i in range(n_weeks) if slips[first + timedelta(days=7 * i)] <= (spec.per_week or 0))
+        return clean, n_weeks
+    goal = spec.per_week or 7
+    weeks: Counter = Counter(d - timedelta(days=d.weekday()) for d in met_days)
     return sum(min(c, goal) for c in weeks.values()), goal * n_weeks
 
 

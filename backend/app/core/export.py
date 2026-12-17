@@ -45,10 +45,18 @@ def _entry(e: dict) -> list[str]:
     return [p for p in parts if p]
 
 
-def _habit_item(h: dict, value: float) -> str:
+def _habit_item(h: dict, value: float) -> str | None:
+    """One habit line, or None when there is nothing to say (a bad yes/no habit on a clean day)."""
+    bad = h.get("polarity") == "bad"
     if h["kind"] == "boolean":
+        if bad:
+            return f"{inline(h['name'])}: slipped" if value >= 1 else None
         return f"{inline(h['name'])} {'✓' if value >= 1 else '✗'}"
-    unit = f" {h['unit']}" if h.get("unit") else ""
+    unit = f" {inline(h['unit'])}" if h.get("unit") else ""
+    if h.get("target") is None:  # tracking only
+        return f"{inline(h['name'])} {_num(value)}{unit}"
+    if bad:
+        return f"{inline(h['name'])} {_num(value)}/{_num(h['target'])}{unit} (limit) {'✓' if value <= h['target'] else '✗'}"
     return f"{inline(h['name'])} {_num(value)}/{_num(h['target'])}{unit} {'✓' if value >= h['target'] else '✗'}"
 
 
@@ -71,6 +79,7 @@ def render_markdown(start: str, end: str, entries: list[dict], habits: list[dict
                     thoughts: list[dict], distortions: dict[str, str], exported_at: str) -> str:
     """`habits` includes archived ones; `distortions` maps id -> display name."""
     by_habit = {h["id"]: h for h in habits}
+    checkins = [c for c in checkins if c["habit_id"] in by_habit and _habit_item(by_habit[c["habit_id"]], c["value"])]
     days = sorted({e["date"] for e in entries} | {c["date"] for c in checkins if c["habit_id"] in by_habit}
                   | {t["date"] for t in thoughts})
     n = len(days)
