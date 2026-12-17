@@ -1,4 +1,4 @@
-from app.core.habits import HabitSpec, completion_grid, current_streak, is_met, week_progress
+from app.core.habits import HabitSpec, completion_grid, current_streak, has_goal, is_met, recent_total, week_progress
 
 DAILY_BOOL = HabitSpec(kind="boolean", target=None, frequency="daily", per_week=None, start_date="2026-11-01")
 READ = HabitSpec(kind="numeric", target=30, frequency="daily", per_week=None, start_date="2026-11-01")
@@ -76,3 +76,67 @@ def test_grid_marks_before_start():
         {"date": "2026-12-08", "value": 10, "met": False, "before_start": False},
         {"date": "2026-12-09", "value": 30, "met": True, "before_start": False},
     ]
+
+
+# --- bad habits (a tick or value is a slip; a numeric target is a limit) and tracking-only habits ---
+
+def bad(kind="boolean", target=None, freq="daily", per_week=None, start="2026-12-01"):
+    return HabitSpec(kind, target, freq, per_week, start, polarity="bad")
+
+
+def test_bad_boolean_counts_clean_days_until_yesterday():
+    assert current_streak(bad(), {"2026-12-05": 1.0}, "2026-12-10") == 4
+
+
+def test_bad_slip_today_resets():
+    assert current_streak(bad(), {"2026-12-10": 1.0}, "2026-12-10") == 0
+
+
+def test_bad_zero_value_is_clean():
+    assert current_streak(bad(), {"2026-12-09": 0.0, "2026-12-05": 1.0}, "2026-12-10") == 4
+
+
+def test_bad_streak_stops_at_start():
+    assert current_streak(bad(start="2026-12-07"), {}, "2026-12-10") == 3
+
+
+def test_bad_numeric_limit_inclusive():
+    s = bad("numeric", 60.0)
+    assert is_met(s, None) and is_met(s, 60.0) and not is_met(s, 60.5)
+    assert current_streak(s, {"2026-12-09": 60.0, "2026-12-08": 61.0}, "2026-12-10") == 1
+
+
+def test_bad_weekly_skips_current_week_until_over():
+    s = bad(freq="weekly", per_week=1, start="2026-11-23")
+    v = {"2026-12-08": 1.0, "2026-12-01": 1.0, "2026-12-02": 1.0}
+    assert current_streak(s, v, "2026-12-16") == 1
+
+
+def test_bad_weekly_current_week_over_allowance_is_zero():
+    s = bad(freq="weekly", per_week=1, start="2026-11-23")
+    assert current_streak(s, {"2026-12-14": 1.0, "2026-12-15": 1.0}, "2026-12-16") == 0
+
+
+def test_bad_weekly_zero_allowed():
+    s = bad(freq="weekly", per_week=0, start="2026-11-23")
+    assert current_streak(s, {"2026-12-01": 1.0}, "2026-12-16") == 1  # week of 12-07 clean, 11-30 has a slip
+
+
+def test_bad_week_progress_counts_slips():
+    assert week_progress(bad(freq="weekly", per_week=1), {"2026-12-14": 1.0}, "2026-12-16") == (1, 1)
+    assert week_progress(bad(), {"2026-12-15": 1.0}, "2026-12-16") == (1, 0)
+
+
+def test_tracking_only_has_no_goal():
+    s = HabitSpec("numeric", None, "daily", None, "2026-12-01")
+    assert not has_goal(s) and not is_met(s, 99.0)
+    assert current_streak(s, {"2026-12-09": 3.0}, "2026-12-10") is None
+    assert week_progress(s, {}, "2026-12-10") == (0, 0)
+
+
+def test_goal_habits_have_goal():
+    assert has_goal(DAILY_BOOL) and has_goal(READ) and has_goal(bad()) and has_goal(bad("numeric", 0.0))
+
+
+def test_recent_total_last_7_days():
+    assert recent_total({"2026-12-03": 5.0, "2026-12-04": 2.0, "2026-12-10": 1.5}, "2026-12-10") == 3.5
