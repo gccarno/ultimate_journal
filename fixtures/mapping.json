@@ -40,6 +40,7 @@
   },
   "habits": {
    "archived": 0,
+   "color": null,
    "created_at": "__required__",
    "deleted": 0,
    "device": "web",
@@ -48,6 +49,7 @@
    "kind": "__required__",
    "name": "__required__",
    "per_week": null,
+   "polarity": "good",
    "sort": 0,
    "start_date": "__required__",
    "target": null,

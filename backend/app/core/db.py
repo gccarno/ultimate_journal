@@ -36,7 +36,9 @@ CREATE TABLE IF NOT EXISTS habits ({_COMMON},
     per_week INTEGER,
     start_date TEXT NOT NULL,                -- local YYYY-MM-DD the habit counts from
     archived INTEGER NOT NULL DEFAULT 0,
-    sort INTEGER NOT NULL DEFAULT 0
+    sort INTEGER NOT NULL DEFAULT 0,
+    polarity TEXT NOT NULL DEFAULT 'good' CHECK (polarity IN ('good', 'bad')),  -- v3
+    color TEXT                               -- v3: swatch name; NULL = polarity default
 );
 
 CREATE TABLE IF NOT EXISTS checkins ({_COMMON},
@@ -79,7 +81,13 @@ CREATE TABLE IF NOT EXISTS cloud_account (
 );
 """
 
-SCHEMA_VERSION = 2
+# v3: habits.polarity and habits.color, added to older files by `_add_columns`.
+V3_COLUMNS = {
+    "polarity": "TEXT NOT NULL DEFAULT 'good' CHECK (polarity IN ('good', 'bad'))",
+    "color": "TEXT",
+}
+
+SCHEMA_VERSION = 3
 
 
 class Database:
@@ -107,4 +115,8 @@ class Database:
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode = WAL")  # readers don't block the writer
             conn.executescript(SCHEMA + SYNC_SCHEMA)
+            have = {r[1] for r in conn.execute("PRAGMA table_info(habits)")}
+            for col, ddl in V3_COLUMNS.items():
+                if col not in have:
+                    conn.execute(f"ALTER TABLE habits ADD COLUMN {col} {ddl}")
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

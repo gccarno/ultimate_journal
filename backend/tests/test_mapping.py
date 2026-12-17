@@ -12,7 +12,8 @@ ROWS = {
     "entries": {"id": "2026-12-09_morning", "date": "2026-12-09", "slot": "morning", "mood": 7,
                 "prompt_id": "p1", "prompt_text": "What matters today?", "fields": '{"intention": "walk"}'},
     "habits": {"id": "h1", "name": "Walk", "kind": "numeric", "unit": "min", "target": 30.0,
-               "frequency": "weekly", "per_week": 3, "start_date": "2026-12-01", "archived": 0, "sort": 2},
+               "frequency": "weekly", "per_week": 3, "start_date": "2026-12-01", "archived": 0, "sort": 2,
+               "polarity": "bad", "color": "teal"},
     "checkins": {"id": "h1_2026-12-09", "habit_id": "h1", "date": "2026-12-09", "value": 1.0},
     "thought_records": {"id": "t1", "entry_id": None, "date": "2026-12-09", "situation": "meeting",
                         "automatic_thought": "I'll fail", "emotions": '[{"name": "anxious", "before": 80, "after": 40}]',
@@ -79,3 +80,12 @@ def test_columns_match_schema(tmp_path):
         for table in COLLECTIONS:
             cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
             assert set(COLUMNS[table]) == cols - {"dirty"}, table
+
+
+def test_doc_without_polarity_is_good():
+    doc = to_doc("habits", {**SYS, **ROWS["habits"], "polarity": "bad", "color": "blue"})
+    assert doc["polarity"] == "bad" and doc["color"] == "blue"
+    assert from_doc("habits", doc)["polarity"] == "bad"
+    del doc["polarity"], doc["color"]
+    row = from_doc("habits", doc)
+    assert row["polarity"] == "good" and row["color"] is None

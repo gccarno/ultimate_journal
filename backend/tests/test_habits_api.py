@@ -17,9 +17,56 @@ def test_create_boolean_and_numeric(client):
     assert views[0]["streak"] == 0 and views[0]["week"] == [0, 7]
 
 
-def test_numeric_without_target_422(client):
-    assert _mk(client, kind="numeric").status_code == 422
+def test_numeric_target_must_be_positive_for_good(client):
     assert _mk(client, kind="numeric", target=0).status_code == 422
+    assert _mk(client, kind="numeric", target=0, polarity="bad").status_code == 200  # a limit of 0 is allowed
+
+
+def test_create_bad_numeric_without_target(client):
+    r = _mk(client, name="Push-ups", kind="numeric", unit="reps", polarity="bad")
+    assert r.status_code == 200
+    v = r.json()
+    assert v["polarity"] == "bad" and v["target"] is None and v["has_goal"] is False and v["streak"] is None
+
+
+def test_good_numeric_without_target_is_tracking_only(client):
+    v = _mk(client, name="Push-ups", kind="numeric", unit="reps").json()
+    assert v["has_goal"] is False and v["streak"] is None and v["color"] is None and v["polarity"] == "good"
+
+
+def test_bad_weekly_allows_zero(client):
+    assert _mk(client, frequency="weekly", per_week=0, polarity="bad").status_code == 200
+    assert _mk(client, frequency="weekly", per_week=7, polarity="bad").status_code == 422
+    assert _mk(client, frequency="weekly", per_week=0).status_code == 422
+
+
+def test_unknown_color_rejected(client):
+    assert _mk(client, color="neon").status_code == 422
+    assert _mk(client, color="teal").json()["color"] == "teal"
+
+
+def test_patch_clears_target(client):
+    h = _mk(client, name="Read", kind="numeric", target=30, unit="pages").json()
+    r = client.patch(f"/api/habits/{h['id']}", json={"target": None})
+    assert r.status_code == 200
+    assert r.json()["target"] is None and r.json()["has_goal"] is False
+
+
+def test_patch_polarity_keeps_checkins(client):
+    h = _mk(client).json()
+    client.put(f"/api/checkins/{h['id']}/{D}", json={"value": 1})
+    client.patch(f"/api/habits/{h['id']}", json={"polarity": "bad", "color": "amber"})
+    v = next(x for x in client.get(f"/api/habits?date={D}").json() if x["id"] == h["id"])
+    assert v["polarity"] == "bad" and v["color"] == "amber"
+    assert v["value_today"] == 1 and v["met_today"] is False and v["streak"] == 0
+
+
+def test_view_total_7d(client):
+    h = _mk(client, name="Push-ups", kind="numeric", unit="reps").json()
+    client.put(f"/api/checkins/{h['id']}/2026-12-02", json={"value": 4})  # outside the 7 days
+    client.put(f"/api/checkins/{h['id']}/2026-12-05", json={"value": 2})
+    v = client.put(f"/api/checkins/{h['id']}/{D}", json={"value": 3}).json()
+    assert v["total_7d"] == 5
 
 
 def test_weekly_without_per_week_422(client):

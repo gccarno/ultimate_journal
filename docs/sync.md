@@ -46,12 +46,14 @@ Every collection also has these fields:
 | name | string | |
 | kind | string | `boolean` or `numeric` |
 | unit | string? | numeric only |
-| target | double? | numeric only |
+| target | double? | numeric only; a limit for bad habits; missing = tracking only (no goal) |
 | frequency | string | `daily` or `weekly` |
-| perWeek | int? | weekly only |
+| perWeek | int? | weekly only; good: days to meet (1–7), bad: most slip days allowed (0–6) |
 | startDate | string | local `YYYY-MM-DD` the habit counts from |
 | archived | bool | archived habits keep their history |
 | sort | int | display order |
+| polarity | string | `good` or `bad` (a tick is a slip); missing = `good` |
+| color | string? | swatch name (`green`, `red`, `amber`, `blue`, `teal`, `purple`, `pink`, `slate`); missing = polarity default |
 
 ### `checkins/{habitId}_{date}`
 | field | type | notes |

@@ -10,36 +10,48 @@ from pydantic import BaseModel, Field, model_validator
 from app.api.common import DatePath, DateQuery, DateStr, not_found, public
 from app.api.deps import DB
 from app.core import store
-from app.core.habits import HabitSpec, completion_grid, current_streak, is_met, week_progress
+from app.core.habits import (SWATCHES, HabitSpec, completion_grid, current_streak, has_goal, is_met, recent_total,
+                             week_progress)
 
 router = APIRouter(prefix="/api", tags=["habits"])
+
+
+Swatch = Literal[SWATCHES]  # type: ignore[valid-type]
 
 
 class HabitIn(BaseModel):
     name: str = Field(min_length=1)
     kind: Literal["boolean", "numeric"]
     unit: str | None = None
-    target: float | None = Field(default=None, gt=0)
+    target: float | None = Field(default=None, ge=0)  # optional: a numeric habit without one is tracking only
     frequency: Literal["daily", "weekly"]
-    per_week: int | None = Field(default=None, ge=1, le=7)
+    per_week: int | None = Field(default=None, ge=0, le=7)
     start_date: DateStr
     sort: int = 0
+    polarity: Literal["good", "bad"] = "good"
+    color: Swatch | None = None  # None: the polarity default (good green, bad red)
 
     @model_validator(mode="after")
     def _combined(self):
-        if self.kind == "numeric" and self.target is None:
-            raise ValueError("numeric habits need a target")
-        if self.frequency == "weekly" and self.per_week is None:
-            raise ValueError("weekly habits need per_week")
+        if self.polarity == "good" and self.target is not None and self.target <= 0:
+            raise ValueError("a target must be more than 0")  # a bad habit's limit may be 0
+        if self.frequency == "weekly":
+            if self.per_week is None:
+                raise ValueError("weekly habits need per_week")
+            lo, hi = (1, 7) if self.polarity == "good" else (0, 6)  # bad: most slip days allowed
+            if not lo <= self.per_week <= hi:
+                raise ValueError(f"per_week must be {lo}-{hi}")
         return self
 
 
 class HabitPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1)
     unit: str | None = None
-    target: float | None = Field(default=None, gt=0)
+    target: float | None = Field(default=None, ge=0)
     frequency: Literal["daily", "weekly"] | None = None
-    per_week: int | None = Field(default=None, ge=1, le=7)
+    per_week: int | None = Field(default=None, ge=0, le=7)
+    polarity: Literal["good", "bad"] | None = None
+    color: Swatch | None = None
     start_date: DateStr | None = None
     sort: int | None = None
     archived: bool | None = None
@@ -50,12 +62,13 @@ class CheckinIn(BaseModel):
     value: float = Field(ge=0)
 
 
-_EDITABLE = ("name", "kind", "unit", "target", "frequency", "per_week", "start_date", "archived", "sort")
+_EDITABLE = ("name", "kind", "unit", "target", "frequency", "per_week", "start_date", "archived", "sort",
+             "polarity", "color")
 
 
 def _spec(h: dict) -> HabitSpec:
     return HabitSpec(kind=h["kind"], target=h["target"], frequency=h["frequency"],
-                     per_week=h["per_week"], start_date=h["start_date"])
+                     per_week=h["per_week"], start_date=h["start_date"], polarity=h["polarity"])
 
 
 def _values(conn: sqlite3.Connection, habit_id: str) -> dict[str, float]:
@@ -66,7 +79,8 @@ def _view(conn: sqlite3.Connection, h: dict, date: str) -> dict:
     spec, values = _spec(h), _values(conn, h["id"])
     v = values.get(date)
     return {**public(h), "archived": bool(h["archived"]), "value_today": v, "met_today": is_met(spec, v),
-            "streak": current_streak(spec, values, date), "week": list(week_progress(spec, values, date))}
+            "streak": current_streak(spec, values, date), "week": list(week_progress(spec, values, date)),
+            "has_goal": has_goal(spec), "total_7d": recent_total(values, date)}
 
 
 def _habit(conn: sqlite3.Connection, id: str) -> dict:

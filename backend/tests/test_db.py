@@ -8,7 +8,7 @@ def test_schema_creates_tables(tmp_path):
         names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         version = conn.execute("PRAGMA user_version").fetchone()[0]
     assert {"entries", "habits", "checkins", "thought_records", "prompts"} <= names
-    assert version == 2
+    assert version == 3
 
 
 def test_health(client):
@@ -33,5 +33,42 @@ def test_v1_db_upgrades_to_v2(tmp_path):
     db.init()
     with db.connect() as conn:
         names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
     assert {"sync_meta", "cloud_account"} <= names
+
+
+V2_HABITS = """CREATE TABLE habits (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0, dirty INTEGER NOT NULL DEFAULT 1, device TEXT NOT NULL DEFAULT 'web',
+    name TEXT NOT NULL, kind TEXT NOT NULL, unit TEXT, target REAL, frequency TEXT NOT NULL,
+    per_week INTEGER, start_date TEXT NOT NULL, archived INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL DEFAULT 0
+);"""
+
+
+def test_migrates_v2_db_adds_polarity_and_color(tmp_path):
+    import sqlite3
+    path = tmp_path / "v2.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(V2_HABITS + "PRAGMA user_version = 2;")
+    conn.execute("INSERT INTO habits (id, created_at, updated_at, name, kind, frequency, start_date) "
+                 "VALUES ('h1', 't', 't', 'Walk', 'boolean', 'daily', '2026-12-01')")
+    conn.commit()
+    conn.close()
+    db = Database(path)
+    db.init()
+    db.init()  # idempotent
+    with db.connect() as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+        row = conn.execute("SELECT polarity, color, name FROM habits WHERE id = 'h1'").fetchone()
+    assert (row["polarity"], row["color"], row["name"]) == ("good", None, "Walk")
+
+
+def test_new_db_has_polarity_check(tmp_path):
+    import sqlite3
+
+    import pytest
+    db = Database(tmp_path / "n.db")
+    db.init()
+    with db.connect() as conn, pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO habits (id, created_at, updated_at, name, kind, frequency, start_date, polarity) "
+                     "VALUES ('h1', 't', 't', 'Walk', 'boolean', 'daily', '2026-12-01', 'meh')")
