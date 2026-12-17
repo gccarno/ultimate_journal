@@ -89,3 +89,10 @@ def test_doc_without_polarity_is_good():
     del doc["polarity"], doc["color"]
     row = from_doc("habits", doc)
     assert row["polarity"] == "good" and row["color"] is None
+
+
+def test_unknown_polarity_reads_as_good():
+    # A future or buggy client must not wedge sync on the SQLite CHECK: unknown values read as good.
+    doc = to_doc("habits", {**SYS, **ROWS["habits"], "polarity": "bad"})
+    doc["polarity"] = "neutral"
+    assert from_doc("habits", doc)["polarity"] == "good"

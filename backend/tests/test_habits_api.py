@@ -132,3 +132,15 @@ def test_delete_habit(client):
     h = _mk(client).json()
     assert client.delete(f"/api/habits/{h['id']}").status_code == 204
     assert client.get(f"/api/habits?date={D}&include_archived=true").json() == []
+
+
+def test_patch_works_with_unknown_synced_color(client, app_conn=None):
+    h = _mk(client).json()
+    from app.core import store
+    with client.app.state.db.connect() as conn:  # a color from a newer version, as sync would store it
+        row = store.get(conn, "habits", h["id"])
+        store.upsert(conn, "habits", h["id"], {k: row[k] for k in ("name", "kind", "unit", "target", "frequency",
+                     "per_week", "start_date", "archived", "sort", "polarity")} | {"color": "neon"})
+    r = client.patch(f"/api/habits/{h['id']}", json={"archived": True})
+    assert r.status_code == 200
+    assert r.json()["archived"] is True and r.json()["color"] == "neon"  # kept as-is; the UI shows the default

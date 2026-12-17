@@ -86,4 +86,6 @@ def from_doc(table: str, fields: dict) -> dict:
         elif col in _ARRAYS:
             v = json.dumps(v)
         row[col] = v
+    if table == "habits" and row.get("polarity") not in ("good", "bad"):
+        row["polarity"] = "good"  # unknown (future/buggy) values must not trip the SQLite CHECK and wedge sync
     return row

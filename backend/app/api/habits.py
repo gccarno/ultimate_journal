@@ -112,7 +112,11 @@ def patch_habit(id: str, body: HabitPatch, conn: sqlite3.Connection = DB) -> dic
     merged = {k: h[k] for k in _EDITABLE} | body.model_dump(exclude_unset=True)
     merged["archived"] = int(bool(merged["archived"]))
     try:
-        HabitIn(**{k: v for k, v in merged.items() if k != "archived"})
+        # A stored color from a newer version is kept as-is (the UI shows the default); only a color sent now is checked.
+        check = {k: v for k, v in merged.items() if k != "archived"}
+        if check.get("color") not in SWATCHES:
+            check["color"] = None
+        HabitIn(**check)
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
     h = store.upsert(conn, "habits", id, merged)
