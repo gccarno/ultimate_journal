@@ -33,7 +33,8 @@ def habit_rate(spec: HabitSpec, values: dict[str, float], start: str, end: str) 
     n_weeks = (last - first).days // 7 + 1
     if spec.polarity == "bad":
         span = [s + timedelta(days=i) for i in range((e - s).days + 1)]
-        slips: Counter = Counter(d - timedelta(days=d.weekday()) for d in span if d not in set(met_days))
+        met = set(met_days)
+        slips: Counter = Counter(d - timedelta(days=d.weekday()) for d in span if d not in met)
         clean = sum(1 for i in range(n_weeks) if slips[first + timedelta(days=7 * i)] <= (spec.per_week or 0))
         return clean, n_weeks
     goal = spec.per_week or 7
