@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.cloud import mapping  # noqa: E402
 from app.cloud.sync import ORDER  # noqa: E402
 from app.core.content import Prompt  # noqa: E402
-from app.core.habits import HabitSpec, current_streak, is_met, week_progress  # noqa: E402
+from app.core.habits import HabitSpec, current_streak, is_met, recent_total, week_progress  # noqa: E402
 from app.core.rotation import pick_prompt  # noqa: E402
 
 SEED = 20261212
@@ -42,32 +42,48 @@ def _rotation(rng: random.Random) -> list[dict]:
     return cases
 
 
+def _habit_case(spec: HabitSpec, values: dict[str, float], today: str, met_value: float | None) -> dict:
+    done, goal = week_progress(spec, values, today)
+    return {
+        "spec": {"kind": spec.kind, "target": spec.target, "frequency": spec.frequency, "perWeek": spec.per_week,
+                 "startDate": spec.start_date, "polarity": spec.polarity},
+        "values": values, "today": today,
+        "streak": current_streak(spec, values, today),
+        "week": [done, goal], "metValue": met_value, "met": is_met(spec, met_value),
+        "total7": recent_total(values, today),
+    }
+
+
 def _habits(rng: random.Random) -> list[dict]:
     cases: list[dict] = []
-    for kind in ("boolean", "numeric"):
-        for freq in ("daily", "weekly"):
-            for _ in range(55):
-                today = date(2026, 1, 1) + timedelta(days=rng.randrange(365))
-                start = today - timedelta(days=rng.randint(0, 60))
-                target = float(rng.randint(1, 10)) if kind == "numeric" else None
-                per_week = rng.randint(1, 7) if freq == "weekly" else None
-                spec = HabitSpec(kind, target, freq, per_week, start.isoformat())
-                density = rng.choice([0.2, 0.5, 0.8, 0.95])
-                values: dict[str, float] = {}
-                for back in range(0, 75):
-                    d = today - timedelta(days=back)
-                    if rng.random() < density:
-                        values[d.isoformat()] = float(rng.randint(0, 1)) if kind == "boolean" else float(rng.randint(0, 12))
-                met_value = None if rng.random() < 0.2 else (
-                    float(rng.randint(0, 1)) if kind == "boolean" else float(rng.randint(0, 12)))
-                done, goal = week_progress(spec, values, today.isoformat())
-                cases.append({
-                    "spec": {"kind": kind, "target": target, "frequency": freq, "perWeek": per_week,
-                             "startDate": spec.start_date},
-                    "values": values, "today": today.isoformat(),
-                    "streak": current_streak(spec, values, today.isoformat()),
-                    "week": [done, goal], "metValue": met_value, "met": is_met(spec, met_value),
-                })
+    for polarity in ("good", "bad"):
+        for kind in ("boolean", "numeric"):
+            for freq in ("daily", "weekly"):
+                for _ in range(55):
+                    today = date(2026, 1, 1) + timedelta(days=rng.randrange(365))
+                    start = today - timedelta(days=rng.randint(0, 60))
+                    target = (None if rng.random() < 0.2 else float(rng.randint(1, 10))) if kind == "numeric" else None
+                    per_week = (rng.randint(1, 7) if polarity == "good" else rng.randint(0, 6)) if freq == "weekly" else None
+                    spec = HabitSpec(kind, target, freq, per_week, start.isoformat(), polarity)
+                    density = rng.choice([0.05, 0.2, 0.5, 0.8, 0.95])
+                    values: dict[str, float] = {}
+                    for back in range(0, 75):
+                        d = today - timedelta(days=back)
+                        if rng.random() < density:
+                            values[d.isoformat()] = float(rng.randint(0, 1)) if kind == "boolean" else float(rng.randint(0, 12))
+                    met_value = None if rng.random() < 0.2 else (
+                        float(rng.randint(0, 1)) if kind == "boolean" else float(rng.randint(0, 12)))
+                    cases.append(_habit_case(spec, values, today.isoformat(), met_value))
+    # Edge cases: slip today, value exactly at the limit, no values at all, a slip before the start date,
+    # tracking-only with fractional values.
+    t = "2026-12-16"  # a Wednesday
+    bad_bool = HabitSpec("boolean", None, "daily", None, "2026-12-01", "bad")
+    cases.append(_habit_case(bad_bool, {t: 1.0, "2026-12-10": 1.0}, t, 1.0))
+    cases.append(_habit_case(HabitSpec("numeric", 60.0, "daily", None, "2026-12-01", "bad"),
+                             {"2026-12-15": 60.0, "2026-12-14": 60.5}, t, 60.0))
+    cases.append(_habit_case(bad_bool, {}, t, None))
+    cases.append(_habit_case(HabitSpec("boolean", None, "weekly", 0, "2026-12-07", "bad"), {"2026-12-05": 1.0}, t, 0.0))
+    cases.append(_habit_case(HabitSpec("numeric", None, "daily", None, "2026-12-01"), {"2026-12-10": 2.5, t: 1.25}, t, 3.0))
     return cases
 
 

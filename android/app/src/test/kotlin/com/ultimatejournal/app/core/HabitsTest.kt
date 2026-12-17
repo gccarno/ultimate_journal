@@ -24,6 +24,7 @@ class HabitsTest {
             val spec = HabitSpec(
                 s["kind"]!!.jsonPrimitive.content, s["target"]!!.dbl(), s["frequency"]!!.jsonPrimitive.content,
                 s["perWeek"]!!.int(), s["startDate"]!!.jsonPrimitive.content,
+                s["polarity"]?.jsonPrimitive?.content ?: "good",
             )
             val values = o["values"]!!.jsonObject.mapValues { it.value.dbl()!! }
             val today = o["today"]!!.jsonPrimitive.content
@@ -31,6 +32,7 @@ class HabitsTest {
             val w = o["week"]!!.jsonArray
             assertEquals("week $o", Pair(w[0].int()!!, w[1].int()!!), Habits.weekProgress(spec, values, today))
             assertEquals("met $o", o["met"]!!.jsonPrimitive.content.toBoolean(), Habits.isMet(spec, o["metValue"]!!.dbl()))
+            assertEquals("total7 $o", o["total7"]!!.dbl()!!, Habits.recentTotal(values, today), 1e-9)
         }
     }
 }

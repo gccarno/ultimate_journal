@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-data class HabitRow(val habit: HabitEntity, val value: Double?, val streak: Int, val week: Pair<Int, Int>)
+data class HabitRow(val habit: HabitEntity, val value: Double?, val streak: Int?, val week: Pair<Int, Int>)
 
 /**
  * [entry] is the live entry (null when missing or deleted); [entryVersion] is the stored row's updated_at even when it is
