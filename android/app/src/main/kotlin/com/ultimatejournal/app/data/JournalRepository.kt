@@ -22,7 +22,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-data class HabitRow(val habit: HabitEntity, val value: Double?, val streak: Int?, val week: Pair<Int, Int>)
+/** [streak] is null for a tracking-only habit; [total7] sums the last 7 days' values. */
+data class HabitRow(
+    val habit: HabitEntity,
+    val value: Double?,
+    val streak: Int?,
+    val week: Pair<Int, Int>,
+    val total7: Double = 0.0,
+)
 
 /**
  * [entry] is the live entry (null when missing or deleted); [entryVersion] is the stored row's updated_at even when it is
@@ -70,8 +77,11 @@ class JournalRepository @Inject constructor(
             val byHabit = checkins.groupBy { it.habitId }
             val rows = habits.map { h ->
                 val values = byHabit[h.id].orEmpty().associate { it.date to it.value }
-                val spec = HabitSpec(h.kind, h.target, h.frequency, h.perWeek, h.startDate)
-                HabitRow(h, values[date], Habits.currentStreak(spec, values, date), Habits.weekProgress(spec, values, date))
+                val spec = HabitSpec(h.kind, h.target, h.frequency, h.perWeek, h.startDate, h.polarity)
+                HabitRow(
+                    h, values[date], Habits.currentStreak(spec, values, date), Habits.weekProgress(spec, values, date),
+                    Habits.recentTotal(values, date),
+                )
             }
             stored to rows
         }.map { (stored, rows) ->

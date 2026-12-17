@@ -41,6 +41,10 @@ data class HabitEntity(
     @ColumnInfo(name = "start_date") val startDate: String,
     val archived: Boolean,
     val sort: Int,
+    /** "good" or "bad" (a tick is a slip, a numeric target is a limit). Added in schema v2. */
+    @ColumnInfo(defaultValue = "good") val polarity: String = "good",
+    /** Swatch name, or null for the polarity default. Added in schema v2. */
+    val color: String? = null,
 )
 
 @Entity(tableName = "checkins", indices = [Index("habit_id", "date", name = "checkins_habit_date")])

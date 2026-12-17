@@ -19,7 +19,9 @@ import javax.inject.Singleton
 object DatabaseModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): JournalDatabase =
-        Room.databaseBuilder(context, JournalDatabase::class.java, JournalDatabase.NAME).build()
+        Room.databaseBuilder(context, JournalDatabase::class.java, JournalDatabase.NAME)
+            .addMigrations(JournalDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides fun dao(db: JournalDatabase): JournalDao = db.dao()
 

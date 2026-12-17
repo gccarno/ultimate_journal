@@ -11,7 +11,10 @@ import org.junit.Test
 
 class SchemaTest {
     private fun roomTables(): Map<String, Set<String>> {
-        val text = File("schemas/com.ultimatejournal.app.data.JournalDatabase/1.json").readText()
+        // The newest exported schema is the one the app runs with.
+        val latest = File("schemas/com.ultimatejournal.app.data.JournalDatabase").listFiles()!!
+            .maxBy { it.nameWithoutExtension.toInt() }
+        val text = latest.readText()
         val entities = Json.parseToJsonElement(text).jsonObject["database"]!!.jsonObject["entities"]!!.jsonArray
         return entities.associate { e ->
             val o = e.jsonObject

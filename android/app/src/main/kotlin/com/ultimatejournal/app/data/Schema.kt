@@ -21,6 +21,7 @@ object Schema {
         "habits" to common + mapOf(
             "name" to REQUIRED, "kind" to REQUIRED, "unit" to null, "target" to null, "frequency" to REQUIRED,
             "per_week" to null, "start_date" to REQUIRED, "archived" to 0, "sort" to 0,
+            "polarity" to "good", "color" to null,
         ),
         "checkins" to common + mapOf("habit_id" to REQUIRED, "date" to REQUIRED, "value" to REQUIRED),
         "thought_records" to common + mapOf(

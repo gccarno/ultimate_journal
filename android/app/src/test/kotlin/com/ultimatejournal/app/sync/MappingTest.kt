@@ -37,6 +37,15 @@ class MappingTest {
         }
     }
 
+    @Test fun docWithoutPolarityIsGood() {
+        val doc = Mapping.toDoc("habits", sample("habits") + mapOf("polarity" to "bad", "color" to "blue"))
+        assertEquals("bad", doc["polarity"])
+        assertEquals("blue", doc["color"])
+        val row = Mapping.fromDoc("habits", doc - "polarity" - "color")
+        assertEquals("good", row["polarity"])
+        assertEquals(null, row["color"])
+    }
+
     @Test fun fromDocCoercesLongsAndDoubles() {
         val habit = mapOf("id" to "h", "createdAt" to "a", "updatedAt" to "b", "name" to "n", "kind" to "boolean",
             "frequency" to "weekly", "startDate" to "2026-01-01", "target" to 8L, "perWeek" to 3.0)
