@@ -17,13 +17,21 @@ object TodayLogic {
 
     fun habitLabel(row: HabitRow): String {
         val h = row.habit
-        if (h.kind == "numeric") {
-            val target = h.target?.let { "/${number(it)}" } ?: ""
-            val unit = h.unit?.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""
-            return "${number(row.value ?: 0.0)}$target$unit"
+        val unit = h.unit?.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""
+        if (h.kind == "numeric" && h.target == null) return "${number(row.total7)}$unit in the last 7 days"
+        if (h.polarity == "bad") {
+            if (h.kind == "numeric") return "${number(row.value ?: 0.0)} / limit ${number(h.target!!)}$unit"
+            val n = row.streak ?: 0
+            return if (h.frequency == "weekly") "$n clean ${if (n == 1) "week" else "weeks"}"
+            else "$n clean ${if (n == 1) "day" else "days"}"
         }
-        return if (h.frequency == "weekly") "${row.week.first}/${row.week.second} this week" else "streak ${row.streak}"
+        if (h.kind == "numeric") return "${number(row.value ?: 0.0)}/${number(h.target!!)}$unit"
+        return if (h.frequency == "weekly") "${row.week.first}/${row.week.second} this week" else "${row.streak ?: 0}-day streak"
     }
+
+    /** (good, bad) habits, each in the order given. */
+    fun groups(rows: List<HabitRow>): Pair<List<HabitRow>, List<HabitRow>> =
+        rows.partition { it.habit.polarity != "bad" }
 
     /** The entry's `fields` JSON object as a string map (non-string values are ignored). */
     fun parseFields(json: String?): Map<String, String> {

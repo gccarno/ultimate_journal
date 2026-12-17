@@ -6,13 +6,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.ultimatejournal.app.ui.theme.HabitColors
 import org.junit.Test
 
 class TodayLogicTest {
-    private fun habit(kind: String, frequency: String, target: Double? = null, unit: String? = null) = HabitEntity(
-        id = "h", createdAt = "", updatedAt = "", deleted = false, dirty = false, device = "android",
+    private fun habit(
+        kind: String, frequency: String, target: Double? = null, unit: String? = null, polarity: String = "good",
+        id: String = "h",
+    ) = HabitEntity(
+        id = id, createdAt = "", updatedAt = "", deleted = false, dirty = false, device = "android",
         name = "H", kind = kind, unit = unit, target = target, frequency = frequency, perWeek = null,
-        startDate = "2026-01-01", archived = false, sort = 0,
+        startDate = "2026-01-01", archived = false, sort = 0, polarity = polarity,
     )
 
     @Test fun canGoForward() {
@@ -28,10 +32,38 @@ class TodayLogicTest {
     }
 
     @Test fun habitLabels() {
-        assertEquals("streak 4", TodayLogic.habitLabel(HabitRow(habit("boolean", "daily"), 1.0, 4, 0 to 0)))
+        assertEquals("4-day streak", TodayLogic.habitLabel(HabitRow(habit("boolean", "daily"), 1.0, 4, 0 to 0)))
         assertEquals("3/5 this week", TodayLogic.habitLabel(HabitRow(habit("boolean", "weekly"), null, 0, 3 to 5)))
         assertEquals("5/8 glasses", TodayLogic.habitLabel(HabitRow(habit("numeric", "daily", 8.0, "glasses"), 5.0, 2, 0 to 0)))
         assertEquals("2.5/8 glasses", TodayLogic.habitLabel(HabitRow(habit("numeric", "daily", 8.0, "glasses"), 2.5, 2, 0 to 0)))
+    }
+
+    @Test fun badAndTrackingLabels() {
+        assertEquals("5 clean days", TodayLogic.habitLabel(HabitRow(habit("boolean", "daily", polarity = "bad"), null, 5, 0 to 0)))
+        assertEquals("1 clean day", TodayLogic.habitLabel(HabitRow(habit("boolean", "daily", polarity = "bad"), null, 1, 0 to 0)))
+        assertEquals("2 clean weeks", TodayLogic.habitLabel(HabitRow(habit("boolean", "weekly", polarity = "bad"), null, 2, 1 to 2)))
+        assertEquals(
+            "45 / limit 60 min",
+            TodayLogic.habitLabel(HabitRow(habit("numeric", "daily", 60.0, "min", polarity = "bad"), 45.0, 3, 0 to 0)),
+        )
+        assertEquals(
+            "12 reps in the last 7 days",
+            TodayLogic.habitLabel(HabitRow(habit("numeric", "daily", null, "reps"), 4.0, null, 0 to 0, total7 = 12.0)),
+        )
+    }
+
+    @Test fun groupsSplitGoodThenBadKeepingOrder() {
+        val a = HabitRow(habit("boolean", "daily", id = "a"), null, 0, 0 to 0)
+        val b = HabitRow(habit("boolean", "daily", polarity = "bad", id = "b"), null, 0, 0 to 0)
+        val c = HabitRow(habit("boolean", "daily", id = "c"), null, 0, 0 to 0)
+        assertEquals(listOf(a, c) to listOf(b), TodayLogic.groups(listOf(a, b, c)))
+    }
+
+    @Test fun habitColorDefaults() {
+        assertEquals("red", HabitColors.resolve("bad", null))
+        assertEquals("green", HabitColors.resolve("good", null))
+        assertEquals("green", HabitColors.resolve("good", "neon"))
+        assertEquals("teal", HabitColors.resolve("bad", "teal"))
     }
 
     private val k = "2026-12-11_morning"
