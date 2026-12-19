@@ -43,6 +43,13 @@ interface JournalDao {
     @Query("SELECT * FROM thought_records WHERE id = :id")
     suspend fun thoughtRecord(id: String): ThoughtRecordEntity?
 
+    /** The Prompts screen's own prompts, oldest first (both slots, paused ones too). */
+    @Query("SELECT * FROM prompts WHERE deleted = 0 ORDER BY created_at, id")
+    fun customPrompts(): Flow<List<PromptEntity>>
+
+    @Query("SELECT * FROM prompts WHERE id = :id AND deleted = 0")
+    suspend fun promptOnce(id: String): PromptEntity?
+
     @Query("SELECT * FROM prompts WHERE deleted = 0 AND active = 1 AND slot = :slot")
     suspend fun activeCustomPrompts(slot: String): List<PromptEntity>
 

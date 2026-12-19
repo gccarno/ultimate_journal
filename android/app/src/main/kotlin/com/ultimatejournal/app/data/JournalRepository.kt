@@ -178,6 +178,33 @@ class JournalRepository @Inject constructor(
         if (wrote) _localEdits.tryEmit(Unit)
     }
 
+    /** Built-in prompts (read-only) for the Prompts screen. */
+    val builtinPrompts: List<Prompt> get() = content.prompts
+
+    fun customPrompts(): Flow<List<PromptEntity>> = dao.customPrompts()
+
+    /** Throws IllegalArgumentException when [text] is blank. */
+    suspend fun addPrompt(text: String, slot: Slot, technique: String) {
+        dao.upsert(WriteRules.newPrompt(text, slot.key, technique, now()) { UUID.randomUUID().toString() })
+        _localEdits.tryEmit(Unit)
+    }
+
+    /** Throws IllegalArgumentException when [text] is blank. Built-in prompts can't be changed (like the web). */
+    suspend fun editPrompt(id: String, text: String? = null, active: Boolean? = null) =
+        writePrompt(id) { WriteRules.editPrompt(it, text, active, now()) }
+
+    suspend fun deletePrompt(id: String) = writePrompt(id) { WriteRules.deletePrompt(it, now()) }
+
+    private suspend fun writePrompt(id: String, change: (PromptEntity) -> PromptEntity) {
+        require(content.prompts.none { it.id == id }) { "Built-in prompts can't be changed" }
+        val wrote = db.withTransaction {
+            val p = dao.promptOnce(id) ?: return@withTransaction false
+            dao.upsert(change(p))
+            true
+        }
+        if (wrote) _localEdits.tryEmit(Unit)
+    }
+
     suspend fun thoughtRecord(id: String): ThoughtRecordEntity? = dao.thoughtRecord(id)?.takeIf { !it.deleted }
 
     suspend fun saveThought(id: String?, input: ThoughtInput): String {

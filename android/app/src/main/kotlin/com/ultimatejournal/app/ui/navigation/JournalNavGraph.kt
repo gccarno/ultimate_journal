@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Settings
@@ -36,6 +37,7 @@ import com.ultimatejournal.app.ui.habits.HabitEditorScreen
 import com.ultimatejournal.app.ui.habits.HabitsScreen
 import com.ultimatejournal.app.ui.more.MoreItem
 import com.ultimatejournal.app.ui.more.MoreScreen
+import com.ultimatejournal.app.ui.prompts.PromptsScreen
 import com.ultimatejournal.app.ui.settings.SettingsScreen
 import com.ultimatejournal.app.ui.theme.JournalTheme
 import com.ultimatejournal.app.ui.thought.ThoughtEditorScreen
@@ -47,6 +49,7 @@ object Routes {
     const val HABITS = "habits"
     const val HABIT = "habit?id={id}"
     const val MORE = "more"
+    const val PROMPTS = "prompts"
     const val THOUGHTS = "thoughts"
     const val THOUGHT = "thought?id={id}&entryId={entryId}"
     const val SETTINGS = "settings"
@@ -123,6 +126,7 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                 composable(Routes.MORE) {
                     MoreScreen(
                         listOf(
+                            MoreItem("Prompts", Icons.Filled.FormatQuote) { nav.navigate(Routes.PROMPTS) },
                             MoreItem("Thought records", Icons.Filled.Psychology) { nav.navigate(Routes.THOUGHTS) },
                             MoreItem("Settings", Icons.Filled.Settings) { nav.navigate(Routes.SETTINGS) },
                         ),
@@ -142,6 +146,7 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                         navArgument("entryId") { type = NavType.StringType; defaultValue = "" },
                     ),
                 ) { ThoughtEditorScreen(onDone = { nav.popBackStack() }) }
+                composable(Routes.PROMPTS) { PromptsScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
             }
         }

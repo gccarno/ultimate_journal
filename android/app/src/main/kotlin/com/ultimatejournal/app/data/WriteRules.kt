@@ -148,4 +148,25 @@ object WriteRules {
     /** Soft delete; the habit's check-ins stay, as on the web. */
     fun deleteHabit(existing: HabitEntity, now: String): HabitEntity =
         existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)
+
+    /** A custom prompt (backend `PromptIn`): it joins the rotation for [slot] at once. */
+    fun newPrompt(text: String, slot: String, technique: String, now: String, newId: () -> String): PromptEntity {
+        require(text.isNotBlank()) { "Write the prompt first" }
+        return PromptEntity(
+            id = newId(), createdAt = now, updatedAt = now, deleted = false, dirty = true, device = DEVICE,
+            text = text.trim(), slot = slot, technique = technique, active = true,
+        )
+    }
+
+    /** Backend `PromptPatch`: null leaves a value as it is. Entries keep the prompt text pinned when they were saved. */
+    fun editPrompt(existing: PromptEntity, text: String?, active: Boolean?, now: String): PromptEntity {
+        require(text == null || text.isNotBlank()) { "Write the prompt first" }
+        return existing.copy(
+            text = text?.trim() ?: existing.text, active = active ?: existing.active,
+            updatedAt = now, deleted = false, dirty = true, device = DEVICE,
+        )
+    }
+
+    fun deletePrompt(existing: PromptEntity, now: String): PromptEntity =
+        existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)
 }
