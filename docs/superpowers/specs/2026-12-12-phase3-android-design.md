@@ -40,6 +40,9 @@ the phone. The laptop is where you review; the phone is where you capture.
 Insights, export, history/calendar, habit create/edit/archive, custom prompt editing, JSON backup/restore,
 release signing and Play Store, widgets, cloud speech, Sentry, a tablet layout.
 
+*Update 2026-12-19:* habit management, custom prompts, history, insights and export are being added
+(`docs/superpowers/plans/2026-12-19-android-web-parity.md`).
+
 ## Anti-goals (a failure even if it works)
 - Losing or silently overwriting a newer edit (any blind write to Firestore).
 - Requiring sign-in or a network connection to journal.

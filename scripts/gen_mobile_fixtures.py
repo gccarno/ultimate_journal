@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.cloud import mapping  # noqa: E402
 from app.cloud.sync import ORDER  # noqa: E402
 from app.core.content import Prompt  # noqa: E402
-from app.core.habits import HabitSpec, current_streak, is_met, recent_total, week_progress  # noqa: E402
+from app.core.habits import HabitSpec, completion_grid, current_streak, is_met, recent_total, week_progress  # noqa: E402
 from app.core.rotation import pick_prompt  # noqa: E402
 
 SEED = 20261212
@@ -51,6 +51,9 @@ def _habit_case(spec: HabitSpec, values: dict[str, float], today: str, met_value
         "streak": current_streak(spec, values, today),
         "week": [done, goal], "metValue": met_value, "met": is_met(spec, met_value),
         "total7": recent_total(values, today),
+        # The last week of the Habits page grid, as [date, met, before_start].
+        "grid": [[c["date"], c["met"], c["before_start"]] for c in completion_grid(
+            spec, values, (date.fromisoformat(today) - timedelta(days=6)).isoformat(), today)],
     }
 
 

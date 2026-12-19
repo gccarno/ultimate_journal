@@ -1,17 +1,41 @@
 package com.ultimatejournal.app.ui.navigation
 
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ultimatejournal.app.core.Slot
+import com.ultimatejournal.app.ui.habits.HabitEditorScreen
+import com.ultimatejournal.app.ui.habits.HabitsScreen
+import com.ultimatejournal.app.ui.more.MoreItem
+import com.ultimatejournal.app.ui.more.MoreScreen
 import com.ultimatejournal.app.ui.settings.SettingsScreen
 import com.ultimatejournal.app.ui.theme.JournalTheme
 import com.ultimatejournal.app.ui.thought.ThoughtEditorScreen
@@ -20,28 +44,88 @@ import com.ultimatejournal.app.ui.today.TodayScreen
 
 object Routes {
     const val TODAY = "today"
+    const val HABITS = "habits"
+    const val HABIT = "habit?id={id}"
+    const val MORE = "more"
     const val THOUGHTS = "thoughts"
     const val THOUGHT = "thought?id={id}&entryId={entryId}"
     const val SETTINGS = "settings"
 
     fun thought(id: String? = null, entryId: String? = null) =
         "thought?id=${id.orEmpty()}&entryId=${entryId.orEmpty()}"
+
+    fun habit(id: String? = null) = "habit?id=${id.orEmpty()}"
+}
+
+/** The bottom bar's top-level destinations. */
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val TABS = listOf(
+    Tab(Routes.TODAY, "Today", Icons.Filled.WbSunny),
+    Tab(Routes.HABITS, "Habits", Icons.Filled.CheckCircle),
+    Tab(Routes.MORE, "More", Icons.Filled.Menu),
+)
+
+private fun NavHostController.switchTab(route: String) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
 }
 
 @Composable
 fun JournalNavGraph(requestedSlot: Slot?) {
     val nav = rememberNavController()
     var themeSlot by rememberSaveable { mutableStateOf(Slot.MORNING) }
+    val dusk = themeSlot == Slot.EVENING
+    val entry by nav.currentBackStackEntryAsState()
+    val current = entry?.destination
+    // A reminder opens the check-in, whichever tab was showing.
+    LaunchedEffect(requestedSlot) { if (requestedSlot != null) nav.switchTab(Routes.TODAY) }
+
     JournalTheme(themeSlot) {
-        Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
-            NavHost(nav, startDestination = Routes.TODAY) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (TABS.any { t -> current?.hierarchy?.any { it.route == t.route } == true }) {
+                    NavigationBar {
+                        TABS.forEach { tab ->
+                            NavigationBarItem(
+                                selected = current?.hierarchy?.any { it.route == tab.route } == true,
+                                onClick = { nav.switchTab(tab.route) },
+                                icon = { Icon(tab.icon, null) },
+                                label = { Text(tab.label) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { pad ->
+            NavHost(nav, startDestination = Routes.TODAY, modifier = Modifier.padding(pad).consumeWindowInsets(pad)) {
                 composable(Routes.TODAY) {
                     TodayScreen(
                         requestedSlot = requestedSlot,
                         onSlot = { themeSlot = it },
-                        onThoughts = { nav.navigate(Routes.THOUGHTS) },
-                        onSettings = { nav.navigate(Routes.SETTINGS) },
+                        onManageHabits = { nav.switchTab(Routes.HABITS) },
                         onOpenThoughtRecord = { nav.navigate(Routes.thought(entryId = it)) },
+                    )
+                }
+                composable(Routes.HABITS) {
+                    HabitsScreen(
+                        dusk = dusk,
+                        onAdd = { nav.navigate(Routes.habit()) },
+                        onEdit = { nav.navigate(Routes.habit(it)) },
+                    )
+                }
+                composable(
+                    Routes.HABIT,
+                    arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" }),
+                ) { HabitEditorScreen(dusk = dusk, onDone = { nav.popBackStack() }) }
+                composable(Routes.MORE) {
+                    MoreScreen(
+                        listOf(
+                            MoreItem("Thought records", Icons.Filled.Psychology) { nav.navigate(Routes.THOUGHTS) },
+                            MoreItem("Settings", Icons.Filled.Settings) { nav.navigate(Routes.SETTINGS) },
+                        ),
                     )
                 }
                 composable(Routes.THOUGHTS) {

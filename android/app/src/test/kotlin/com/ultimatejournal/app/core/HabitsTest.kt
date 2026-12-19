@@ -33,6 +33,12 @@ class HabitsTest {
             assertEquals("week $o", Pair(w[0].int()!!, w[1].int()!!), Habits.weekProgress(spec, values, today))
             assertEquals("met $o", o["met"]!!.jsonPrimitive.content.toBoolean(), Habits.isMet(spec, o["metValue"]!!.dbl()))
             assertEquals("total7 $o", o["total7"]!!.dbl()!!, Habits.recentTotal(values, today), 1e-9)
+            val grid = o["grid"]!!.jsonArray.map { g ->
+                val a = g.jsonArray
+                Triple(a[0].jsonPrimitive.content, a[1].jsonPrimitive.content.toBoolean(), a[2].jsonPrimitive.content.toBoolean())
+            }
+            val got = Habits.completionGrid(spec, values, grid.first().first, today).map { Triple(it.date, it.met, it.beforeStart) }
+            assertEquals("grid $o", grid, got)
         }
     }
 }

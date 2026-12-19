@@ -19,14 +19,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -62,8 +57,7 @@ private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDe
 fun TodayScreen(
     requestedSlot: Slot?,
     onSlot: (Slot) -> Unit,
-    onThoughts: () -> Unit,
-    onSettings: () -> Unit,
+    onManageHabits: () -> Unit,
     onOpenThoughtRecord: (entryId: String) -> Unit,
     vm: TodayViewModel = hiltViewModel(),
 ) {
@@ -87,13 +81,7 @@ fun TodayScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Ultimate Journal") },
-                actions = {
-                    IconButton(onClick = onThoughts) { Icon(Icons.Filled.Psychology, contentDescription = "Thought records") }
-                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings") }
-                },
-            )
+            TopAppBar(title = { Text("Ultimate Journal") })
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -118,14 +106,14 @@ fun TodayScreen(
                 if (!evening) {
                     DictationField("Intention", ui.fields["intention"].orEmpty(), { vm.onField("intention", it) }, multiline = false)
                 } else {
-                    Habits(ui.day?.habits.orEmpty(), editable = true, dusk = true, vm = vm)
+                    Habits(ui.day?.habits, editable = true, dusk = true, vm = vm, onManage = onManageHabits)
                     DictationField("What went well", ui.fields["went_well"].orEmpty(), { vm.onField("went_well", it) }, multiline = true)
                 }
                 ui.promptText?.let { prompt ->
                     Text(prompt, style = MaterialTheme.typography.titleMedium)
                     DictationField("Your answer", ui.fields["answer"].orEmpty(), { vm.onField("answer", it) }, multiline = true)
                 }
-                if (!evening) Habits(ui.day?.habits.orEmpty(), editable = false, dusk = false, vm = vm)
+                if (!evening) Habits(ui.day?.habits, editable = false, dusk = false, vm = vm, onManage = onManageHabits)
                 if (evening) {
                     Text("Had a hard moment today?", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick = { onOpenThoughtRecord("${ui.date}_evening") }) { Text("Open a thought record") }
@@ -136,8 +124,12 @@ fun TodayScreen(
 }
 
 @Composable
-private fun Habits(rows: List<HabitRow>, editable: Boolean, dusk: Boolean, vm: TodayViewModel) {
-    if (rows.isEmpty()) return
+private fun Habits(rows: List<HabitRow>?, editable: Boolean, dusk: Boolean, vm: TodayViewModel, onManage: () -> Unit) {
+    if (rows == null) return // still loading
+    if (rows.isEmpty()) {
+        OutlinedButton(onClick = onManage) { Text("Add your first habit") }
+        return
+    }
     val (good, bad) = TodayLogic.groups(rows)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf("Good habits" to good, "Bad habits" to bad).filter { it.second.isNotEmpty() }.forEach { (title, group) ->
@@ -146,6 +138,7 @@ private fun Habits(rows: List<HabitRow>, editable: Boolean, dusk: Boolean, vm: T
                 group.forEach { row -> HabitLine(row, editable, dusk, vm) }
             }
         }
+        TextButton(onClick = onManage) { Text("Manage habits") }
     }
 }
 

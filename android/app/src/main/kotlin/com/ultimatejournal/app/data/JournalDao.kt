@@ -22,6 +22,10 @@ interface JournalDao {
     @Query("SELECT * FROM habits WHERE deleted = 0 AND archived = 0 ORDER BY sort, created_at")
     fun activeHabits(): Flow<List<HabitEntity>>
 
+    /** Every habit for the Habits screen, ordered like the web (`sort, name`). */
+    @Query("SELECT * FROM habits WHERE deleted = 0 AND (:includeArchived OR archived = 0) ORDER BY sort, name")
+    fun habits(includeArchived: Boolean): Flow<List<HabitEntity>>
+
     @Query("SELECT * FROM habits WHERE id = :id AND deleted = 0")
     suspend fun habitOnce(id: String): HabitEntity?
 

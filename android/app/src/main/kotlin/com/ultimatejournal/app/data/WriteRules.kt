@@ -1,5 +1,6 @@
 package com.ultimatejournal.app.data
 
+import com.ultimatejournal.app.core.Habits
 import com.ultimatejournal.app.core.Prompt
 import com.ultimatejournal.app.core.Slot
 import kotlinx.serialization.Serializable
@@ -21,6 +22,19 @@ data class ThoughtInput(
     val evidenceFor: String,
     val evidenceAgainst: String,
     val balancedThought: String,
+)
+
+/** What the habit editor sends. [kind] only counts for a new habit: it never changes later. */
+data class HabitInput(
+    val name: String,
+    val kind: String,
+    val unit: String?,
+    val target: Double?,
+    val frequency: String,
+    val perWeek: Int?,
+    val polarity: String,
+    /** A swatch name, or null for the polarity default. */
+    val color: String?,
 )
 
 /** Pure local-write rules (mirrors backend/app/api/{entries,habits,thoughts}.py and core/store.upsert). */
@@ -81,4 +95,57 @@ object WriteRules {
         evidenceFor = input.evidenceFor, evidenceAgainst = input.evidenceAgainst,
         balancedThought = input.balancedThought,
     )
+
+    /** The first problem with [input] (the checks in backend `HabitIn`), or null. [keptColor] is a stored color to allow. */
+    fun habitError(input: HabitInput, keptColor: String? = null): String? {
+        val bad = input.polarity == "bad"
+        if (input.name.isBlank()) return "Give the habit a name"
+        val target = input.target.takeIf { input.kind == "numeric" }
+        if (target != null && target < 0) return if (bad) "A limit can't be negative" else "A target must be more than 0"
+        if (target != null && !bad && target <= 0) return "A target must be more than 0"
+        if (input.frequency == "weekly") {
+            val n = input.perWeek ?: return "Pick how many days a week"
+            if (bad && n !in 0..6) return "Slip days per week must be 0-6"
+            if (!bad && n !in 1..7) return "Times per week must be 1-7"
+        }
+        if (input.color != null && input.color !in Habits.SWATCHES && input.color != keptColor) return "Unknown color"
+        return null
+    }
+
+    private fun HabitEntity.applying(input: HabitInput, now: String): HabitEntity {
+        val numeric = kind == "numeric"
+        return copy(
+            updatedAt = now, deleted = false, dirty = true, device = DEVICE,
+            name = input.name.trim(),
+            unit = if (numeric) input.unit?.trim()?.takeIf { it.isNotEmpty() } else null,
+            target = if (numeric) input.target else null,
+            frequency = input.frequency,
+            perWeek = if (input.frequency == "weekly") input.perWeek else null,
+            polarity = input.polarity,
+            color = input.color,
+        )
+    }
+
+    fun newHabit(input: HabitInput, today: String, now: String, newId: () -> String): HabitEntity {
+        habitError(input)?.let { throw IllegalArgumentException(it) }
+        val blank = HabitEntity(
+            id = newId(), createdAt = now, updatedAt = now, deleted = false, dirty = true, device = DEVICE,
+            name = "", kind = input.kind, unit = null, target = null, frequency = "daily", perWeek = null,
+            startDate = today, archived = false, sort = 0,
+        )
+        return blank.applying(input, now)
+    }
+
+    /** Kind, start date, sort, archived and created_at are kept. A color from a newer version may stay as it is. */
+    fun editHabit(existing: HabitEntity, input: HabitInput, now: String): HabitEntity {
+        habitError(input.copy(kind = existing.kind), keptColor = existing.color)?.let { throw IllegalArgumentException(it) }
+        return existing.applying(input, now)
+    }
+
+    fun archiveHabit(existing: HabitEntity, archived: Boolean, now: String): HabitEntity =
+        existing.copy(archived = archived, updatedAt = now, dirty = true, device = DEVICE)
+
+    /** Soft delete; the habit's check-ins stay, as on the web. */
+    fun deleteHabit(existing: HabitEntity, now: String): HabitEntity =
+        existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)
 }

@@ -2,6 +2,7 @@ package com.ultimatejournal.app.data
 
 import androidx.room.withTransaction
 import com.ultimatejournal.app.core.Dates
+import com.ultimatejournal.app.core.GridCell
 import com.ultimatejournal.app.core.Habits
 import com.ultimatejournal.app.core.HabitSpec
 import com.ultimatejournal.app.core.Prompt
@@ -30,6 +31,9 @@ data class HabitRow(
     val week: Pair<Int, Int>,
     val total7: Double = 0.0,
 )
+
+/** A habit on the Habits screen: its stats as of today and the last 5 weeks of [grid]. */
+data class HabitCard(val row: HabitRow, val grid: List<GridCell>)
 
 /**
  * [entry] is the live entry (null when missing or deleted); [entryVersion] is the stored row's updated_at even when it is
@@ -75,19 +79,70 @@ class JournalRepository @Inject constructor(
         }
         return combine(entryFlow, habitsFlow) { stored, (habits, checkins) ->
             val byHabit = checkins.groupBy { it.habitId }
-            val rows = habits.map { h ->
-                val values = byHabit[h.id].orEmpty().associate { it.date to it.value }
-                val spec = HabitSpec(h.kind, h.target, h.frequency, h.perWeek, h.startDate, h.polarity)
-                HabitRow(
-                    h, values[date], Habits.currentStreak(spec, values, date), Habits.weekProgress(spec, values, date),
-                    Habits.recentTotal(values, date),
-                )
-            }
-            stored to rows
+            stored to habits.map { h -> habitRow(h, values(byHabit, h), date) }
         }.map { (stored, rows) ->
             val entry = stored?.takeIf { !it.deleted }
             DayState(entry, if (entry == null) suggest(date, slot) else null, rows, stored?.updatedAt)
         }
+    }
+
+    private fun values(byHabit: Map<String, List<CheckinEntity>>, h: HabitEntity): Map<String, Double> =
+        byHabit[h.id].orEmpty().associate { it.date to it.value }
+
+    private fun spec(h: HabitEntity) = HabitSpec(h.kind, h.target, h.frequency, h.perWeek, h.startDate, h.polarity)
+
+    private fun habitRow(h: HabitEntity, values: Map<String, Double>, date: String): HabitRow {
+        val spec = spec(h)
+        return HabitRow(
+            h, values[date], Habits.currentStreak(spec, values, date), Habits.weekProgress(spec, values, date),
+            Habits.recentTotal(values, date),
+        )
+    }
+
+    /** The Habits screen: every habit (archived ones too when asked), with stats and a 35-day grid ending [today]. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun habitCards(today: String, includeArchived: Boolean): Flow<List<HabitCard>> =
+        dao.habits(includeArchived).flatMapLatest { habits ->
+            if (habits.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                dao.checkinsFor(habits.map { it.id }, "0000-01-01", today).map { checkins ->
+                    val byHabit = checkins.groupBy { it.habitId }
+                    val gridStart = Dates.shift(today, -34)
+                    habits.map { h ->
+                        val values = values(byHabit, h)
+                        HabitCard(habitRow(h, values, today), Habits.completionGrid(spec(h), values, gridStart, today))
+                    }
+                }
+            }
+        }
+
+    suspend fun habit(id: String): HabitEntity? = dao.habitOnce(id)
+
+    /** Throws IllegalArgumentException with a message for the user when [input] is invalid. */
+    suspend fun createHabit(input: HabitInput, today: String): String {
+        val h = WriteRules.newHabit(input, today, now()) { UUID.randomUUID().toString() }
+        dao.upsert(h)
+        _localEdits.tryEmit(Unit)
+        return h.id
+    }
+
+    /** Throws IllegalArgumentException with a message for the user when [input] is invalid. */
+    suspend fun updateHabit(id: String, input: HabitInput) = writeHabit(id) { WriteRules.editHabit(it, input, now()) }
+
+    suspend fun setHabitArchived(id: String, archived: Boolean) =
+        writeHabit(id) { WriteRules.archiveHabit(it, archived, now()) }
+
+    suspend fun deleteHabit(id: String) = writeHabit(id) { WriteRules.deleteHabit(it, now()) }
+
+    /** Rewrites the live habit [id] from its current row (read in the transaction); a missing one is left alone. */
+    private suspend fun writeHabit(id: String, change: (HabitEntity) -> HabitEntity) {
+        val wrote = db.withTransaction {
+            val h = dao.habitOnce(id) ?: return@withTransaction false
+            dao.upsert(change(h))
+            true
+        }
+        if (wrote) _localEdits.tryEmit(Unit)
     }
 
     /**

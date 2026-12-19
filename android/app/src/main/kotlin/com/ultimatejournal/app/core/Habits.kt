@@ -4,6 +4,9 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
+/** One day of the Habits page grid. */
+data class GridCell(val date: String, val value: Double?, val met: Boolean, val beforeStart: Boolean)
+
 data class HabitSpec(
     val kind: String,
     val target: Double?,
@@ -16,6 +19,9 @@ data class HabitSpec(
 
 /** Exact port of backend/app/core/habits.py (ISO weeks, Monday start). */
 object Habits {
+    /** Color names a habit may have (backend `app.core.habits.SWATCHES`, in the same order). */
+    val SWATCHES = listOf("green", "red", "amber", "blue", "teal", "purple", "pink", "slate")
+
     /** False only for a numeric habit with no target (tracking only). */
     fun hasGoal(spec: HabitSpec): Boolean = spec.kind == "boolean" || spec.target != null
 
@@ -117,5 +123,19 @@ object Habits {
     fun recentTotal(values: Map<String, Double>, today: String, days: Int = 7): Double {
         val t = LocalDate.parse(today)
         return (0 until days).sumOf { values[t.minusDays(it.toLong()).toString()] ?: 0.0 }
+    }
+
+    /** One cell per day from [start] to [end] inclusive (port of `completion_grid`). */
+    fun completionGrid(spec: HabitSpec, values: Map<String, Double>, start: String, end: String): List<GridCell> {
+        val out = mutableListOf<GridCell>()
+        var d = LocalDate.parse(start)
+        val e = LocalDate.parse(end)
+        val s = LocalDate.parse(spec.startDate)
+        while (!d.isAfter(e)) {
+            val v = values[d.toString()]
+            out += GridCell(d.toString(), v, isMet(spec, v), d.isBefore(s))
+            d = d.plusDays(1)
+        }
+        return out
     }
 }

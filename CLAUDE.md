@@ -14,7 +14,8 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
   Tests use `tests/fake_firestore.py` (tokens `good-<uid>` / `rt-<uid>`); no real cloud in tests.
 - `android/` Kotlin + Compose + Room + Hilt, package `com.ultimatejournal.app` under `app/src/main/kotlin/`:
   `core/` (pure rotation, habits, dates, timestamps), `data/` (Room, `JournalRepository`, `WriteRules`, `LocalStore`),
-  `sync/` (`SyncEngine`, `Mapping`, Firestore remote, WorkManager), `auth/`, `notify/` (reminders), `di/`, `ui/`.
+  `sync/` (`SyncEngine`, `Mapping`, Firestore remote, WorkManager), `auth/`, `notify/` (reminders), `di/`,
+  `ui/` (one package per screen; pure screen logic in `*Logic.kt` with unit tests).
   See `android/README.md`.
 - `fixtures/` JSON shared by backend and Android tests (rotation, habits, mapping).
 - `infra/` Terraform for the dedicated Firebase project (local state, gitignored); `scripts/render_env.py`
@@ -45,7 +46,7 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
 - Non-GET requests must be same-origin (middleware in `main.py`); the app has no login, so never expose it publicly.
 - Never commit `backend/.env`, `infra/terraform.tfvars`, `infra/*.tfstate*` or `google-services.json`.
 - Android: local writes go through `JournalRepository`/`WriteRules`; sync rows are applied with
-  `LocalStore.applyIfNewer`, never DAO upserts. Rotation and streak code must match `fixtures/`.
+  `LocalStore.applyIfNewer`, never DAO upserts. Rotation, streak and habit-grid code must match `fixtures/`.
   Never commit `android/app/google-services.json` (written by `render_env.py`).
 - UI: the light follows the slot (`data-light="dawn"|"dusk"`); chart colors in `styles.css` were checked
   with the dataviz palette validator; re-validate if you change them.

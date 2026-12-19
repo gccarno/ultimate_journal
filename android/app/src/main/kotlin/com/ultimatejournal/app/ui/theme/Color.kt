@@ -15,6 +15,13 @@ val DawnColors: ColorScheme = lightColorScheme(
     surfaceVariant = Color(0xFFE3E9EE), onSurfaceVariant = Color(0xFF52616D), // --ink-soft
     outline = Color(0xFF52616D), outlineVariant = Color(0xFFD3DCE3), // --line
     error = Color(0xFFB3412E), onError = Color(0xFFFFFFFF), // --danger
+    // Containers (FAB, nav bar indicator, chips) and surface containers (nav bar, cards): an amber tint of --accent
+    // and --surface, so Material's default lavender never shows.
+    primaryContainer = Color(0xFFF6E7C8), onPrimaryContainer = Color(0xFF4A3200),
+    secondaryContainer = Color(0xFFF6E7C8), onSecondaryContainer = Color(0xFF4A3200),
+    surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF8FAFB),
+    surfaceContainer = Color(0xFFF8FAFB), surfaceContainerHigh = Color(0xFFF1F4F7),
+    surfaceContainerHighest = Color(0xFFE3E9EE),
 )
 
 val DuskColors: ColorScheme = darkColorScheme(
@@ -26,4 +33,9 @@ val DuskColors: ColorScheme = darkColorScheme(
     surfaceVariant = Color(0xFF2E3560), onSurfaceVariant = Color(0xFFA9ABC6),
     outline = Color(0xFFA9ABC6), outlineVariant = Color(0xFF3A4170),
     error = Color(0xFFFF9A85), onError = Color(0xFF3A1008),
+    primaryContainer = Color(0xFF3A4378), onPrimaryContainer = Color(0xFFE6E4F0),
+    secondaryContainer = Color(0xFF3A4378), onSecondaryContainer = Color(0xFFE6E4F0),
+    surfaceContainerLowest = Color(0xFF1A1F3A), surfaceContainerLow = Color(0xFF232948),
+    surfaceContainer = Color(0xFF262C4F), surfaceContainerHigh = Color(0xFF2B3257),
+    surfaceContainerHighest = Color(0xFF2E3560),
 )
