@@ -27,7 +27,7 @@ In PowerShell: `$env:JOURNAL_PORT=8010; uv run journal`.
 Development (hot reload; Vite proxies `/api` to the backend):
 
 ```bash
-cd backend && uv run uvicorn app.main:create_app --factory --reload
+cd backend && uv run uvicorn app.main:create_app --factory --reload --port 8010
 cd frontend && npm run dev        # http://localhost:5173
 ```
 
