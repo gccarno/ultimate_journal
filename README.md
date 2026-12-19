@@ -15,12 +15,14 @@ Design: `docs/superpowers/specs/2026-12-09-ultimate-journal-design.md`.
 
 Needs Python 3.11+ with [uv](https://docs.astral.sh/uv/) and Node 20+.
 
-One process (serves the built frontend at http://localhost:8000):
+One process (serves the built frontend at http://localhost:8010; port 8000 is used by another app on this machine):
 
 ```bash
 cd frontend && npm install && npm run build
-cd ../backend && uv run journal
+cd ../backend && JOURNAL_PORT=8010 uv run journal
 ```
+
+In PowerShell: `$env:JOURNAL_PORT=8010; uv run journal`.
 
 Development (hot reload; Vite proxies `/api` to the backend):
 
@@ -41,13 +43,14 @@ that Terraform creates. Each device signs in with your Google account and can on
 
 1. Set up the cloud once: follow `infra/README.md` (`gcloud projects create`, `terraform apply`,
    turn on Google sign-in, then `uv run python ../scripts/render_env.py` from `backend/`).
-2. Start the app with `uv run journal` and open **http://localhost:8000**. Firebase allows Google
+2. Start the app with `JOURNAL_PORT=8010 uv run journal` and open **http://localhost:8010**. Firebase allows Google
    sign-in from `localhost` but not from `127.0.0.1`, so the app shows a link if you're on the other address.
 3. Click **Sign in to sync**. After that it syncs when you sign in, when you click **Sync now**, and every
    5 minutes in the background (`JOURNAL_SYNC_INTERVAL`, in seconds; `0` turns the background sync off).
 
 `uv run journal` reads `backend/.env` (gitignored); variables already set in the environment win.
-`JOURNAL_HOST` and `JOURNAL_PORT` choose where it listens (default `127.0.0.1:8000`).
+`JOURNAL_HOST` and `JOURNAL_PORT` choose where it listens (default `127.0.0.1:8000`; use `JOURNAL_PORT=8010`,
+or put it in `backend/.env`).
 
 To check the live security rules after signing in: `cd backend && uv run python ../scripts/check_rules.py`.
 
