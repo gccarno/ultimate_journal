@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Turning page</title>
+  <path fill="#F0AE2E" d="M0 0H108V108H0Z"/>
+  <path fill="#1E2340" d="M108 8V108H8Z"/>
+  <path fill="#FFF3D3" d="M108 8L8 108Q40 40 108 8Z"/>
+  <path fill="#C6D2FF" d="M72 61A10.5 10.5 0 1 0 80 75A9 9 0 0 1 72 61Z"/>
+</svg>

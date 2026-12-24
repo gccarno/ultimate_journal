@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Night book</title>
+  <path fill="#1E2340" d="M0 0H108V108H0Z"/>
+  <path fill="#E6E4F0" d="M38 34H74V78H38A4 4 0 0 1 34 74V38Z"/>
+  <path fill="#EBA828" d="M39 29H71A3 3 0 0 1 74 32V71H39A5 5 0 0 0 34 76V34A5 5 0 0 1 39 29Z"/>
+  <path fill="#C27F0E" d="M39 29H42V71H39A5 5 0 0 0 34 76V34A5 5 0 0 1 39 29Z"/>
+  <path fill="#1E2340" d="M60 39A11.5 11.5 0 1 0 69 55A10 10 0 0 1 60 39Z"/>
+</svg>

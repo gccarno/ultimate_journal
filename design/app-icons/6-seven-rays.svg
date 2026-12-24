@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Seven rays</title>
+  <path fill="#4256BC" d="M0 0H108V108H0Z"/>
+  <path fill="#FFC04A" d="M40 61A14 14 0 0 1 68 61Z"/>
+  <path fill="none" stroke="#FFC04A" stroke-width="4.5" stroke-linecap="round" d="M34 59H26M36.7 49L29.8 45M44 41.7L40 34.8M54 39V31M64 41.7L68 34.8M71.3 49L78.2 45M74 59H82"/>
+  <path fill="none" stroke="#F8FAFB" stroke-width="4.5" stroke-linecap="round" d="M29 69H79M38 78H62"/>
+</svg>

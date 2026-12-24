@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Day and night book, half moon</title>
+  <defs>
+    <linearGradient id="day" x1="0" y1="18" x2="0" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A9CBE0"/><stop offset="1" stop-color="#FBE3B0"/></linearGradient>
+    <linearGradient id="night" x1="0" y1="18" x2="0" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#171B36"/><stop offset="1" stop-color="#3D4885"/></linearGradient>
+  </defs>
+  <path fill="url(#day)" d="M0 0H54V108H0Z"/>
+  <path fill="url(#night)" d="M54 0H108V108H54Z"/>
+  <path fill="#EE9F1B" d="M54 27A18 18 0 0 0 54 63Z"/>
+  <path fill="#C6D2FF" d="M54 27A18 18 0 0 1 54 63Z"/>
+  <path fill="#9DADE8" d="M60 34.5A3.2 3.2 0 1 1 60 40.9A3.2 3.2 0 1 1 60 34.5ZM66 43.5A2 2 0 1 1 66 47.5A2 2 0 1 1 66 43.5Z"/>
+  <path fill="#1E2340" d="M54 57C48 51 38 49 27 51V73C38 71 48 73 54 79Z"/>
+  <path fill="#F8FAFB" d="M54 57C60 51 70 49 81 51V73C70 71 60 73 54 79Z"/>
+</svg>

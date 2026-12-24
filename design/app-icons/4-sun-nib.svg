@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Sun nib</title>
+  <path fill="#2F6B50" d="M0 0H108V108H0Z"/>
+  <path fill="#F8FAFB" d="M54 84C51 73 37 64 37 50L44 28H64L71 50C71 64 57 73 54 84Z"/>
+  <path fill="#2F6B50" d="M52.75 50H55.25V79L54 84L52.75 79Z"/>
+  <circle cx="54" cy="49" r="8" fill="#F0AE2E"/>
+</svg>

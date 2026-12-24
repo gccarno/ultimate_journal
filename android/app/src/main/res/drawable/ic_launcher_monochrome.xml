@@ -1,0 +1,8 @@
+<!-- Themed icon (Android 13+): the system tints it, so only alpha separates the shapes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.7" android:pathData="M54 27A18 18 0 0 0 54 63Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.4" android:pathData="M54 27A18 18 0 0 1 54 63Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M53 57C47 51 37 49 26 51V73C37 71 47 73 53 79Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M55 57C61 51 71 49 82 51V73C71 71 61 73 55 79Z" />
+</vector>

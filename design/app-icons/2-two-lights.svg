@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Two lights</title>
+  <path fill="#F0AE2E" d="M0 0H54V108H0Z"/>
+  <path fill="#1E2340" d="M54 0H108V108H54Z"/>
+  <path fill="#FFF9EA" d="M54 31A23 23 0 0 0 54 77Z"/>
+  <path fill="#C6D2FF" d="M54 31A23 23 0 0 1 54 77A27 27 0 0 0 54 31Z"/>
+</svg>

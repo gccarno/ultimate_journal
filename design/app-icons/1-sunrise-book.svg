@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Sunrise book</title>
+  <defs><linearGradient id="sky" x1="0" y1="18" x2="0" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A9CBE0"/><stop offset="1" stop-color="#FBE3B0"/></linearGradient></defs>
+  <path fill="url(#sky)" d="M0 0H108V108H0Z"/>
+  <circle cx="54" cy="45" r="16" fill="#EE9F1B"/>
+  <path fill="#1E2340" d="M54 57C48 51 38 49 27 51V73C38 71 48 73 54 79Z"/>
+  <path fill="#3D4885" d="M54 57C60 51 70 49 81 51V73C70 71 60 73 54 79Z"/>
+</svg>
