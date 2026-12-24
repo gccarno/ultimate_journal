@@ -3,6 +3,7 @@ package com.ultimatejournal.app.ui.navigation
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Menu
@@ -35,6 +36,7 @@ import androidx.navigation.navArgument
 import com.ultimatejournal.app.core.Slot
 import com.ultimatejournal.app.ui.habits.HabitEditorScreen
 import com.ultimatejournal.app.ui.habits.HabitsScreen
+import com.ultimatejournal.app.ui.history.HistoryScreen
 import com.ultimatejournal.app.ui.more.MoreItem
 import com.ultimatejournal.app.ui.more.MoreScreen
 import com.ultimatejournal.app.ui.prompts.PromptsScreen
@@ -48,6 +50,7 @@ object Routes {
     const val TODAY = "today"
     const val HABITS = "habits"
     const val HABIT = "habit?id={id}"
+    const val HISTORY = "history"
     const val MORE = "more"
     const val PROMPTS = "prompts"
     const val THOUGHTS = "thoughts"
@@ -66,6 +69,7 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private val TABS = listOf(
     Tab(Routes.TODAY, "Today", Icons.Filled.WbSunny),
     Tab(Routes.HABITS, "Habits", Icons.Filled.CheckCircle),
+    Tab(Routes.HISTORY, "History", Icons.Filled.CalendarMonth),
     Tab(Routes.MORE, "More", Icons.Filled.Menu),
 )
 
@@ -80,6 +84,8 @@ fun JournalNavGraph(requestedSlot: Slot?) {
     val nav = rememberNavController()
     var themeSlot by rememberSaveable { mutableStateOf(Slot.MORNING) }
     val dusk = themeSlot == Slot.EVENING
+    // A day picked in History, for Today to open.
+    var openDate by rememberSaveable { mutableStateOf<String?>(null) }
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination
     // A reminder opens the check-in, whichever tab was showing.
@@ -107,6 +113,8 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                 composable(Routes.TODAY) {
                     TodayScreen(
                         requestedSlot = requestedSlot,
+                        requestedDate = openDate,
+                        onDateHandled = { openDate = null },
                         onSlot = { themeSlot = it },
                         onManageHabits = { nav.switchTab(Routes.HABITS) },
                         onOpenThoughtRecord = { nav.navigate(Routes.thought(entryId = it)) },
@@ -123,6 +131,13 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                     Routes.HABIT,
                     arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" }),
                 ) { HabitEditorScreen(dusk = dusk, onDone = { nav.popBackStack() }) }
+                composable(Routes.HISTORY) {
+                    HistoryScreen(
+                        dusk = dusk,
+                        onOpenDay = { openDate = it; nav.switchTab(Routes.TODAY) },
+                        onOpenThought = { nav.navigate(Routes.thought(id = it)) },
+                    )
+                }
                 composable(Routes.MORE) {
                     MoreScreen(
                         listOf(

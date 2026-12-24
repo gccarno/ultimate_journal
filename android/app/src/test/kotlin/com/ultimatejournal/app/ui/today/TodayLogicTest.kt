@@ -19,6 +19,11 @@ class TodayLogicTest {
         startDate = "2026-01-01", archived = false, sort = 0, polarity = polarity,
     )
 
+    @Test fun `a date from History is never past today`() {
+        assertEquals("2026-12-01", TodayLogic.clampDate("2026-12-01", "2026-12-12"))
+        assertEquals("2026-12-12", TodayLogic.clampDate("2026-12-20", "2026-12-12"))
+    }
+
     @Test fun canGoForward() {
         assertTrue(TodayLogic.canGoForward("2026-12-11", "2026-12-12"))
         assertFalse(TodayLogic.canGoForward("2026-12-12", "2026-12-12"))

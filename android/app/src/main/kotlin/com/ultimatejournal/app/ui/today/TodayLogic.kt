@@ -11,6 +11,9 @@ object TodayLogic {
     /** Dates are `YYYY-MM-DD`, so string order is date order. */
     fun canGoForward(date: String, today: String): Boolean = date < today
 
+    /** A date opened from History: never past today. */
+    fun clampDate(date: String, today: String): String = minOf(date, today)
+
     fun stepperNext(value: Double?, delta: Double): Double = maxOf(0.0, (value ?: 0.0) + delta)
 
     fun number(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()

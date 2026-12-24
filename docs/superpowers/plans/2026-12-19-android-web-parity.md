@@ -55,7 +55,10 @@ Each slice: write tests first (TDD), run `testDebugUnitTest`, then commit.
   control for it. Add the same Edit control to `frontend/src/pages/Prompts.tsx` (+ a test) so both apps can do it.
   Entries keep their pinned `prompt_text`, so editing a prompt never rewrites past entries.
 
-### Slice 3: History
+### Slice 3: History (done 2026-12-23)
+*As built:* the History tab (`ui/history/`, logic in `HistoryLogic.kt`) asks Today to open a day through state held
+in the nav graph rather than a route argument, so Today keeps its tab state; future days can't be tapped. The
+30-day thought-record list stays under More.
 - DAO: entries and thought records between two dates (flows).
 - `ui/history/HistoryScreen`: a month grid (Monday first) with morning/evening/thought dots and the day's mood
   (evening, else morning), ‹ › month nav, future days dimmed. Tapping a day opens Today on that date: add an

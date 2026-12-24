@@ -217,4 +217,8 @@ class JournalRepository @Inject constructor(
 
     fun recentThoughts(today: String): Flow<List<ThoughtRecordEntity>> =
         dao.thoughtRecordsSince(Dates.shift(today, -30))
+
+    fun entriesBetween(from: String, to: String): Flow<List<EntryEntity>> = dao.entriesBetween(from, to)
+
+    fun thoughtsBetween(from: String, to: String): Flow<List<ThoughtRecordEntity>> = dao.thoughtRecordsBetween(from, to)
 }

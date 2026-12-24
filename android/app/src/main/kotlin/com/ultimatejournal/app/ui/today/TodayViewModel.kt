@@ -106,7 +106,11 @@ class TodayViewModel @Inject constructor(
         if (TodayLogic.canGoForward(date.value, today)) moveTo(Dates.shift(date.value, 1))
     }
 
+    /** Opens a day picked in History (never past today). */
+    fun openDate(d: String) = moveTo(TodayLogic.clampDate(d, today))
+
     private fun moveTo(d: String) {
+        if (d == date.value) return
         flush()
         date.value = d
     }

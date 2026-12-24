@@ -56,6 +56,8 @@ private val LONG_DATE = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDe
 @Composable
 fun TodayScreen(
     requestedSlot: Slot?,
+    requestedDate: String?,
+    onDateHandled: () -> Unit,
     onSlot: (Slot) -> Unit,
     onManageHabits: () -> Unit,
     onOpenThoughtRecord: (entryId: String) -> Unit,
@@ -64,6 +66,7 @@ fun TodayScreen(
     val ui by vm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(requestedSlot) { vm.refreshToday(); requestedSlot?.let(vm::setSlot) }
+    LaunchedEffect(requestedDate) { requestedDate?.let { vm.openDate(it); onDateHandled() } }
     LaunchedEffect(ui.slot) { onSlot(ui.slot) }
 
     val owner = LocalLifecycleOwner.current

@@ -40,6 +40,12 @@ interface JournalDao {
     @Query("SELECT * FROM thought_records WHERE deleted = 0 AND date >= :date ORDER BY date DESC, created_at DESC")
     fun thoughtRecordsSince(date: String): Flow<List<ThoughtRecordEntity>>
 
+    @Query("SELECT * FROM thought_records WHERE deleted = 0 AND date BETWEEN :from AND :to ORDER BY date, created_at")
+    fun thoughtRecordsBetween(from: String, to: String): Flow<List<ThoughtRecordEntity>>
+
+    @Query("SELECT * FROM entries WHERE deleted = 0 AND date BETWEEN :from AND :to ORDER BY date, slot")
+    fun entriesBetween(from: String, to: String): Flow<List<EntryEntity>>
+
     @Query("SELECT * FROM thought_records WHERE id = :id")
     suspend fun thoughtRecord(id: String): ThoughtRecordEntity?
 

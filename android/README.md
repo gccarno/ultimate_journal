@@ -1,8 +1,8 @@
 # Ultimate Journal for Android
 
 Offline-first companion to the web app: Today (morning/evening entries, habit check-offs), Habits (add, edit,
-archive, delete, 5-week grid), Prompts (add, edit, pause, delete custom ones), thought records, reminders, and Firestore sync (contract: `../docs/sync.md`). Kotlin, Compose, Room, Hilt, WorkManager.
-Navigation: a bottom bar (Today, Habits, More); More holds Prompts, Thought records and Settings.
+archive, delete, 5-week grid), Prompts (add, edit, pause, delete custom ones), History (month calendar; tap a day to open it), thought records, reminders, and Firestore sync (contract: `../docs/sync.md`). Kotlin, Compose, Room, Hilt, WorkManager.
+Navigation: a bottom bar (Today, Habits, History, More); More holds Prompts, Thought records and Settings.
 Plan for the remaining web features: `../docs/superpowers/plans/2026-12-19-android-web-parity.md`.
 
 ## Build and test
