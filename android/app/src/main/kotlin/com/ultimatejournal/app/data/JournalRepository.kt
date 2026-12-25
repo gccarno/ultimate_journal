@@ -222,8 +222,9 @@ class JournalRepository @Inject constructor(
 
     suspend fun worksheet(id: String): WorksheetEntity? = dao.worksheet(id)?.takeIf { !it.deleted }
 
-    suspend fun saveWorksheet(id: String, templateId: String, date: String, answers: String) {
-        db.withTransaction { dao.upsert(WriteRules.worksheet(dao.worksheet(id), id, templateId, date, answers, now())) }
+    /** [entryId] is the check-in a new worksheet was opened from; an existing one keeps its own. */
+    suspend fun saveWorksheet(id: String, templateId: String, date: String, answers: String, entryId: String?) {
+        db.withTransaction { dao.upsert(WriteRules.worksheet(dao.worksheet(id), id, templateId, date, answers, now(), entryId)) }
         _localEdits.tryEmit(Unit)
     }
 

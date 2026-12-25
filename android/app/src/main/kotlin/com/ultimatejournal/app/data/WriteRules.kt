@@ -97,11 +97,19 @@ object WriteRules {
     )
 
     /** [answers] is the whole JSON object, including any answers this version doesn't know. */
-    fun worksheet(existing: WorksheetEntity?, id: String, templateId: String, date: String, answers: String, now: String) =
-        WorksheetEntity(
-            id = id, createdAt = existing?.createdAt ?: now, updatedAt = now, deleted = false, dirty = true,
-            device = DEVICE, entryId = existing?.entryId, date = date, templateId = templateId, answers = answers,
-        )
+    fun worksheet(
+        existing: WorksheetEntity?,
+        id: String,
+        templateId: String,
+        date: String,
+        answers: String,
+        now: String,
+        entryId: String? = null,
+    ) = WorksheetEntity(
+        id = id, createdAt = existing?.createdAt ?: now, updatedAt = now, deleted = false, dirty = true,
+        device = DEVICE, entryId = if (existing != null) existing.entryId else entryId, date = date,
+        templateId = templateId, answers = answers,
+    )
 
     fun deleteWorksheet(existing: WorksheetEntity, now: String): WorksheetEntity =
         existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)

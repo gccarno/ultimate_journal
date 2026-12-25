@@ -12,14 +12,14 @@ vi.mock("../api");
 const m = vi.mocked(api);
 
 const TEMPLATE: WorksheetTemplate = {
-  id: "weigh_it_up", name: "Weigh it up", when: "For a belief.", title_field: "subject",
+  id: "weigh_it_up", name: "Weigh it up", when: "For a belief.", title_field: "subject", prompts: [],
   fields: [
     { id: "subject", kind: "text", label: "What are you weighing?", hint: "" },
     { id: "balance", kind: "split", label: "Split 100 points", hint: "", left: "Helps", right: "Costs" },
   ],
 };
 const PREDICT: WorksheetTemplate = {
-  id: "predict_and_compare", name: "Predict and compare", when: "For low days.", title_field: "expectation",
+  id: "predict_and_compare", name: "Predict and compare", when: "For low days.", title_field: "expectation", prompts: [],
   fields: [
     { id: "expectation", kind: "text", label: "What do you expect?", hint: "" },
     {
@@ -53,9 +53,20 @@ describe("Worksheet", () => {
     fireEvent.change(screen.getByRole("slider"), { target: { value: "35" } });
     fireEvent.click(save);
     await waitFor(() => expect(m.createWorksheet).toHaveBeenCalledWith({
-      template_id: "weigh_it_up", date: todayLocal(), answers: { subject: "Perfection", balance: 35 },
+      template_id: "weigh_it_up", date: todayLocal(), entry_id: null, answers: { subject: "Perfection", balance: 35 },
     }));
     expect(await screen.findByText("elsewhere")).toBeInTheDocument(); // navigated to /worksheets/w1
+  });
+
+  it("opened from a check-in, keeps its day and links back", async () => {
+    m.createWorksheet.mockResolvedValue(saved({}));
+    renderAt(<Worksheet />, "/worksheets/new/weigh_it_up?date=2026-12-09&entry=2026-12-09_morning", "/worksheets/new/:templateId");
+    expect(await screen.findByRole("link", { name: "morning check-in" })).toHaveAttribute("href", "/?date=2026-12-09&slot=morning");
+    fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save worksheet" }));
+    await waitFor(() => expect(m.createWorksheet).toHaveBeenCalledWith({
+      template_id: "weigh_it_up", date: "2026-12-09", entry_id: "2026-12-09_morning", answers: { subject: "x" },
+    }));
   });
 
   it("the split is unset until touched, and a click at the middle counts as 50", async () => {

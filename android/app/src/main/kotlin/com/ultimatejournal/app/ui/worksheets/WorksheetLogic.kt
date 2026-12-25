@@ -48,6 +48,12 @@ object WorksheetLogic {
 
     fun canSave(template: WorksheetTemplate, answers: JsonObject): Boolean = text(answers, template.titleField).isNotBlank()
 
+    fun forPrompt(promptId: String?, templates: List<WorksheetTemplate>): WorksheetTemplate? =
+        promptId?.let { id -> templates.find { id in it.prompts } }
+
+    /** Entry ids are `{date}_{slot}`: a worksheet opened from a past check-in belongs to that day. */
+    fun startDate(entryId: String?, today: String): String = entryId?.substringBefore('_') ?: today
+
     fun steps(template: WorksheetTemplate): List<WorksheetStep> = template.fields.flatMap { f ->
         listOfNotNull(
             WorksheetStep(f, f.label, f.hint),

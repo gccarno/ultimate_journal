@@ -59,14 +59,14 @@ object Routes {
     const val THOUGHTS = "thoughts"
     const val THOUGHT = "thought?id={id}&entryId={entryId}"
     const val WORKSHEETS = "worksheets"
-    const val WORKSHEET = "worksheet?id={id}&templateId={templateId}"
+    const val WORKSHEET = "worksheet?id={id}&templateId={templateId}&entryId={entryId}"
     const val SETTINGS = "settings"
 
     fun thought(id: String? = null, entryId: String? = null) =
         "thought?id=${id.orEmpty()}&entryId=${entryId.orEmpty()}"
 
-    fun worksheet(id: String? = null, templateId: String? = null) =
-        "worksheet?id=${id.orEmpty()}&templateId=${templateId.orEmpty()}"
+    fun worksheet(id: String? = null, templateId: String? = null, entryId: String? = null) =
+        "worksheet?id=${id.orEmpty()}&templateId=${templateId.orEmpty()}&entryId=${entryId.orEmpty()}"
 
     fun habit(id: String? = null) = "habit?id=${id.orEmpty()}"
 }
@@ -126,6 +126,7 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                         onSlot = { themeSlot = it },
                         onManageHabits = { nav.switchTab(Routes.HABITS) },
                         onOpenThoughtRecord = { nav.navigate(Routes.thought(entryId = it)) },
+                        onOpenWorksheet = { template, entry -> nav.navigate(Routes.worksheet(templateId = template, entryId = entry)) },
                     )
                 }
                 composable(Routes.HABITS) {
@@ -184,6 +185,7 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                     arguments = listOf(
                         navArgument("id") { type = NavType.StringType; defaultValue = "" },
                         navArgument("templateId") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("entryId") { type = NavType.StringType; defaultValue = "" },
                     ),
                 ) { WorksheetEditorScreen(onDone = { nav.popBackStack() }) }
                 composable(Routes.PROMPTS) { PromptsScreen(onBack = { nav.popBackStack() }) }

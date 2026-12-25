@@ -51,6 +51,8 @@ def _template(**over):
     [_template(fields=[{"id": "a", "kind": "text", "label": "A"}] * 2)],
     [_template(fields=[{"id": "a", "kind": "slider", "label": "A"}])],
     [_template(title_field="missing")],
+    [_template(prompts=["no-such-prompt"])],
+    [_template(prompts=["p"]), _template(id="w2", prompts=["p"])],
     [_template(fields=[{"id": "a", "kind": "text", "label": "A"},
                        {"id": "r", "kind": "rows", "label": "R", "add": "Add",
                         "columns": [{"id": "x", "kind": "rating", "label": "X"}]}])],
@@ -61,7 +63,7 @@ def _template(**over):
 ])
 def test_bad_worksheet_template_rejected(tmp_path, bad):
     with pytest.raises(ValueError):
-        load_content(_write(tmp_path, [], worksheets=bad))
+        load_content(_write(tmp_path, [{"id": "p", "text": "t", "slot": "morning", "technique": "values"}], worksheets=bad))
 
 
 def test_app_has_content(app):

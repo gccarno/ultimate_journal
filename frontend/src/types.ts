@@ -57,7 +57,7 @@ export type RowsField = FieldBase & {
 };
 /** Keyed by column id. A newer version may have saved columns this one doesn't know. */
 export type Row = Record<string, unknown>;
-export interface WorksheetTemplate { id: string; name: string; when: string; title_field: string; fields: WorksheetField[] }
+export interface WorksheetTemplate { id: string; name: string; when: string; title_field: string; prompts: string[]; fields: WorksheetField[] }
 /** Keyed by field id. A newer version may have saved answers this one doesn't know. */
 export type Answers = Record<string, unknown>;
 export interface Worksheet {

@@ -90,3 +90,23 @@ for (const [id, title] of Object.entries(TITLES)) {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${id}.png`, fullPage: true });
   });
 }
+
+test("a prompt opens its worksheet, tied to that check-in", async ({ page, request, baseURL }) => {
+  const D = "2026-11-02";
+  await request.put(`/api/entries/${D}/morning`, {
+    headers: { Origin: baseURL! },
+    data: { mood: 5, prompt_id: "m-reframing-04", prompt_text: "What rule are you holding yourself to today?", fields: { answer: "Be perfect" } },
+  });
+  await page.goto(`/?date=${D}&slot=morning`);
+  const link = page.getByRole("link", { name: "Open Weigh it up" });
+  await expect(link).toBeVisible();
+  if (process.env.SHOTS) { await page.waitForTimeout(800); await page.screenshot({ path: `${process.env.SHOTS}/link.png` }); }
+  await link.click();
+  await page.getByLabel("Your answer").first().fill("I must be perfect");
+  await page.getByRole("button", { name: "Save worksheet" }).click();
+  await expect(page).toHaveURL(/\/worksheets\/[0-9a-f-]{36}$/);
+  await page.reload();
+  await expect(page.getByText("Monday, November 2")).toBeVisible();
+  await page.getByRole("link", { name: "morning check-in" }).click();
+  await expect(page.getByLabel("Your answer")).toHaveValue("Be perfect");
+});

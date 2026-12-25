@@ -64,7 +64,7 @@ export const deleteThought = (id: string) => req<void>("DELETE", `/api/thought-r
 
 // Worksheets
 export const listWorksheetTemplates = () => req<WorksheetTemplate[]>("GET", "/api/worksheet-templates");
-export const createWorksheet = (body: { template_id: string; date: string; answers: Answers }) => req<Worksheet>("POST", "/api/worksheets", body);
+export const createWorksheet = (body: { template_id: string; date: string; entry_id: string | null; answers: Answers }) => req<Worksheet>("POST", "/api/worksheets", body);
 export const updateWorksheet = (id: string, answers: Answers) => req<Worksheet>("PUT", `/api/worksheets/${id}`, { answers });
 export const getWorksheet = (id: string) => req<Worksheet>("GET", `/api/worksheets/${id}`);
 export const listWorksheets = (start: string, end: string) => req<Worksheet[]>("GET", `/api/worksheets?${q({ start, end })}`);
