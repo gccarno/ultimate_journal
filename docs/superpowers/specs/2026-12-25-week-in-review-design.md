@@ -1,6 +1,6 @@
 # Week in review: design
 
-Status: waiting for approval. Laptop (web app) only.
+Status: approved 2026-12-25 and built. Laptop (web app) only.
 
 ## Why
 
@@ -62,7 +62,8 @@ The app calculates every number; Claude only comments on them.
 - **Tracking only:** "Up", "Down" or "Steady" (10% threshold), with no judgement.
 - **Not enough history:** with fewer than two earlier weeks, it says "Too early to tell".
 - **Unfinished week:** shows the figures so far and no trend. A week is finished from its Sunday.
-- Weeks before the habit's start are blank. Archived habits are left out, as in Insights.
+- Weeks before the habit's start are blank. Archived habits are left out, as in Insights, and so are
+  habits that began after the week.
 
 ## Calling Claude
 
@@ -106,7 +107,8 @@ Reviews are included in the JSON backup and restore. They are not in the Markdow
 
 - `GET /api/reviews/{week}?today=` returns the habit report, whether the week has entries, and the saved review if any.
 - `POST /api/reviews/{week}/summary` `{today}` runs Claude and returns the review.
-- `PUT /api/reviews/{week}/answers/{prompt_id}` `{answer}` saves one answer.
+- `PUT /api/reviews/{week}/answers/{prompt_id}` `{text, reason, answer}` saves one answer. It carries the prompt so an
+  answer typed while a new summary replaced its prompt is still kept.
 
 `week` must be a Monday. `today` comes from the client, as everywhere else.
 

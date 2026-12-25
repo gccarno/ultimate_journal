@@ -88,19 +88,20 @@ def _num(v: float) -> str:
 
 
 def report_text(rows: list[dict]) -> str:
-    """The report as Claude reads it. A row is `habit_report` plus name, polarity and unit."""
+    """The report as Claude reads it. A row is `habit_report` plus name, polarity and unit,
+    for a habit that had begun by the reviewed week."""
     lines = []
     for r in rows:
         weeks = [w for w in r["weeks"] if w]
         if r["measure"] == "goal":
             what, cells = "goals met each week", [f"{w['value']}/{w['of']}" for w in weeks]
         elif r["measure"] == "slips":
-            allowed = weeks[-1]["of"] if weeks else 0
+            allowed = weeks[-1]["of"]
             what, cells = f"slip days each week, at most {allowed} allowed", [_num(w["value"]) for w in weeks]
         else:
             unit = " ".join(str(r["unit"] or "").split())
             what, cells = "total each week" + (f" in {unit}" if unit else ""), [_num(w["value"]) for w in weeks]
         kind = "tracked only" if r["measure"] == "total" else f"{r['polarity']} habit"
-        lines.append(f"- {' '.join(r['name'].split())} ({kind}), {what}: {', '.join(cells) or 'not started yet'}. "
+        lines.append(f"- {' '.join(r['name'].split())} ({kind}), {what}: {', '.join(cells)}. "
                      f"Trend: {TREND_TEXT[r['trend']]}")
     return "\n".join(lines)

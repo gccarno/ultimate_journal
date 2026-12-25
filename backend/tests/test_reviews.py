@@ -76,6 +76,11 @@ def test_archived_habits_are_left_out(client):
     assert get(client)["habits"] == []
 
 
+def test_habits_begun_after_the_week_are_left_out(client):
+    client.post("/api/habits", json={"name": "New", "kind": "boolean", "frequency": "daily", "start_date": "2026-12-21"})
+    assert get(client, today="2026-12-25")["habits"] == []
+
+
 def test_summary_is_saved_and_sent_only_that_week(client, asked):
     seed(client)
     r = summarize(client).json()

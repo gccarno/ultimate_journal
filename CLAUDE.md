@@ -20,7 +20,9 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
 - `fixtures/` JSON shared by backend and Android tests (rotation, habits, mapping).
 - `infra/` Terraform for the dedicated Firebase project (local state, gitignored); `scripts/render_env.py`
   writes `backend/.env` from its outputs.
-- `content/` built-in CBT prompts, thinking traps and worksheet templates (JSON).
+- `content/` built-in CBT prompts, thinking traps, worksheet templates and standard review prompts (JSON).
+- Week in review (web only): `core/review.py` (habit trends), `core/claude.py` (runs the `claude` command), `api/reviews.py`,
+  `pages/Review.tsx`. Claude's instructions are `.claude/skills/week-review/SKILL.md`; the app passes that file's text.
 
 ## Commands
 - Backend tests: `cd backend && uv run pytest`
@@ -44,6 +46,10 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
   built-in prompts that offer it on Today; a prompt links to at most one.
 - Editing `content/prompts.json` or `mapping.py` makes `fixtures/` stale: run `uv run python ../scripts/gen_mobile_fixtures.py`
   from `backend/`.
+- `weekly_reviews` stays on this computer: never add it to `sync.ORDER` or `mapping.COLUMNS`. Claude's output and the user's
+  answers are written separately (`reviews._change`), so neither overwrites the other.
+- Journal text goes to Claude only when the user presses the button, through stdin, never argv or logs. Tests replace
+  `app.state.ask_claude`; never run the real one on the user's journal. The app computes all figures, not Claude.
 - Markdown export quotes all user text with `> `.
 - Sync (see `docs/sync.md`): the later `updatedAt` wins, a tie keeps local; pushes are conditional; clear `dirty`
   only where `updated_at` still matches; remote rows are applied by `sync._apply`, never `store.upsert`.

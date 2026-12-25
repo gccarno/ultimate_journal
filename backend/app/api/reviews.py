@@ -66,9 +66,11 @@ def _has_entries(conn: sqlite3.Connection, week: str) -> bool:
 
 
 def _habits(conn: sqlite3.Connection, week: str, today: str) -> list[dict]:
+    """The active habits that had begun by the end of that week."""
+    begun = store.list_rows(conn, "habits", "archived = 0 AND start_date <= ?", (min(week_end(week), today),),
+                            order="sort, name")
     return [{"habit_id": h["id"], "name": h["name"], "polarity": h["polarity"], "color": h["color"], "unit": h["unit"],
-             **habit_report(_spec(h), _values(conn, h["id"]), week, today)}
-            for h in store.list_rows(conn, "habits", "archived = 0", order="sort, name")]
+             **habit_report(_spec(h), _values(conn, h["id"]), week, today)} for h in begun]
 
 
 def _prompts(row: dict | None, content: Content) -> list[dict]:

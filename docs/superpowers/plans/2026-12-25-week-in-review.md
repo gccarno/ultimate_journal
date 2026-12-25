@@ -38,10 +38,10 @@ project skill file. `api/reviews.py` joins them to a local-only `weekly_reviews`
   `trend`: `better|worse|steady|up|down|early`, or `None` for an unfinished week.
 - `report_text(rows: list[dict]) -> str`, one line per habit, for Claude
 
-- [ ] Write failing tests: 8 weeks, blank before start; goal 10-point threshold both ways and steady; weekly bad habit counts
+- [x] Write failing tests: 8 weeks, blank before start; goal 10-point threshold both ways and steady; weekly bad habit counts
   slip days, fewer is better; total up/down/steady, including from zero; `early` with one earlier week; mid-week start
   excluded from the average; unfinished week has `trend None`; text contains the figures and trend words.
-- [ ] Run `uv run pytest tests/test_review.py`; expect import failure. Implement. Expect PASS. Commit.
+- [x] Run `uv run pytest tests/test_review.py`; expect import failure. Implement. Expect PASS. Commit.
 
 ### Task 2: Running Claude
 
@@ -50,9 +50,9 @@ project skill file. `api/reviews.py` joins them to a local-only `weekly_reviews`
 **Produces:** `class ClaudeError(Exception)` with `.kind` in `missing|signed_out|limit|timeout|failed` and a plain message;
 `ask(instructions: str, text: str, schema: dict, timeout: int = 120) -> dict`; `skill_text(path: Path) -> str` (no frontmatter)
 
-- [ ] Write failing tests with `shutil.which` and `subprocess.run` replaced: journal text only in `input`, never argv; flags as in
+- [x] Write failing tests with `shutil.which` and `subprocess.run` replaced: journal text only in `input`, never argv; flags as in
   the spec; `encoding="utf-8"`; each error kind; malformed output is `failed`; frontmatter stripped from the real skill file.
-- [ ] Implement, write the skill (`disable-model-invocation: true`). Expect PASS. Commit.
+- [x] Implement, write the skill (`disable-model-invocation: true`). Expect PASS. Commit.
 
 ### Task 3: Storage and API
 
@@ -68,11 +68,11 @@ the version and content tests
   that has just been replaced is still kept (Review Focus 1).
 - `app.state.ask_claude`, replaceable in tests
 
-- [ ] Write failing tests: standard prompts before a summary; summary saved, sent text has the worksheet and habit report but not another
+- [x] Write failing tests: standard prompts before a summary; summary saved, sent text has the worksheet and habit report but not another
   week's text; new summary keeps answered prompts and drops the rest; answer during a summary kept; answer to a replaced prompt kept;
   parallel answers kept; failure changes nothing; non-Monday and future weeks 422; empty week 422; backup round trip;
   v4 upgrade keeps rows; table absent from `ORDER` and `COLUMNS`.
-- [ ] Implement; read-modify-write runs under `BEGIN IMMEDIATE`. Full `uv run pytest` passes. Commit.
+- [x] Implement; read-modify-write runs under `BEGIN IMMEDIATE`. Full `uv run pytest` passes. Commit.
 
 ### Task 4: Review page
 
@@ -80,11 +80,11 @@ the version and content tests
 `frontend/e2e/review.spec.ts`; modify `api.ts`, `types.ts`, `lib/dates.ts` (`mondayOf`, `reviewWeek`), `App.tsx`, `styles.css`,
 `backend/tests/e2e_server.py` (fake Claude)
 
-- [ ] Write failing tests: Sunday opens this week, other days last week; no next button past this week; trend words; button disabled
+- [x] Write failing tests: Sunday opens this week, other days last week; no next button past this week; trend words; button disabled
   for an empty week; error shown and the old summary kept; ticking opens an answer; answered prompts start open; answer is saved.
-- [ ] Implement. `npm test`, `npm run build`, `npm run e2e` pass; look at screenshots in both lights and at phone width. Commit.
+- [x] Implement. `npm test`, `npm run build`, `npm run e2e` pass; look at screenshots in both lights and at phone width. Commit.
 
 ### Task 5: Docs and a real run
 
-- [ ] Update `CLAUDE.md`, `README.md`. Run the real `claude` once through the API with a made-up journal in a temporary database.
-- [ ] Review the whole branch diff, rerun all suites, commit.
+- [x] Update `CLAUDE.md`, `README.md`. Run the real `claude` once through the API with a made-up journal in a temporary database.
+- [x] Review the whole branch diff, rerun all suites, commit.

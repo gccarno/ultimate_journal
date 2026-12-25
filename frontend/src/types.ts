@@ -73,6 +73,24 @@ export interface Insights {
   emotion_shift: { records: number; avg_before: number | null; avg_after: number | null };
 }
 
+export type Trend = "better" | "worse" | "steady" | "up" | "down" | "early";
+export interface WeekFigure { week: string; value: number; of: number | null }
+export interface HabitTrend {
+  habit_id: string; name: string; polarity: "good" | "bad"; color: string | null; unit: string | null;
+  /** goal: times met, of possible. slips: slip days, of the most allowed. total: a tracked amount. */
+  measure: "goal" | "slips" | "total";
+  /** Eight weeks, oldest first, ending with the reviewed one. null: before the habit began. */
+  weeks: (WeekFigure | null)[];
+  /** null: the week isn't over. */
+  trend: Trend | null;
+}
+export interface ReviewPrompt { id: string; text: string; reason: string; answer: string }
+export interface Review {
+  week: string; end: string; finished: boolean; has_entries: boolean;
+  summary: string; habit_comment: string; summarized_at: string | null;
+  habits: HabitTrend[]; prompts: ReviewPrompt[];
+}
+
 export interface CloudStatus {
   configured: boolean;
   connected: boolean;

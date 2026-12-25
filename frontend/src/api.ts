@@ -1,5 +1,5 @@
 import type {
-  Answers, Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Slot,
+  Answers, Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Review, Slot,
   SyncResult, ThoughtIn, ThoughtRecord, Worksheet, WorksheetTemplate,
 } from "./types";
 
@@ -76,6 +76,12 @@ export const exportMarkdown = (start: string, end: string) => req<string>("GET",
 export const markdownUrl = (start: string, end: string) => `/api/export/markdown?${q({ start, end })}`;
 export const jsonBackupUrl = "/api/export/json";
 export const importJson = (dump: unknown) => req<{ imported: Record<string, number> }>("POST", "/api/import/json", dump);
+
+// Week in review. `week` is the week's Monday.
+export const getReview = (week: string, today: string) => req<Review>("GET", `/api/reviews/${week}?${q({ today })}`);
+export const summarizeWeek = (week: string, today: string) => req<Review>("POST", `/api/reviews/${week}/summary`, { today });
+export const saveReviewAnswer = (week: string, id: string, body: { text: string; reason: string; answer: string }) =>
+  req<void>("PUT", `/api/reviews/${week}/answers/${encodeURIComponent(id)}`, body);
 
 // Cloud sync
 export const cloudStatus = () => req<CloudStatus>("GET", "/api/cloud/status");
