@@ -102,6 +102,66 @@
     "technique": "reframing"
   },
   {
+    "id": "m-reframing-04",
+    "text": "What rule are you holding yourself to today? What does it give you, and what does it cost you?",
+    "slot": "morning",
+    "technique": "reframing"
+  },
+  {
+    "id": "m-reframing-05",
+    "text": "Take the harshest thing you've told yourself this morning. Would you say it in those words to someone you love? What would you say instead?",
+    "slot": "morning",
+    "technique": "reframing"
+  },
+  {
+    "id": "m-evidence-03",
+    "text": "What do you expect to go wrong today? How could you test that prediction?",
+    "slot": "morning",
+    "technique": "evidence"
+  },
+  {
+    "id": "m-evidence-04",
+    "text": "Pick a word you use against yourself, such as 'lazy'. How would you define it? Does anyone fit that definition all the time?",
+    "slot": "morning",
+    "technique": "evidence"
+  },
+  {
+    "id": "m-decatastrophizing-03",
+    "text": "What are you a little afraid to do today? What is the easiest version you could try?",
+    "slot": "morning",
+    "technique": "decatastrophizing"
+  },
+  {
+    "id": "m-decatastrophizing-04",
+    "text": "If the thing you're dreading did happen, what would you do next? Who or what would help?",
+    "slot": "morning",
+    "technique": "decatastrophizing"
+  },
+  {
+    "id": "m-behavioral-activation-03",
+    "text": "Choose one activity today and guess how satisfying it will be, 0 to 100. Check your guess tonight.",
+    "slot": "morning",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "m-behavioral-activation-04",
+    "text": "What are you waiting to feel motivated for? What could you do for five minutes before the motivation arrives?",
+    "slot": "morning",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "m-problem-solving-03",
+    "text": "Is there a conversation you're putting off? What do you want the other person to understand, and what do you want to understand about them?",
+    "slot": "morning",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "m-self-compassion-03",
+    "text": "If you didn't have to earn your worth today, what would you do differently?",
+    "slot": "morning",
+    "technique": "self_compassion"
+  },
+  {
     "id": "e-evidence-01",
     "text": "What was the most stressful moment today? What thought went through your mind, and how true does it seem now?",
     "slot": "evening",
@@ -202,5 +262,65 @@
     "text": "Did you take something personally today that may not have been about you? What else could have been going on?",
     "slot": "evening",
     "technique": "reframing"
+  },
+  {
+    "id": "e-evidence-04",
+    "text": "Take one upsetting thought from today and ask, 'If that were true, what would it mean to me?' Ask it again of each answer. Where do you end up?",
+    "slot": "evening",
+    "technique": "evidence"
+  },
+  {
+    "id": "e-evidence-05",
+    "text": "What did you predict about today that turned out wrong? What did you learn from it?",
+    "slot": "evening",
+    "technique": "evidence"
+  },
+  {
+    "id": "e-reframing-04",
+    "text": "Something went wrong today. List everything that contributed to it, including the parts that had nothing to do with you.",
+    "slot": "evening",
+    "technique": "reframing"
+  },
+  {
+    "id": "e-reframing-05",
+    "text": "Where did you do something 'well enough' today? What did that make possible?",
+    "slot": "evening",
+    "technique": "reframing"
+  },
+  {
+    "id": "e-behavioral-activation-03",
+    "text": "What did you enjoy more than you expected to? What did you enjoy less?",
+    "slot": "evening",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "e-behavioral-activation-04",
+    "text": "What did you put off today? What were you telling yourself just before you turned away from it?",
+    "slot": "evening",
+    "technique": "behavioral_activation"
+  },
+  {
+    "id": "e-problem-solving-03",
+    "text": "Think of a tense moment with someone today. What was true in what they were saying, even if only a little?",
+    "slot": "evening",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "e-problem-solving-04",
+    "text": "Was there a feeling you kept to yourself today? Finish the sentence 'I felt...' as if you were telling the person.",
+    "slot": "evening",
+    "technique": "problem_solving"
+  },
+  {
+    "id": "e-decatastrophizing-02",
+    "text": "What did you face today that you would rather have avoided? How did the fear change while you were doing it?",
+    "slot": "evening",
+    "technique": "decatastrophizing"
+  },
+  {
+    "id": "e-values-03",
+    "text": "What does a painful feeling from today show about something you care about?",
+    "slot": "evening",
+    "technique": "values"
   }
 ]
