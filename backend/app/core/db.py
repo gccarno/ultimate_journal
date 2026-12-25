@@ -67,9 +67,17 @@ CREATE TABLE IF NOT EXISTS prompts ({_COMMON},
     technique TEXT NOT NULL,
     active INTEGER NOT NULL DEFAULT 1
 );
+
+CREATE TABLE IF NOT EXISTS worksheets ({_COMMON},  -- v4
+    entry_id TEXT,
+    date TEXT NOT NULL,
+    template_id TEXT NOT NULL,                   -- may be a template this version doesn't know
+    answers TEXT NOT NULL DEFAULT '{{}}'         -- JSON object keyed by template field id
+);
+CREATE INDEX IF NOT EXISTS worksheets_date ON worksheets(date);
 """
 
-# v2: sync bookkeeping. Kept apart from SCHEMA, which is the v1 (Phase 1) tables.
+# v2: sync bookkeeping. Kept apart from SCHEMA, which is the synced tables.
 SYNC_SCHEMA = """
 CREATE TABLE IF NOT EXISTS sync_meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS cloud_account (
@@ -87,7 +95,7 @@ V3_COLUMNS = {
     "color": "TEXT",
 }
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class Database:

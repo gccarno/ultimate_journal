@@ -32,6 +32,9 @@ object Schema {
         "prompts" to common + mapOf(
             "text" to REQUIRED, "slot" to REQUIRED, "technique" to REQUIRED, "active" to 1,
         ),
+        "worksheets" to common + mapOf(
+            "entry_id" to null, "date" to REQUIRED, "template_id" to REQUIRED, "answers" to "{}",
+        ),
     )
 
     /** Columns read back as Boolean (stored 0/1). */

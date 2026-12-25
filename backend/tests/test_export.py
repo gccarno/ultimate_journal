@@ -127,7 +127,8 @@ def test_json_round_trip(client, tmp_path):
     other = create_app(db_path=tmp_path / "other.db", static_dir=tmp_path / "none")
     with TestClient(other) as c2:
         r = c2.post("/api/import/json", json=dump)
-        assert r.json() == {"imported": {"entries": 2, "habits": 2, "checkins": 2, "thought_records": 1, "prompts": 0}}
+        assert r.json() == {"imported": {"entries": 2, "habits": 2, "checkins": 2, "thought_records": 1, "prompts": 0,
+                                         "worksheets": 0}}
         assert _strip(c2.get("/api/export/json").json()) == _strip(dump)
 
 
@@ -148,7 +149,7 @@ def _hb(name, kind, polarity="good", target=None, unit=None):
 
 def _md(habit, date, value):
     return render_markdown("2026-12-01", "2026-12-31", [], [habit],
-                           [{"habit_id": habit["id"], "date": date, "value": value}], [], {}, "now")
+                           [{"habit_id": habit["id"], "date": date, "value": value}], [], {}, "now", [], {})
 
 
 def test_export_bad_boolean_slip():

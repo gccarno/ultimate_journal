@@ -12,7 +12,7 @@ from app.core.backup import validate_row
 from app.core.export import render_markdown
 
 router = APIRouter(prefix="/api", tags=["export"])
-EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts")
+EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts", "worksheets")
 
 
 @router.get("/export/markdown")
@@ -27,6 +27,8 @@ def export_markdown(start: DateQuery, end: DateQuery, request: Request,
         thoughts=store.list_rows(conn, "thought_records", *rng, order="date, created_at"),
         distortions={d.id: d.name for d in request.app.state.content.distortions},
         exported_at=clock.now_iso(),
+        worksheets=store.list_rows(conn, "worksheets", *rng, order="date, created_at"),
+        templates={w.id: w for w in request.app.state.content.worksheets},
     )
     return Response(text, media_type="text/markdown; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="journal_{start}_{end}.md"'})
@@ -45,14 +47,13 @@ def import_json(request: Request, dump: dict = Body(...), conn: sqlite3.Connecti
     if dump.get("version") != 1:
         raise HTTPException(422, "unsupported backup version (expected 1)")
     counts = {}
-    known = set(request.app.state.content.distortion_ids)
     try:
         for t in EXPORT_TABLES:
             rows = dump.get(t) or []
             if not isinstance(rows, list):
                 raise ValueError(f"{t} must be a list")
             for row in rows:
-                store.restore(conn, t, validate_row(t, row, known))
+                store.restore(conn, t, validate_row(t, row, request.app.state.content))
             counts[t] = len(rows)
     except (ValueError, KeyError, TypeError, sqlite3.Error) as e:
         raise HTTPException(422, f"invalid backup: {e}") from None

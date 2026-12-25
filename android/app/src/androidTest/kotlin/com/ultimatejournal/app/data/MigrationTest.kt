@@ -37,11 +37,29 @@ class MigrationTest {
         db.close()
     }
 
+    @Test fun migrate2To3AddsWorksheetsAndKeepsEntries() {
+        helper.createDatabase("migration-2-3", 2).apply {
+            execSQL(
+                "INSERT INTO entries (id, created_at, updated_at, deleted, dirty, device, date, slot, fields) VALUES " +
+                    "('2026-12-09_morning', 't', 't', 0, 1, 'android', '2026-12-09', 'morning', '{\"answer\":\"x\"}')",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("migration-2-3", 3, true, JournalDatabase.MIGRATION_2_3)
+        db.query("SELECT fields, dirty FROM entries").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("{\"answer\":\"x\"}", c.getString(0))
+            assertEquals(1, c.getInt(1))
+        }
+        db.query("SELECT COUNT(*) FROM worksheets").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.close()
+    }
+
     @Test fun createsV1AndOpensWithDatabase() {
         helper.createDatabase("migration-test", 1).close()
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         androidx.room.Room.databaseBuilder(ctx, JournalDatabase::class.java, "migration-test")
-            .addMigrations(JournalDatabase.MIGRATION_1_2).build().apply {
+            .addMigrations(*JournalDatabase.MIGRATIONS).build().apply {
             openHelper.writableDatabase
             close()
         }

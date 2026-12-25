@@ -143,7 +143,7 @@ class SyncEngineTest {
             "habit_id" to "h1", "date" to "2026-02-01", "value" to 1.0))
         engine.syncOnce("u")
         assertEquals(listOf("habits/h1", "checkins/h1_2026-02-01"), remote.pushCalls)
-        assertEquals(listOf("habits", "prompts", "entries", "checkins", "thought_records"), Mapping.order)
+        assertEquals(listOf("habits", "prompts", "entries", "checkins", "thought_records", "worksheets"), Mapping.order)
     }
 
     @Test fun cursorRoundTrip() {

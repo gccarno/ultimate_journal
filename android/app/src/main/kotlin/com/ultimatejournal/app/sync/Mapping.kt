@@ -9,11 +9,11 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /** Row <-> Firestore doc mapping, mirroring backend/app/cloud/mapping.py. Column tables come from [Schema]. */
 object Mapping {
-    val order = listOf("habits", "prompts", "entries", "checkins", "thought_records")
+    val order = listOf("habits", "prompts", "entries", "checkins", "thought_records", "worksheets")
 
     private val collections = mapOf(
         "entries" to "entries", "habits" to "habits", "checkins" to "checkins",
-        "thought_records" to "thoughtRecords", "prompts" to "prompts",
+        "thought_records" to "thoughtRecords", "prompts" to "prompts", "worksheets" to "worksheets",
     )
 
     val bools = setOf("deleted", "archived", "active")

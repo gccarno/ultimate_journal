@@ -20,7 +20,7 @@ object DatabaseModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): JournalDatabase =
         Room.databaseBuilder(context, JournalDatabase::class.java, JournalDatabase.NAME)
-            .addMigrations(JournalDatabase.MIGRATION_1_2)
+            .addMigrations(*JournalDatabase.MIGRATIONS)
             .build()
 
     @Provides fun dao(db: JournalDatabase): JournalDao = db.dao()

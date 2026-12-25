@@ -68,14 +68,14 @@ interface JournalDao {
     @Query(
         "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
             "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
-            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1)",
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1)",
     )
     fun pendingCount(): Flow<Int>
 
     @Query(
         "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
             "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
-            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1)",
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1)",
     )
     suspend fun pendingCountOnce(): Int
 

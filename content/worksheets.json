@@ -1,0 +1,42 @@
+[
+  {
+    "id": "weigh_it_up",
+    "name": "Weigh it up",
+    "when": "For a belief, feeling or habit that hurts you but is hard to drop.",
+    "title_field": "subject",
+    "fields": [
+      {
+        "id": "subject",
+        "kind": "text",
+        "label": "What are you weighing?",
+        "hint": "A belief, a feeling or a habit, in your own words."
+      },
+      {
+        "id": "helps",
+        "kind": "text",
+        "label": "How does it help you?",
+        "hint": "Be fair to it. There's usually a reason it has stuck around."
+      },
+      {
+        "id": "costs",
+        "kind": "text",
+        "label": "What does it cost you?",
+        "hint": "Think about your mood, your time, your work and the people around you."
+      },
+      {
+        "id": "balance",
+        "kind": "split",
+        "label": "Split 100 points between the two sides",
+        "hint": "Go by how much each side matters to you, not by how many reasons you listed.",
+        "left": "Helps",
+        "right": "Costs"
+      },
+      {
+        "id": "revised",
+        "kind": "text",
+        "label": "What version would keep the benefits?",
+        "hint": "Reword the belief, or change the habit, so it costs you less."
+      }
+    ]
+  }
+]
