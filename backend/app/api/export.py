@@ -8,28 +8,33 @@ from fastapi.responses import Response
 from app.api.common import DateQuery, public
 from app.api.deps import DB
 from app.core import clock, store
+from app.core.content import Content
 from app.core.backup import validate_row
 from app.core.export import render_markdown
 
 router = APIRouter(prefix="/api", tags=["export"])
-EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts", "worksheets")
+EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts", "worksheets", "weekly_reviews")
 
 
-@router.get("/export/markdown")
-def export_markdown(start: DateQuery, end: DateQuery, request: Request,
-                    conn: sqlite3.Connection = DB) -> Response:
+def markdown(conn: sqlite3.Connection, content: Content, start: str, end: str) -> str:
     rng = ("date BETWEEN ? AND ?", (start, end))
-    text = render_markdown(
+    return render_markdown(
         start, end,
         entries=store.list_rows(conn, "entries", *rng, order="date"),
         habits=store.list_rows(conn, "habits"),  # archived included
         checkins=store.list_rows(conn, "checkins", *rng, order="date"),
         thoughts=store.list_rows(conn, "thought_records", *rng, order="date, created_at"),
-        distortions={d.id: d.name for d in request.app.state.content.distortions},
+        distortions={d.id: d.name for d in content.distortions},
         exported_at=clock.now_iso(),
         worksheets=store.list_rows(conn, "worksheets", *rng, order="date, created_at"),
-        templates={w.id: w for w in request.app.state.content.worksheets},
+        templates={w.id: w for w in content.worksheets},
     )
+
+
+@router.get("/export/markdown")
+def export_markdown(start: DateQuery, end: DateQuery, request: Request,
+                    conn: sqlite3.Connection = DB) -> Response:
+    text = markdown(conn, request.app.state.content, start, end)
     return Response(text, media_type="text/markdown; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="journal_{start}_{end}.md"'})
 

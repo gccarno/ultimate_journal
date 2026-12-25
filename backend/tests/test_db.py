@@ -8,7 +8,7 @@ def test_schema_creates_tables(tmp_path):
         names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         version = conn.execute("PRAGMA user_version").fetchone()[0]
     assert {"entries", "habits", "checkins", "thought_records", "prompts", "worksheets"} <= names
-    assert version == 4
+    assert version == 5
 
 
 def test_health(client):
@@ -33,7 +33,7 @@ def test_v1_db_upgrades_to_v2(tmp_path):
     db.init()
     with db.connect() as conn:
         names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 5
     assert {"sync_meta", "cloud_account"} <= names
 
 
@@ -58,7 +58,7 @@ def test_migrates_v2_db_adds_polarity_and_color(tmp_path):
     db.init()
     db.init()  # idempotent
     with db.connect() as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 5
         row = conn.execute("SELECT polarity, color, name FROM habits WHERE id = 'h1'").fetchone()
     assert (row["polarity"], row["color"], row["name"]) == ("good", None, "Walk")
 
@@ -85,4 +85,4 @@ def test_upgrade_to_v4_adds_worksheets_and_keeps_rows(tmp_path):
     with db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM worksheets").fetchone()[0] == 0
         assert conn.execute("SELECT fields FROM entries").fetchone()[0] == '{"answer": "x"}'
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 5

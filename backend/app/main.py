@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,8 +16,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import cloud, entries, export, habits, insights, prompts, thoughts, worksheets
+from app.api import cloud, entries, export, habits, insights, prompts, reviews, thoughts, worksheets
 from app.cloud.service import CloudService
+from app.core import claude
 from app.core.content import load_content
 from app.core.db import Database
 
@@ -56,12 +58,16 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
     app.state.content = load_content(content_dir)
     app.state.cloud = CloudService.from_env(app.state.db, cloud_http)
 
+    app.state.ask_claude = claude.ask  # replaced in tests
+    app.state.review_lock = threading.Lock()
+    app.state.review_skill = REPO_ROOT / ".claude" / "skills" / "week-review" / "SKILL.md"
+
     @app.get("/api/health")
     def health() -> dict:
         return {"ok": True}
 
     for r in (entries.router, prompts.router, habits.router, thoughts.router, export.router, insights.router,
-              worksheets.router, cloud.router):
+              worksheets.router, reviews.router, cloud.router):
         app.include_router(r)
 
     if (static_dir / "index.html").is_file():

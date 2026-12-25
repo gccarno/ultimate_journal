@@ -19,6 +19,10 @@ def _shift(day: str, n: int) -> str:
     return (date.fromisoformat(day) + timedelta(days=n)).isoformat()
 
 
+def is_monday(day: str) -> bool:
+    return date.fromisoformat(day).weekday() == 0
+
+
 def week_end(week: str) -> str:
     return _shift(week, 6)
 
