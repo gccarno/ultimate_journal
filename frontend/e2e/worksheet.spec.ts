@@ -64,3 +64,29 @@ test("predict, come back to rate, and leave To finish", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Last 90 days" })).toContainText("Nothing will be fun");
   await expect(open).toHaveCount(0);
 });
+
+const TITLES = {
+  one_small_step: "One small step", follow_the_thought: "Follow the thought down",
+  fear_ladder: "Fear ladder", replay_a_conversation: "Replay a conversation",
+};
+for (const [id, title] of Object.entries(TITLES)) {
+  test(`${title} saves and reopens every answer`, async ({ page }) => {
+    await page.goto("/worksheets");
+    await page.getByRole("link", { name: title, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/new/${id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    const boxes = page.getByRole("textbox");
+    const n = await boxes.count();
+    expect(n).toBeGreaterThan(3);
+    for (let i = 0; i < n; i++) await boxes.nth(i).fill(`${title} ${i}`);
+    const sliders = page.getByRole("slider"); // a list's later rating appears once its row is named
+    const s = await sliders.count();
+    for (let i = 0; i < s; i++) await sliders.nth(i).fill(String(10 + 10 * i));
+    await page.getByRole("button", { name: "Save worksheet" }).click();
+    await expect(page).toHaveURL(/\/worksheets\/[0-9a-f-]{36}$/);
+    await page.reload();
+    for (let i = 0; i < n; i++) await expect(boxes.nth(i)).toHaveValue(`${title} ${i}`);
+    for (let i = 0; i < s; i++) await expect(sliders.nth(i)).toHaveValue(String(10 + 10 * i));
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${id}.png`, fullPage: true });
+  });
+}

@@ -79,6 +79,29 @@ def test_rows_export_as_a_quoted_list(client):
             "> - # Cook soup; Expected satisfaction: 40\n") in md
 
 
+def test_every_worksheet_saves_and_exports_every_answer(client):
+    """Fill in each worksheet in the content file completely, whatever fields it has."""
+    for t in client.get("/api/worksheet-templates").json():
+        answers, expected = {}, [f"### {t['name']}"]
+        for f in t["fields"]:
+            if f["kind"] == "text":
+                answers[f["id"]] = f"answer to {f['id']}"
+                expected.append(f"**{f['label']}**\n> answer to {f['id']}")
+            elif f["kind"] == "split":
+                answers[f["id"]] = 30
+                expected.append(f"{f['left']} 30, {f['right']} 70")
+            else:
+                cols = f["columns"] + (f["later"]["columns"] if f["later"] else [])
+                answers[f["id"]] = [{c["id"]: 40 if c["kind"] == "rating" else "row text" for c in cols}]
+                expected += [f"{c['label']}: 40" for c in cols if c["kind"] == "rating"] + ["> - row text"]
+        r = client.post("/api/worksheets", json={"template_id": t["id"], "date": D, "answers": answers})
+        assert r.status_code == 200 and r.json()["answers"] == answers, t["id"]
+        md = client.get(f"/api/export/markdown?start={D}&end={D}").text
+        for text in expected:
+            assert text in md, (t["id"], text)
+        client.delete(f"/api/worksheets/{r.json()['id']}")
+
+
 def test_unknown_template_refused(client):
     assert client.post("/api/worksheets", json={"template_id": "x", "date": D}).status_code == 422
 
