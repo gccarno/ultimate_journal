@@ -47,6 +47,8 @@ def main() -> int:
             ("read another user's entries is refused", "GET", f"{root}/users/someone-else/entries", 403),
             ("delete one of your own docs is refused", "DELETE", f"{root}/users/{uid}/entries/rules-check-nonexistent", 403),
             ("read your own entries is allowed", "GET", f"{root}/users/{uid}/entries?pageSize=1", 200),
+            ("read your own worksheets is allowed", "GET", f"{root}/users/{uid}/worksheets?pageSize=1", 200),
+            ("read an unlisted collection is refused", "GET", f"{root}/users/{uid}/rules-check-unlisted?pageSize=1", 403),
         ]
         failed = 0
         for label, method, url, want in checks:

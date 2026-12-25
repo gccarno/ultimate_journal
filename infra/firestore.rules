@@ -5,7 +5,7 @@ service cloud.firestore {
     // Deleted records stay as markers (deleted: true); no client may remove a doc.
     match /users/{uid}/{collection}/{id} {
       allow read, create, update: if isOwner(uid)
-        && collection in ['entries', 'habits', 'checkins', 'thoughtRecords', 'prompts'];
+        && collection in ['entries', 'habits', 'checkins', 'thoughtRecords', 'prompts', 'worksheets'];
     }
   }
 }

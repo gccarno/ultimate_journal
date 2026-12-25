@@ -81,6 +81,16 @@ Every collection also has these fields:
 
 The built-in prompts ship with each app and are never synced.
 
+### `worksheets/{uuid}`: filled-in CBT worksheets
+The rules allow this collection. The clients don't sync it yet.
+
+| field | type | notes |
+|---|---|---|
+| entryId | string? | the entry it was opened from |
+| date | string | local `YYYY-MM-DD` |
+| templateId | string | worksheet id from `content/worksheets.json`; may be one this client doesn't know |
+| answers | string (JSON) | object keyed by the template's field ids; keep keys you don't know |
+
 ## Merge rule
 The copy with the later `updatedAt` wins. **On a tie, the local copy stays.** This applies to deletes as well: a delete is just a newer version with `deleted: true`.
 
@@ -136,6 +146,6 @@ Signing out keeps all local data.
 - Treat a check-in whose habit isn't there yet as normal.
 
 ## Rules (`infra/firestore.rules`)
-- Each user may read, create and update only `users/{uid}/{collection}/{id}` in the five collections above.
+- Each user may read, create and update only `users/{uid}/{collection}/{id}` in the six collections above.
 - Delete is denied.
 - Check the live project with `uv run python scripts/check_rules.py` (run it from `backend/`).
