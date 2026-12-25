@@ -1,0 +1,73 @@
+package com.ultimatejournal.app.ui.worksheets
+
+import com.ultimatejournal.app.core.ContentParser
+import com.ultimatejournal.app.data.WorksheetEntity
+import com.ultimatejournal.app.data.WriteRules
+import java.io.File
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WorksheetLogicTest {
+    private val templates = ContentParser.worksheets(File("build/generated/content/assets/worksheets.json").readText())
+    private val weigh = templates.first { it.id == "weigh_it_up" }
+    private val empty = JsonObject(emptyMap())
+
+    private fun saved(answers: String, templateId: String = "weigh_it_up"): WorksheetEntity =
+        WriteRules.worksheet(null, "w1", templateId, "2026-12-24", answers, "t1")
+
+    /** A new field kind in the content file needs an input on the phone too. */
+    @Test fun everyFieldKindIsDrawable() {
+        assertEquals(setOf("text", "split"), templates.flatMap { it.fields }.map { it.kind }.toSet())
+        for (t in templates) assertEquals("text", t.fields.first { it.id == t.titleField }.kind)
+    }
+
+    @Test fun savingNeedsTheSubject() {
+        assertFalse(WorksheetLogic.canSave(weigh, empty))
+        assertFalse(WorksheetLogic.canSave(weigh, WorksheetLogic.answer(empty, "subject", "  ")))
+        assertTrue(WorksheetLogic.canSave(weigh, WorksheetLogic.answer(empty, "subject", "Perfection")))
+    }
+
+    @Test fun editsKeepAnswersThisVersionDoesNotKnow() {
+        val loaded = WorksheetLogic.decode("""{"subject":"a","added_later":["x",1]}""")!!
+        val edited = WorksheetLogic.answer(WorksheetLogic.answer(loaded, "subject", "b"), "balance", 35)
+        assertEquals("""{"subject":"b","added_later":["x",1],"balance":35}""", edited.toString())
+    }
+
+    @Test fun pointsAreNumbersFromZeroToAHundred() {
+        val a = WorksheetLogic.decode("""{"ok":0,"high":101,"text":"35","none":null}""")!!
+        assertEquals(0, WorksheetLogic.points(a, "ok"))
+        for (id in listOf("high", "text", "none", "missing")) assertNull(id, WorksheetLogic.points(a, id))
+    }
+
+    @Test fun rowShowsNameAndSubject() {
+        val row = WorksheetLogic.row(saved("""{"subject":"Perfection"}"""), templates)
+        assertEquals(WorksheetRow("w1", "2026-12-24", "Weigh it up", "Perfection"), row)
+    }
+
+    @Test fun unknownOrCorruptWorksheetsStillList() {
+        assertEquals("Unknown worksheet", WorksheetLogic.row(saved("""{"subject":"x"}""", "from_the_future"), templates).name)
+        assertEquals("", WorksheetLogic.row(saved("not json"), templates).subject)
+        assertNull(WorksheetLogic.decode("[1]"))
+    }
+
+    @Test fun unknownWorksheetIsReadable() {
+        val a = WorksheetLogic.decode("""{"big_question":"why","rating":3,"skipped":null}""")!!
+        assertEquals(listOf("big question" to "why", "rating" to "3"), WorksheetLogic.readable(a))
+    }
+
+    @Test fun saveKeepsCreatedAtAndMarksDirty() {
+        val first = saved("{}").copy(dirty = false, device = "web")
+        val again = WriteRules.worksheet(first, "w1", "weigh_it_up", "2026-12-24", """{"subject":"b"}""", "t2")
+        assertEquals("t1", again.createdAt)
+        assertEquals("t2", again.updatedAt)
+        assertTrue(again.dirty)
+        assertEquals("android", again.device)
+        val gone = WriteRules.deleteWorksheet(again.copy(dirty = false), "t3")
+        assertTrue(gone.deleted && gone.dirty)
+        assertEquals("t3", gone.updatedAt)
+    }
+}

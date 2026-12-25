@@ -3,6 +3,7 @@ package com.ultimatejournal.app.ui.navigation
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FormatQuote
@@ -45,6 +46,8 @@ import com.ultimatejournal.app.ui.theme.JournalTheme
 import com.ultimatejournal.app.ui.thought.ThoughtEditorScreen
 import com.ultimatejournal.app.ui.thought.ThoughtListScreen
 import com.ultimatejournal.app.ui.today.TodayScreen
+import com.ultimatejournal.app.ui.worksheets.WorksheetEditorScreen
+import com.ultimatejournal.app.ui.worksheets.WorksheetsScreen
 
 object Routes {
     const val TODAY = "today"
@@ -55,10 +58,15 @@ object Routes {
     const val PROMPTS = "prompts"
     const val THOUGHTS = "thoughts"
     const val THOUGHT = "thought?id={id}&entryId={entryId}"
+    const val WORKSHEETS = "worksheets"
+    const val WORKSHEET = "worksheet?id={id}&templateId={templateId}"
     const val SETTINGS = "settings"
 
     fun thought(id: String? = null, entryId: String? = null) =
         "thought?id=${id.orEmpty()}&entryId=${entryId.orEmpty()}"
+
+    fun worksheet(id: String? = null, templateId: String? = null) =
+        "worksheet?id=${id.orEmpty()}&templateId=${templateId.orEmpty()}"
 
     fun habit(id: String? = null) = "habit?id=${id.orEmpty()}"
 }
@@ -136,12 +144,14 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                         dusk = dusk,
                         onOpenDay = { openDate = it; nav.switchTab(Routes.TODAY) },
                         onOpenThought = { nav.navigate(Routes.thought(id = it)) },
+                        onOpenWorksheet = { nav.navigate(Routes.worksheet(id = it)) },
                     )
                 }
                 composable(Routes.MORE) {
                     MoreScreen(
                         listOf(
                             MoreItem("Prompts", Icons.Filled.FormatQuote) { nav.navigate(Routes.PROMPTS) },
+                            MoreItem("Worksheets", Icons.AutoMirrored.Filled.Assignment) { nav.navigate(Routes.WORKSHEETS) },
                             MoreItem("Thought records", Icons.Filled.Psychology) { nav.navigate(Routes.THOUGHTS) },
                             MoreItem("Settings", Icons.Filled.Settings) { nav.navigate(Routes.SETTINGS) },
                         ),
@@ -161,6 +171,21 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                         navArgument("entryId") { type = NavType.StringType; defaultValue = "" },
                     ),
                 ) { ThoughtEditorScreen(onDone = { nav.popBackStack() }) }
+                composable(Routes.WORKSHEETS) {
+                    WorksheetsScreen(
+                        onBack = { nav.popBackStack() },
+                        onNewThought = { nav.navigate(Routes.thought()) },
+                        onNew = { nav.navigate(Routes.worksheet(templateId = it)) },
+                        onOpen = { nav.navigate(Routes.worksheet(id = it)) },
+                    )
+                }
+                composable(
+                    Routes.WORKSHEET,
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("templateId") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { WorksheetEditorScreen(onDone = { nav.popBackStack() }) }
                 composable(Routes.PROMPTS) { PromptsScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
             }

@@ -14,6 +14,7 @@ data class CalDay(
     val morning: Boolean,
     val evening: Boolean,
     val thought: Boolean,
+    val worksheet: Boolean,
     /** The evening mood, else the morning one (like the web). */
     val mood: Int?,
     val isToday: Boolean,
@@ -39,7 +40,13 @@ object HistoryLogic {
         return "${ym.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${ym.year}"
     }
 
-    fun days(month: String, today: String, entries: List<EntryMark>, thoughtDates: Set<String>): List<CalDay> {
+    fun days(
+        month: String,
+        today: String,
+        entries: List<EntryMark>,
+        thoughtDates: Set<String>,
+        worksheetDates: Set<String> = emptySet(),
+    ): List<CalDay> {
         val ym = YearMonth.parse(month)
         val byDate = entries.groupBy { it.date }
         return (1..ym.lengthOfMonth()).map { n ->
@@ -53,6 +60,7 @@ object HistoryLogic {
                 morning = m != null,
                 evening = ev != null,
                 thought = date in thoughtDates,
+                worksheet = date in worksheetDates,
                 mood = ev?.mood ?: m?.mood,
                 isToday = date == today,
                 future = date > today,
@@ -62,7 +70,10 @@ object HistoryLogic {
 
     /** The screen-reader label, matching the web's aria-label. */
     fun label(d: CalDay): String {
-        val parts = listOfNotNull("morning".takeIf { d.morning }, "evening".takeIf { d.evening }, "thought record".takeIf { d.thought })
+        val parts = listOfNotNull(
+            "morning".takeIf { d.morning }, "evening".takeIf { d.evening },
+            "thought record".takeIf { d.thought }, "worksheet".takeIf { d.worksheet },
+        )
         return buildString {
             append(d.date)
             if (parts.isNotEmpty()) append(": ").append(parts.joinToString(", "))

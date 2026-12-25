@@ -218,6 +218,24 @@ class JournalRepository @Inject constructor(
     fun recentThoughts(today: String): Flow<List<ThoughtRecordEntity>> =
         dao.thoughtRecordsSince(Dates.shift(today, -30))
 
+    fun worksheetsBetween(from: String, to: String): Flow<List<WorksheetEntity>> = dao.worksheetsBetween(from, to)
+
+    suspend fun worksheet(id: String): WorksheetEntity? = dao.worksheet(id)?.takeIf { !it.deleted }
+
+    suspend fun saveWorksheet(id: String, templateId: String, date: String, answers: String) {
+        db.withTransaction { dao.upsert(WriteRules.worksheet(dao.worksheet(id), id, templateId, date, answers, now())) }
+        _localEdits.tryEmit(Unit)
+    }
+
+    suspend fun deleteWorksheet(id: String) {
+        val wrote = db.withTransaction {
+            val w = dao.worksheet(id)?.takeIf { !it.deleted } ?: return@withTransaction false
+            dao.upsert(WriteRules.deleteWorksheet(w, now()))
+            true
+        }
+        if (wrote) _localEdits.tryEmit(Unit)
+    }
+
     fun entriesBetween(from: String, to: String): Flow<List<EntryEntity>> = dao.entriesBetween(from, to)
 
     fun thoughtsBetween(from: String, to: String): Flow<List<ThoughtRecordEntity>> = dao.thoughtRecordsBetween(from, to)

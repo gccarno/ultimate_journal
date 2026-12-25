@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -52,12 +54,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ultimatejournal.app.ui.theme.SeriesColors
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HistoryScreen(
     dusk: Boolean,
     onOpenDay: (String) -> Unit,
     onOpenThought: (String) -> Unit,
+    onOpenWorksheet: (String) -> Unit,
     vm: HistoryViewModel = hiltViewModel(),
 ) {
     val ui by vm.state.collectAsState()
@@ -84,10 +87,11 @@ fun HistoryScreen(
                     )
                     IconButton(onClick = { vm.shift(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next month") }
                 }
-                Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                FlowRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Legend("Morning", morning)
                     Legend("Evening", evening)
                     Legend("Thought record", thought)
+                    Legend("Worksheet", thought, hollow = true)
                 }
             }
             item { Calendar(ui, morning, evening, thought, onOpenDay) }
@@ -109,22 +113,42 @@ fun HistoryScreen(
                     modifier = Modifier.clickable { onOpenThought(t.id) },
                 )
             }
+            item {
+                Text(
+                    "Worksheets this month",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() },
+                )
+                if (ui.days != null && ui.worksheets.isEmpty()) {
+                    Text("None this month.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(ui.worksheets, key = { "worksheet-${it.id}" }) { w ->
+                ListItem(
+                    overlineContent = { Text(if (w.subject.isEmpty()) w.date else "${w.name}, ${w.date}") },
+                    headlineContent = { Text(w.subject.ifEmpty { w.name }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { onOpenWorksheet(w.id) },
+                )
+            }
             item { Spacer(Modifier.height(16.dp)) }
         }
     }
 }
 
 @Composable
-private fun Legend(label: String, color: Color) {
+private fun Legend(label: String, color: Color, hollow: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Dot(color)
+        Dot(color, hollow)
         Spacer(Modifier.width(6.dp))
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun Dot(color: Color) = Box(Modifier.size(7.dp).background(color, CircleShape))
+private fun Dot(color: Color, hollow: Boolean = false) = Box(
+    Modifier.size(7.dp).then(if (hollow) Modifier.border(1.5.dp, color, CircleShape) else Modifier.background(color, CircleShape)),
+)
 
 @Composable
 private fun Calendar(ui: HistoryUi, morning: Color, evening: Color, thought: Color, onOpenDay: (String) -> Unit) {
@@ -178,6 +202,7 @@ private fun DayCell(d: CalDay, morning: Color, evening: Color, thought: Color, o
             if (d.morning) Dot(morning)
             if (d.evening) Dot(evening)
             if (d.thought) Dot(thought)
+            if (d.worksheet) Dot(thought, hollow = true)
         }
     }
 }
