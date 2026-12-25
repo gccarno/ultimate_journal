@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createThought, getThought, listDistortions, updateThought } from "../api";
 import { DictationField } from "../components/DictationField";
 import { DistortionPicker } from "../components/DistortionPicker";
+import { Step } from "../components/Step";
 import { longDate, todayLocal } from "../lib/dates";
 import { usePageLight } from "../lib/pageLight";
 import { useAutosave } from "../lib/useAutosave";
@@ -18,19 +19,6 @@ export default function ThoughtRecord() {
     return <main className="page">{existing.isError ? <p role="alert">That thought record wasn't found.</p> : null}</main>;
   }
   return <Form key={id ?? "new"} record={existing.data ?? null} />;
-}
-
-function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="step" aria-labelledby={`step-${n}`}>
-      <span className="step-n" aria-hidden="true">{n}</span>
-      <div className="step-body">
-        <h2 id={`step-${n}`}>{title}</h2>
-        {hint && <p className="field-hint">{hint}</p>}
-        {children}
-      </div>
-    </section>
-  );
 }
 
 function Form({ record }: { record: TR | null }) {

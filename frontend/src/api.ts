@@ -1,6 +1,6 @@
 import type {
-  Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Slot,
-  SyncResult, ThoughtIn, ThoughtRecord,
+  Answers, Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Slot,
+  SyncResult, ThoughtIn, ThoughtRecord, Worksheet, WorksheetTemplate,
 } from "./types";
 
 export class ApiError extends Error {
@@ -61,6 +61,14 @@ export const updateThought = (id: string, body: ThoughtIn) => req<ThoughtRecord>
 export const getThought = (id: string) => req<ThoughtRecord>("GET", `/api/thought-records/${id}`);
 export const listThoughts = (start: string, end: string) => req<ThoughtRecord[]>("GET", `/api/thought-records?${q({ start, end })}`);
 export const deleteThought = (id: string) => req<void>("DELETE", `/api/thought-records/${id}`);
+
+// Worksheets
+export const listWorksheetTemplates = () => req<WorksheetTemplate[]>("GET", "/api/worksheet-templates");
+export const createWorksheet = (body: { template_id: string; date: string; answers: Answers }) => req<Worksheet>("POST", "/api/worksheets", body);
+export const updateWorksheet = (id: string, answers: Answers) => req<Worksheet>("PUT", `/api/worksheets/${id}`, { answers });
+export const getWorksheet = (id: string) => req<Worksheet>("GET", `/api/worksheets/${id}`);
+export const listWorksheets = (start: string, end: string) => req<Worksheet[]>("GET", `/api/worksheets?${q({ start, end })}`);
+export const deleteWorksheet = (id: string) => req<void>("DELETE", `/api/worksheets/${id}`);
 
 // Insights & export
 export const getInsights = (start: string, end: string) => req<Insights>("GET", `/api/insights?${q({ start, end })}`);

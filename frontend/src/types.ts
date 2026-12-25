@@ -44,6 +44,19 @@ export interface ThoughtIn {
 export interface ThoughtRecord extends ThoughtIn { id: string; created_at: string; updated_at: string }
 export interface Distortion { id: string; name: string; description: string; example: string }
 
+interface FieldBase { id: string; label: string; hint: string }
+export type WorksheetField =
+  | (FieldBase & { kind: "text" })
+  /** 100 points shared by two sides; the answer is the left side's points. */
+  | (FieldBase & { kind: "split"; left: string; right: string });
+export interface WorksheetTemplate { id: string; name: string; when: string; title_field: string; fields: WorksheetField[] }
+/** Keyed by field id. A newer version may have saved answers this one doesn't know. */
+export type Answers = Record<string, unknown>;
+export interface Worksheet {
+  id: string; template_id: string; date: string; entry_id: string | null; answers: Answers;
+  created_at: string; updated_at: string;
+}
+
 export interface Insights {
   mood: { date: string; morning: number | null; evening: number | null }[];
   habits: { habit_id: string; name: string; met: number; possible: number; rate: number; polarity: "good" | "bad"; color: string | null }[];

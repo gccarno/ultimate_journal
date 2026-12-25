@@ -20,7 +20,7 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
 - `fixtures/` JSON shared by backend and Android tests (rotation, habits, mapping).
 - `infra/` Terraform for the dedicated Firebase project (local state, gitignored); `scripts/render_env.py`
   writes `backend/.env` from its outputs.
-- `content/` built-in CBT prompts and thinking traps (JSON).
+- `content/` built-in CBT prompts, thinking traps and worksheet templates (JSON).
 
 ## Commands
 - Backend tests: `cd backend && uv run pytest`
@@ -39,6 +39,10 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
   check-in ids `{habit_id}_{date}`, everything else UUID v4.
 - An entry's prompt is pinned on first save; later saves never change it.
 - Prompt rotation and habit streaks are pure functions that Phase 3 ports to Kotlin: keep them deterministic.
+- Worksheets are described in `content/worksheets.json` and drawn by one form. Saved answers are keyed by field id:
+  never rename or reuse a published template or field id, and keep answers and templates you don't know.
+- Editing `content/prompts.json` or `mapping.py` makes `fixtures/` stale: run `uv run python ../scripts/gen_mobile_fixtures.py`
+  from `backend/`.
 - Markdown export quotes all user text with `> `.
 - Sync (see `docs/sync.md`): the later `updatedAt` wins, a tie keeps local; pushes are conditional; clear `dirty`
   only where `updated_at` still matches; remote rows are applied by `sync._apply`, never `store.upsert`.

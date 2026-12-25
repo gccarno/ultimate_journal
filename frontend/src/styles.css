@@ -279,6 +279,20 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 
 .thought-foot { border-top: 1px solid var(--line); padding-top: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 
+/* ---------- worksheets ---------- */
+
+.sheet-list { list-style: none; padding: 0; margin: 0 0 2rem; }
+.sheet-list li { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.sheet-list a { font: 400 1.15rem var(--serif); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.sheet-list a:hover { text-decoration: underline; }
+.sheet-list p { margin: 0.15rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+
+.split { display: grid; grid-template-columns: auto minmax(6rem, 22rem) auto; align-items: center; gap: 0.75rem; justify-content: start; }
+.split input { accent-color: var(--accent); width: 100%; }
+.split output { display: inline-block; min-width: 1.8rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.split.unset input { opacity: 0.45; }
+.answer { white-space: pre-wrap; margin: 0 0 1rem; }
+
 /* ---------- habits ---------- */
 
 .habit-rows { list-style: none; padding: 0; margin: 0 0 1.5rem; }
@@ -358,6 +372,7 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 .dot.morning { background: var(--series-morning); }
 .dot.evening { background: var(--series-evening); }
 .dot.thought { background: var(--ink); }
+.dot.worksheet { background: none; border: 1.5px solid var(--ink); }
 .calendar { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cal-dow { font-size: 0.75rem; color: var(--ink-soft); padding: 0 0.3rem; }
 .cal-day a {
