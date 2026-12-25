@@ -4,10 +4,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { createWorksheet, deleteWorksheet, getWorksheet, listWorksheetTemplates, updateWorksheet } from "../api";
 import { DictationField } from "../components/DictationField";
 import { Step } from "../components/Step";
+import { RowsInput, RowsLater } from "../components/WorksheetRows";
 import { longDate, todayLocal } from "../lib/dates";
 import { usePageLight } from "../lib/pageLight";
 import { useAutosave } from "../lib/useAutosave";
-import type { Answers, Worksheet as Saved, WorksheetField, WorksheetTemplate } from "../types";
+import { withoutBlankRows } from "../lib/worksheets";
+import type { Answers, RowsField, Worksheet as Saved, WorksheetField, WorksheetTemplate } from "../types";
 
 /** /worksheets/new/:templateId starts one, /worksheets/:id opens a saved one. */
 export default function Worksheet() {
@@ -39,10 +41,10 @@ function Form({ template, saved }: { template: WorksheetTemplate; saved: Saved |
 
   const refreshLists = () => qc.invalidateQueries({ queryKey: ["worksheets"] });
   const create = useMutation({
-    mutationFn: () => createWorksheet({ template_id: template.id, date, answers }),
+    mutationFn: () => createWorksheet({ template_id: template.id, date, answers: withoutBlankRows(answers, template) }),
     onSuccess: (w) => { void refreshLists(); navigate(`/worksheets/${w.id}`, { replace: true }); },
   });
-  const autosave = useAutosave((v: Answers) => updateWorksheet(saved!.id, v).then((w) => {
+  const autosave = useAutosave((v: Answers) => updateWorksheet(saved!.id, withoutBlankRows(v, template)).then((w) => {
     qc.setQueryData(["worksheet", w.id], w);
     void refreshLists();
   }));
@@ -53,7 +55,11 @@ function Form({ template, saved }: { template: WorksheetTemplate; saved: Saved |
 
   const subject = answers[template.title_field];
   const ready = typeof subject === "string" && !!subject.trim();
-  const titleStep = template.fields.findIndex((f) => f.id === template.title_field) + 1;
+  // A list with ratings to fill in later is asked in two steps.
+  const steps = template.fields.flatMap((f) => f.kind === "rows" && f.later
+    ? [{ field: f, later: false, label: f.label, hint: f.hint }, { field: f, later: true, label: f.later.label, hint: f.later.hint }]
+    : [{ field: f, later: false, label: f.label, hint: f.hint }]);
+  const titleStep = steps.findIndex((s) => s.field.id === template.title_field) + 1;
   const set = (id: string, value: unknown) => {
     const next = { ...answers, [id]: value };
     setAnswers(next);
@@ -61,15 +67,19 @@ function Form({ template, saved }: { template: WorksheetTemplate; saved: Saved |
     if (saved && typeof title === "string" && title.trim()) autosave.schedule(next);
   };
 
+  const flush = () => void (saved && autosave.flush());
+
   return (
     <main className="page thought">
       <h1>{template.name}</h1>
       <p className="lede">{longDate(date)}. {template.when}</p>
 
-      {template.fields.map((f, i) => (
-        <Step key={f.id} n={i + 1} title={f.label} hint={f.hint}>
-          <FieldInput field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)}
-            onBlur={() => void (saved && autosave.flush())} />
+      {steps.map(({ field: f, later, label, hint }, i) => (
+        <Step key={label} n={i + 1} title={label} hint={hint}>
+          {f.kind === "rows" ? (later
+            ? <RowsLater field={f} answers={answers} onChange={(v) => set(f.id, v)} />
+            : <RowsInput field={f} answers={answers} onChange={(v) => set(f.id, v)} onBlur={flush} />
+          ) : <FieldInput field={f} value={answers[f.id]} onChange={(v) => set(f.id, v)} onBlur={flush} />}
         </Step>
       ))}
 
@@ -103,7 +113,7 @@ function Form({ template, saved }: { template: WorksheetTemplate; saved: Saved |
 const STATUS = { idle: "", pending: "Saving…", saving: "Saving…", saved: "Saved", error: "Not saved" };
 
 function FieldInput({ field, value, onChange, onBlur }: {
-  field: WorksheetField; value: unknown; onChange: (v: unknown) => void; onBlur: () => void;
+  field: Exclude<WorksheetField, RowsField>; value: unknown; onChange: (v: unknown) => void; onBlur: () => void;
 }) {
   switch (field.kind) {
     case "text":

@@ -38,5 +38,60 @@
         "hint": "Reword the belief, or change the habit, so it costs you less."
       }
     ]
+  },
+  {
+    "id": "predict_and_compare",
+    "name": "Predict and compare",
+    "when": "For when nothing sounds enjoyable or worth the effort.",
+    "title_field": "expectation",
+    "fields": [
+      {
+        "id": "expectation",
+        "kind": "text",
+        "label": "What do you expect from the next few days?",
+        "hint": "For example, \"Nothing will be fun\" or \"I only enjoy things with other people\"."
+      },
+      {
+        "id": "activities",
+        "kind": "rows",
+        "label": "What will you try?",
+        "hint": "Mix small and large, alone and with others.",
+        "add": "Add an activity",
+        "columns": [
+          {
+            "id": "activity",
+            "kind": "text",
+            "label": "Activity"
+          },
+          {
+            "id": "company",
+            "kind": "text",
+            "label": "Who with"
+          },
+          {
+            "id": "expected",
+            "kind": "rating",
+            "label": "Expected satisfaction"
+          }
+        ],
+        "later": {
+          "label": "How did it go?",
+          "hint": "Come back after each one.",
+          "columns": [
+            {
+              "id": "actual",
+              "kind": "rating",
+              "label": "Actual satisfaction"
+            }
+          ]
+        }
+      },
+      {
+        "id": "notice",
+        "kind": "text",
+        "label": "What do you notice?",
+        "hint": "Compare what you expected with what happened. Does your first answer still hold?"
+      }
+    ]
   }
 ]

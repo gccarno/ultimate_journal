@@ -10,7 +10,20 @@ data class Prompt(val id: String, val text: String, val slot: String, val techni
 @Serializable
 data class Distortion(val id: String, val name: String, val description: String, val example: String)
 
-/** One question. [kind] is `text`, or `split`: 100 points shared by [left] and [right], answered as the left side's points. */
+/** One cell of a row. [kind] is `text`, or `rating`: a whole number from 0 to 100. */
+@Serializable
+data class WorksheetColumn(val id: String, val kind: String, val label: String)
+
+/** Columns filled in after the fact, asked as a step of their own. */
+@Serializable
+data class WorksheetLater(val label: String, val hint: String = "", val columns: List<WorksheetColumn>)
+
+/**
+ * One question. [kind] is one of:
+ * - `text`
+ * - `split`: 100 points shared by [left] and [right], answered as the left side's points
+ * - `rows`: a list you add to, answered as objects keyed by column id; the first column names the row
+ */
 @Serializable
 data class WorksheetField(
     val id: String,
@@ -19,6 +32,9 @@ data class WorksheetField(
     val hint: String = "",
     val left: String = "",
     val right: String = "",
+    val add: String = "",
+    val columns: List<WorksheetColumn> = emptyList(),
+    val later: WorksheetLater? = null,
 )
 
 /** A worksheet from `content/worksheets.json`. [titleField] is the text field that names a saved one. */

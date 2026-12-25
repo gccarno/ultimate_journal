@@ -48,7 +48,15 @@ interface FieldBase { id: string; label: string; hint: string }
 export type WorksheetField =
   | (FieldBase & { kind: "text" })
   /** 100 points shared by two sides; the answer is the left side's points. */
-  | (FieldBase & { kind: "split"; left: string; right: string });
+  | (FieldBase & { kind: "split"; left: string; right: string })
+  | RowsField;
+export interface Column { id: string; kind: "text" | "rating"; label: string }
+/** A list you add to; the first column names the row. `later` columns are filled in after the fact, as their own step. */
+export type RowsField = FieldBase & {
+  kind: "rows"; add: string; columns: Column[]; later: { label: string; hint: string; columns: Column[] } | null;
+};
+/** Keyed by column id. A newer version may have saved columns this one doesn't know. */
+export type Row = Record<string, unknown>;
 export interface WorksheetTemplate { id: string; name: string; when: string; title_field: string; fields: WorksheetField[] }
 /** Keyed by field id. A newer version may have saved answers this one doesn't know. */
 export type Answers = Record<string, unknown>;

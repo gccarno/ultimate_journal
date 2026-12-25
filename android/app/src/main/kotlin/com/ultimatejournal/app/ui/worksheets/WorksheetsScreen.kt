@@ -34,6 +34,7 @@ fun WorksheetsScreen(
     vm: WorksheetsViewModel = hiltViewModel(),
 ) {
     val recent by vm.recent.collectAsState()
+    val (unfinished, done) = recent.orEmpty().partition { it.left > 0 }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -43,6 +44,10 @@ fun WorksheetsScreen(
         },
     ) { pad ->
         LazyColumn(Modifier.padding(pad)) {
+            if (unfinished.isNotEmpty()) {
+                item { Heading("To finish") }
+                items(unfinished, key = { it.id }) { SavedItem(it, onOpen) }
+            }
             item { Heading("Start one") }
             item {
                 ListItem(
@@ -59,25 +64,26 @@ fun WorksheetsScreen(
                 )
             }
             item { Heading("Last 90 days") }
-            if (recent?.isEmpty() == true) {
+            if (recent != null && done.isEmpty()) {
                 item {
                     Text(
-                        "Nothing yet. Worksheets you save show up here and in History.",
+                        if (unfinished.isEmpty()) "Nothing yet. Worksheets you save show up here and in History." else "Nothing finished yet.",
                         Modifier.padding(horizontal = 16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            items(recent.orEmpty(), key = { it.id }) { w ->
-                ListItem(
-                    overlineContent = { Text(if (w.subject.isEmpty()) w.date else "${w.name}, ${w.date}") },
-                    headlineContent = { Text(w.subject.ifEmpty { w.name }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    modifier = Modifier.clickable { onOpen(w.id) },
-                )
-            }
+            items(done, key = { it.id }) { SavedItem(it, onOpen) }
         }
     }
 }
+
+@Composable
+private fun SavedItem(w: WorksheetRow, onOpen: (String) -> Unit) = ListItem(
+    overlineContent = { Text(w.detail) },
+    headlineContent = { Text(w.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+    modifier = Modifier.clickable { onOpen(w.id) },
+)
 
 @Composable
 private fun Heading(text: String) = Text(

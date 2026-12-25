@@ -51,13 +51,62 @@ class SplitField(BaseModel):
             raise ValueError(f"{self.id} must be a whole number from 0 to 100")
 
 
+class Column(BaseModel):
+    """One cell of a row. A rating is a whole number from 0 to 100."""
+    id: str
+    kind: Literal["text", "rating"]
+    label: str
+
+
+class Later(BaseModel):
+    """Columns filled in after the fact, asked as a step of their own."""
+    label: str
+    hint: str = ""
+    columns: list[Column] = Field(min_length=1)
+
+
+class RowsField(BaseModel):
+    """A list you add to. The answer is a list of objects keyed by column id; the first column names the row."""
+    id: str
+    kind: Literal["rows"]
+    label: str
+    hint: str = ""
+    add: str
+    columns: list[Column] = Field(min_length=1)
+    later: Later | None = None
+
+    @property
+    def all_columns(self) -> list[Column]:
+        return self.columns + (self.later.columns if self.later else [])
+
+    @model_validator(mode="after")
+    def _columns(self):
+        _unique([c.id for c in self.all_columns], f"{self.id} column")
+        if self.columns[0].kind != "text":
+            raise ValueError(f"{self.id}: the first column must be text")
+        return self
+
+    def check(self, value: Any) -> None:
+        if not isinstance(value, list) or not all(isinstance(row, dict) for row in value):
+            raise ValueError(f"{self.id} must be a list of rows")
+        for row in value:  # a column only a newer version knows is left alone
+            for c in self.all_columns:
+                v = row.get(c.id)
+                if v is None:
+                    continue
+                if c.kind == "text" and not isinstance(v, str):
+                    raise ValueError(f"{self.id}: {c.id} must be text")
+                if c.kind == "rating" and (type(v) is not int or not 0 <= v <= 100):
+                    raise ValueError(f"{self.id}: {c.id} must be a whole number from 0 to 100")
+
+
 class WorksheetTemplate(BaseModel):
     """Saved answers are keyed by field id, so a published field id is never renamed or reused."""
     id: str
     name: str
     when: str
     title_field: str
-    fields: list[Annotated[TextField | SplitField, Field(discriminator="kind")]]
+    fields: list[Annotated[TextField | SplitField | RowsField, Field(discriminator="kind")]]
 
     @model_validator(mode="after")
     def _fields(self):

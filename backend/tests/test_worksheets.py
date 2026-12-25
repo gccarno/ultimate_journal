@@ -51,6 +51,34 @@ def test_bad_answers_refused(client, answers):
     assert client.post("/api/worksheets", json=body).status_code == 422
 
 
+ACTIVITIES = [{"activity": "Walk", "company": "Sam", "expected": 20, "actual": 60},
+              {"activity": "# Cook\nsoup", "company": "", "expected": 40, "actual": None}]
+
+
+def make_predict(client, rows):
+    return client.post("/api/worksheets", json={"template_id": "predict_and_compare", "date": D,
+                                                "answers": {"expectation": "No fun", "activities": rows}})
+
+
+def test_rows_round_trip_with_columns_from_a_newer_version(client):
+    rows = [*ACTIVITIES, {"activity": "Read", "added_later": "keep"}]
+    assert make_predict(client, rows).json()["answers"]["activities"] == rows
+
+
+@pytest.mark.parametrize("rows", ["x", ["x"], [{"activity": 1}], [{"activity": "a", "expected": 101}],
+                                  [{"activity": "a", "actual": "60"}]])
+def test_bad_rows_refused(client, rows):
+    assert make_predict(client, rows).status_code == 422
+
+
+def test_rows_export_as_a_quoted_list(client):
+    make_predict(client, ACTIVITIES)
+    md = client.get(f"/api/export/markdown?start={D}&end={D}").text
+    assert ("**What will you try?**\n"
+            "> - Walk; Who with: Sam; Expected satisfaction: 20; Actual satisfaction: 60\n"
+            "> - # Cook soup; Expected satisfaction: 40\n") in md
+
+
 def test_unknown_template_refused(client):
     assert client.post("/api/worksheets", json={"template_id": "x", "date": D}).status_code == 422
 

@@ -291,6 +291,15 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 .split input { accent-color: var(--accent); width: 100%; }
 .split output { display: inline-block; min-width: 1.8rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .split.unset input { opacity: 0.45; }
+.sheet-row { border: 0; border-left: 2px solid var(--line); margin: 0; padding: 0 0 0 1rem; display: grid; gap: 0.6rem; min-width: 0; }
+.sheet-row .quiet { justify-self: start; padding-left: 0; }
+.sheet-row .slider, .later .slider { grid-template-columns: 10rem minmax(6rem, 16rem) 2.5rem; }
+.later { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem; }
+.later li { display: grid; gap: 0.2rem; }
+@media (max-width: 32rem) {
+  .sheet-row .slider, .later .slider { grid-template-columns: 1fr 2.5rem; }
+  .sheet-row .slider label, .later .slider label { grid-column: 1 / -1; }
+}
 .answer { white-space: pre-wrap; margin: 0 0 1rem; }
 
 /* ---------- habits ---------- */

@@ -51,6 +51,13 @@ def _template(**over):
     [_template(fields=[{"id": "a", "kind": "text", "label": "A"}] * 2)],
     [_template(fields=[{"id": "a", "kind": "slider", "label": "A"}])],
     [_template(title_field="missing")],
+    [_template(fields=[{"id": "a", "kind": "text", "label": "A"},
+                       {"id": "r", "kind": "rows", "label": "R", "add": "Add",
+                        "columns": [{"id": "x", "kind": "rating", "label": "X"}]}])],
+    [_template(fields=[{"id": "a", "kind": "text", "label": "A"},
+                       {"id": "r", "kind": "rows", "label": "R", "add": "Add",
+                        "columns": [{"id": "x", "kind": "text", "label": "X"}],
+                        "later": {"label": "L", "columns": [{"id": "x", "kind": "rating", "label": "X"}]}}])],
 ])
 def test_bad_worksheet_template_rejected(tmp_path, bad):
     with pytest.raises(ValueError):

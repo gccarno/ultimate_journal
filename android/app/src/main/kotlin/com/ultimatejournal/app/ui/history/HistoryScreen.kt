@@ -125,8 +125,8 @@ fun HistoryScreen(
             }
             items(ui.worksheets, key = { "worksheet-${it.id}" }) { w ->
                 ListItem(
-                    overlineContent = { Text(if (w.subject.isEmpty()) w.date else "${w.name}, ${w.date}") },
-                    headlineContent = { Text(w.subject.ifEmpty { w.name }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    overlineContent = { Text(w.detail) },
+                    headlineContent = { Text(w.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { onOpenWorksheet(w.id) },
                 )

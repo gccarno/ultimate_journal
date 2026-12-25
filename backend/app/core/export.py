@@ -8,7 +8,7 @@ import json
 import re
 from datetime import date as _date
 
-from app.core.content import WorksheetTemplate
+from app.core.content import RowsField, WorksheetTemplate
 
 SLOT_FIELDS = {"morning": [("intention", "Intention")], "evening": [("went_well", "What went well")]}
 
@@ -78,6 +78,17 @@ def _thought(t: dict, names: dict[str, str]) -> list[str]:
     return [p for p in parts if p]
 
 
+def _rows(f: RowsField, rows: list[dict]) -> str:
+    """One quoted list item per row: the first column, then the others that are filled in."""
+    lines = []
+    for row in rows:
+        first, *rest = f.all_columns
+        cells = [f"{c.label}: {' '.join(str(row[c.id]).split())}" for c in rest if row.get(c.id) not in (None, "")]
+        name = " ".join(str(row.get(first.id) or "").split())
+        lines.append("- " + "; ".join([name or "(blank)", *cells]))
+    return "\n".join(lines)
+
+
 def _worksheet(w: dict, template: WorksheetTemplate | None) -> list[str]:
     parts = [f"### {inline(template.name if template else w['template_id'])}"]
     answers = {k: v for k, v in (w.get("answers") or {}).items() if v is not None}
@@ -87,6 +98,8 @@ def _worksheet(w: dict, template: WorksheetTemplate | None) -> list[str]:
             continue
         if f.kind == "split":
             parts.append(f"**{f.label}:** {f.left} {value}, {f.right} {100 - value}")
+        elif f.kind == "rows":
+            parts.append(_block(f.label, _rows(f, value)))
         else:
             parts.append(_block(f.label, value))
     for key, value in sorted(answers.items()):  # answers a newer version saved

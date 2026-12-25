@@ -21,8 +21,52 @@ class WorksheetLogicTest {
 
     /** A new field kind in the content file needs an input on the phone too. */
     @Test fun everyFieldKindIsDrawable() {
-        assertEquals(setOf("text", "split"), templates.flatMap { it.fields }.map { it.kind }.toSet())
+        val fields = templates.flatMap { it.fields }
+        assertEquals(setOf("text", "split", "rows"), fields.map { it.kind }.toSet())
+        for (f in fields.filter { it.kind == "rows" }) {
+            assertEquals("text", f.columns.first().kind)
+            for (c in f.columns + f.later?.columns.orEmpty()) assertTrue(c.id, c.kind in setOf("text", "rating"))
+        }
         for (t in templates) assertEquals("text", t.fields.first { it.id == t.titleField }.kind)
+    }
+
+    private val predict = templates.first { it.id == "predict_and_compare" }
+    private val activities = predict.fields.first { it.kind == "rows" }
+
+    @Test fun aListWithLaterRatingsTakesTwoSteps() {
+        assertEquals(
+            listOf("What do you expect from the next few days?", "What will you try?", "How did it go?", "What do you notice?"),
+            WorksheetLogic.steps(predict).map { it.label },
+        )
+        assertEquals(weigh.fields.size, WorksheetLogic.steps(weigh).size)
+    }
+
+    @Test fun onlyNamedUnratedRowsAreLeftToRate() {
+        val a = WorksheetLogic.decode(
+            """{"activities":[{"activity":"Walk","actual":60},{"activity":"Cook"},{"activity":"Read","actual":null},{"activity":" ","expected":5}]}""",
+        )!!
+        assertEquals(2, WorksheetLogic.leftToRate(a, predict))
+        assertEquals(0, WorksheetLogic.leftToRate(empty, predict))
+    }
+
+    @Test fun savingDropsBlankRowsAndKeepsUnknownColumns() {
+        val a = WorksheetLogic.decode("""{"expectation":"x","activities":[{"activity":"Walk","added_later":"keep"},{},{"activity":" ","actual":null}]}""")!!
+        val rated = WorksheetLogic.withRows(a, activities, WorksheetLogic.rows(a, activities).mapIndexed { i, r ->
+            if (i == 0) WorksheetLogic.answer(r, "actual", 60) else r
+        })
+        assertEquals(
+            """{"expectation":"x","activities":[{"activity":"Walk","added_later":"keep","actual":60}]}""",
+            WorksheetLogic.withoutBlankRows(rated, predict).toString(),
+        )
+        assertEquals(empty, WorksheetLogic.withoutBlankRows(empty, predict))
+    }
+
+    @Test fun listTextSaysWhatIsLeft() {
+        val w = saved("""{"expectation":"No fun","activities":[{"activity":"Walk"}]}""", "predict_and_compare")
+        val row = WorksheetLogic.row(w, templates)
+        assertEquals("No fun", row.title)
+        assertEquals("Predict and compare, 2026-12-24, 1 left to rate", row.detail)
+        assertEquals("2026-12-24", WorksheetLogic.row(saved("{}"), templates).detail)
     }
 
     @Test fun savingNeedsTheSubject() {

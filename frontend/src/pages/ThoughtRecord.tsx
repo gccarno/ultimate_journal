@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { createThought, getThought, listDistortions, updateThought } from "../api";
 import { DictationField } from "../components/DictationField";
 import { DistortionPicker } from "../components/DistortionPicker";
+import { Slider } from "../components/Slider";
 import { Step } from "../components/Step";
 import { longDate, todayLocal } from "../lib/dates";
 import { usePageLight } from "../lib/pageLight";
@@ -131,21 +132,6 @@ function Form({ record }: { record: TR | null }) {
         )}
       </footer>
     </main>
-  );
-}
-
-function Slider({ label, name, value, placeholder, onChange }: {
-  label: string; name: string; value: number | null; placeholder?: number; onChange: (v: number) => void;
-}) {
-  const id = `slider-${label.replace(/\W+/g, "-")}`;
-  const shown = value ?? placeholder ?? 50;
-  return (
-    <div className={`slider${value == null ? " unset" : ""}`}>
-      <label htmlFor={id}>{name}</label>
-      <input id={id} type="range" min={0} max={100} step={5} value={shown} aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value))} />
-      <output htmlFor={id}>{value ?? "–"}</output>
-    </div>
   );
 }
 

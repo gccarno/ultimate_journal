@@ -35,3 +35,32 @@ test("fill in a worksheet, reload it, and find it in the export", async ({ page,
   expect(md).toContain("> I put things off");
   expect(md).toContain("Helps 35, Costs 65");
 });
+
+test("predict, come back to rate, and leave To finish", async ({ page }) => {
+  await page.goto("/worksheets/new/predict_and_compare");
+  await page.getByLabel("Your answer").first().fill("Nothing will be fun");
+  await page.getByLabel("Activity").fill("Walk by the river");
+  await page.getByLabel("Who with").fill("Sam");
+  await page.getByLabel("Expected satisfaction, row 1").fill("20");
+  await page.getByRole("button", { name: "Add an activity" }).click();
+  await page.getByLabel("Activity").nth(1).fill("Cook soup");
+  await page.getByRole("button", { name: "Save worksheet" }).click();
+  await expect(page).toHaveURL(/\/worksheets\/[0-9a-f-]{36}$/);
+
+  await page.goto("/worksheets");
+  const open = page.getByRole("region", { name: "To finish" });
+  await expect(open).toContainText("2 left to rate");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/finish.png` });
+  await open.getByRole("link", { name: "Nothing will be fun" }).click();
+  await page.getByLabel("Actual satisfaction, row 1").fill("60");
+  await page.getByLabel("Actual satisfaction, row 2").click(); // left at 50 on purpose
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  if (process.env.SHOTS) {
+    await page.screenshot({ path: `${process.env.SHOTS}/predict.png`, fullPage: true });
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.screenshot({ path: `${process.env.SHOTS}/predict-narrow.png`, fullPage: true });
+  }
+  await page.goto("/worksheets");
+  await expect(page.getByRole("region", { name: "Last 90 days" })).toContainText("Nothing will be fun");
+  await expect(open).toHaveCount(0);
+});
