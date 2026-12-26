@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { checkin, getDay, listHabits, saveEntry } from "../api";
+import { checkin, getDay, listHabits, listWorksheetTemplates, saveEntry } from "../api";
 import { DictationField } from "../components/DictationField";
 import { goalText, HabitCheck } from "../components/HabitCheck";
 import { habitStyle } from "../lib/habitColor";
@@ -109,6 +109,7 @@ function SlotForm({ date, slot, entry, prompt }: {
         <div className="prompt-block">
           <p className="prompt" id={`prompt-${slot}`}>{prompt.text}</p>
           <DictationField label="Your answer" multiline {...field("answer")} />
+          <WorksheetLink promptId={prompt.id} date={date} slot={slot} />
         </div>
       )}
       {slot === "morning" && <Habits date={date} />}
@@ -119,6 +120,19 @@ function SlotForm({ date, slot, entry, prompt }: {
         </p>
       )}
     </section>
+  );
+}
+
+/** Offers the worksheet that goes with this prompt, if there is one. */
+function WorksheetLink({ promptId, date, slot }: { promptId: string; date: string; slot: Slot }) {
+  const templates = useQuery({ queryKey: ["worksheet-templates"], queryFn: listWorksheetTemplates, staleTime: Infinity });
+  const match = templates.data?.find((t) => t.prompts.includes(promptId));
+  if (!match) return null;
+  return (
+    <p className="thought-link">
+      Want to go further?{" "}
+      <Link to={`/worksheets/new/${match.id}?date=${date}&entry=${date}_${slot}`}>Open {match.name}</Link>
+    </p>
   );
 }
 

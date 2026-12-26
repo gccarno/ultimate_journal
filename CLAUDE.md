@@ -40,7 +40,8 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
 - An entry's prompt is pinned on first save; later saves never change it.
 - Prompt rotation and habit streaks are pure functions that Phase 3 ports to Kotlin: keep them deterministic.
 - Worksheets are described in `content/worksheets.json` and drawn by one form. Saved answers are keyed by field id:
-  never rename or reuse a published template or field id, and keep answers and templates you don't know.
+  never rename or reuse a published template or field id, and keep answers and templates you don't know. A worksheet's `prompts` are the
+  built-in prompts that offer it on Today; a prompt links to at most one.
 - Editing `content/prompts.json` or `mapping.py` makes `fixtures/` stale: run `uv run python ../scripts/gen_mobile_fixtures.py`
   from `backend/`.
 - Markdown export quotes all user text with `> `.

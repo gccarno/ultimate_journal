@@ -106,6 +106,7 @@ class WorksheetTemplate(BaseModel):
     name: str
     when: str
     title_field: str
+    prompts: list[str] = []  # built-in prompts that offer this worksheet
     fields: list[Annotated[TextField | SplitField | RowsField, Field(discriminator="kind")]]
 
     @model_validator(mode="after")
@@ -154,4 +155,8 @@ def load_content(directory: Path) -> Content:
     _unique([p.id for p in prompts], "prompt")
     _unique([d.id for d in distortions], "distortion")
     _unique([w.id for w in worksheets], "worksheet")
+    linked = [p for w in worksheets for p in w.prompts]
+    _unique(linked, "linked prompt")
+    if unknown := set(linked) - {p.id for p in prompts}:
+        raise ValueError(f"worksheets link unknown prompts: {sorted(unknown)}")
     return Content(prompts=prompts, distortions=distortions, worksheets=worksheets)

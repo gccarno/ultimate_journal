@@ -61,6 +61,7 @@ fun TodayScreen(
     onSlot: (Slot) -> Unit,
     onManageHabits: () -> Unit,
     onOpenThoughtRecord: (entryId: String) -> Unit,
+    onOpenWorksheet: (templateId: String, entryId: String) -> Unit,
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.state.collectAsStateWithLifecycle()
@@ -115,6 +116,10 @@ fun TodayScreen(
                 ui.promptText?.let { prompt ->
                     Text(prompt, style = MaterialTheme.typography.titleMedium)
                     DictationField("Your answer", ui.fields["answer"].orEmpty(), { vm.onField("answer", it) }, multiline = true)
+                    vm.worksheetFor(ui.promptId)?.let { w ->
+                        Text("Want to go further?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        OutlinedButton(onClick = { onOpenWorksheet(w.id, "${ui.date}_${ui.slot.key}") }) { Text("Open ${w.name}") }
+                    }
                 }
                 if (!evening) Habits(ui.day?.habits, editable = false, dusk = false, vm = vm, onManage = onManageHabits)
                 if (evening) {

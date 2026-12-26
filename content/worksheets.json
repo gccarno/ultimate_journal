@@ -4,6 +4,9 @@
     "name": "Weigh it up",
     "when": "For a belief, feeling or habit that hurts you but is hard to drop.",
     "title_field": "subject",
+    "prompts": [
+      "m-reframing-04"
+    ],
     "fields": [
       {
         "id": "subject",
@@ -44,6 +47,10 @@
     "name": "Predict and compare",
     "when": "For when nothing sounds enjoyable or worth the effort.",
     "title_field": "expectation",
+    "prompts": [
+      "m-behavioral-activation-03",
+      "e-behavioral-activation-03"
+    ],
     "fields": [
       {
         "id": "expectation",
@@ -99,6 +106,11 @@
     "name": "One small step",
     "when": "For something you keep putting off.",
     "title_field": "task",
+    "prompts": [
+      "m-behavioral-activation-02",
+      "m-behavioral-activation-04",
+      "e-behavioral-activation-04"
+    ],
     "fields": [
       {
         "id": "task",
@@ -155,6 +167,9 @@
     "name": "Follow the thought down",
     "when": "For a kind of thought that keeps coming back.",
     "title_field": "thought",
+    "prompts": [
+      "e-evidence-04"
+    ],
     "fields": [
       {
         "id": "thought",
@@ -201,6 +216,10 @@
     "name": "Fear ladder",
     "when": "For something you avoid because it makes you anxious. Keep to fears that are safe to face. For panic, trauma or anything that feels too big, work with a therapist.",
     "title_field": "fear",
+    "prompts": [
+      "m-decatastrophizing-03",
+      "e-decatastrophizing-02"
+    ],
     "fields": [
       {
         "id": "fear",
@@ -257,6 +276,10 @@
     "name": "Replay a conversation",
     "when": "For a conversation that went badly, or one you wish you had handled differently.",
     "title_field": "they_said",
+    "prompts": [
+      "e-problem-solving-03",
+      "e-problem-solving-04"
+    ],
     "fields": [
       {
         "id": "they_said",

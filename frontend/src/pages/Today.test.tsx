@@ -37,6 +37,9 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.getDay.mockResolvedValue(day);
   m.listHabits.mockResolvedValue([read]);
+  m.listWorksheetTemplates.mockResolvedValue([
+    { id: "weigh_it_up", name: "Weigh it up", when: "", title_field: "s", prompts: ["m-1"], fields: [] },
+  ]);
   m.saveEntry.mockImplementation(async (date, slot, body) => ({
     id: `${date}_${slot}`, date, slot, mood: body.mood ?? null, prompt_id: body.prompt_id ?? null,
     prompt_text: body.prompt_text ?? null, fields: body.fields, created_at: "", updated_at: "",
@@ -45,6 +48,22 @@ beforeEach(() => {
 });
 
 describe("Today", () => {
+  it("offers the worksheet that goes with the prompt, also once the entry is saved", async () => {
+    const href = `/worksheets/new/weigh_it_up?date=${D}&entry=${D}_morning`;
+    renderAt(<Today />, `/?date=${D}&slot=morning`);
+    expect(await screen.findByRole("link", { name: "Open Weigh it up" })).toHaveAttribute("href", href);
+    fireEvent.click(screen.getByRole("radio", { name: "6" }));
+    await waitFor(() => expect(m.saveEntry).toHaveBeenCalled(), { timeout: 2000 });
+    await screen.findByText("Saved");
+    expect(screen.getByRole("link", { name: "Open Weigh it up" })).toHaveAttribute("href", href);
+  });
+
+  it("offers no worksheet for a prompt without one", async () => {
+    renderAt(<Today />, `/?date=${D}&slot=evening`);
+    await screen.findByText("What went well today?");
+    expect(screen.queryByText(/Want to go further/)).toBeNull();
+  });
+
   it("first save sends suggested prompt", async () => {
     renderAt(<Today />, `/?date=${D}&slot=morning`);
     expect(await screen.findByText("What's one worry about today?")).toBeInTheDocument();

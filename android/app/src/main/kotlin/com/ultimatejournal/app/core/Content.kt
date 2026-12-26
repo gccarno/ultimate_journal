@@ -44,6 +44,8 @@ data class WorksheetTemplate(
     val name: String,
     @SerialName("when") val whenToUse: String,
     @SerialName("title_field") val titleField: String,
+    /** Built-in prompts that offer this worksheet. */
+    val prompts: List<String> = emptyList(),
     val fields: List<WorksheetField>,
 )
 

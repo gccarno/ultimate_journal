@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createWorksheet, deleteWorksheet, getWorksheet, listWorksheetTemplates, updateWorksheet } from "../api";
 import { DictationField } from "../components/DictationField";
 import { Step } from "../components/Step";
@@ -36,12 +36,15 @@ function Form({ template, saved }: { template: WorksheetTemplate; saved: Saved |
   const known = new Set(template.fields.map((f) => f.id));
   const [answers, setAnswers] = useState<Answers>(
     () => Object.fromEntries(Object.entries(saved?.answers ?? {}).filter(([k]) => known.has(k))));
-  const [date] = useState(() => saved?.date ?? todayLocal());
+  const [params] = useSearchParams();
+  const [date] = useState(() => saved?.date ?? params.get("date") ?? todayLocal());
+  const [entryId] = useState(() => (saved ? saved.entry_id : params.get("entry")));
+  const slot = entryId?.split("_")[1];
   const [confirming, setConfirming] = useState(false);
 
   const refreshLists = () => qc.invalidateQueries({ queryKey: ["worksheets"] });
   const create = useMutation({
-    mutationFn: () => createWorksheet({ template_id: template.id, date, answers: withoutBlankRows(answers, template) }),
+    mutationFn: () => createWorksheet({ template_id: template.id, date, entry_id: entryId, answers: withoutBlankRows(answers, template) }),
     onSuccess: (w) => { void refreshLists(); navigate(`/worksheets/${w.id}`, { replace: true }); },
   });
   const autosave = useAutosave((v: Answers) => updateWorksheet(saved!.id, withoutBlankRows(v, template)).then((w) => {
@@ -72,7 +75,10 @@ function Form({ template, saved }: { template: WorksheetTemplate; saved: Saved |
   return (
     <main className="page thought">
       <h1>{template.name}</h1>
-      <p className="lede">{longDate(date)}. {template.when}</p>
+      <p className="lede">
+        {longDate(date)}. {template.when}
+        {slot && <> From your <Link to={`/?date=${date}&slot=${slot}`}>{slot} check-in</Link>.</>}
+      </p>
 
       {steps.map(({ field: f, later, label, hint }, i) => (
         <Step key={label} n={i + 1} title={label} hint={hint}>

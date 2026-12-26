@@ -102,6 +102,13 @@ def test_every_worksheet_saves_and_exports_every_answer(client):
         client.delete(f"/api/worksheets/{r.json()['id']}")
 
 
+def test_entry_link_survives_an_edit(client):
+    w = client.post("/api/worksheets", json={"template_id": "weigh_it_up", "date": D, "entry_id": f"{D}_morning",
+                                             "answers": {"subject": "a"}}).json()
+    r = client.put(f"/api/worksheets/{w['id']}", json={"answers": {"subject": "b"}})
+    assert r.json()["entry_id"] == f"{D}_morning"
+
+
 def test_unknown_template_refused(client):
     assert client.post("/api/worksheets", json={"template_id": "x", "date": D}).status_code == 422
 

@@ -69,6 +69,20 @@ class WorksheetLogicTest {
         assertEquals("2026-12-24", WorksheetLogic.row(saved("{}"), templates).detail)
     }
 
+    @Test fun aPromptFindsItsWorksheet() {
+        assertEquals("weigh_it_up", WorksheetLogic.forPrompt("m-reframing-04", templates)?.id)
+        assertNull(WorksheetLogic.forPrompt("m-gratitude-01", templates))
+        assertNull(WorksheetLogic.forPrompt(null, templates))
+    }
+
+    @Test fun aWorksheetFromACheckInKeepsItsDayAndEntry() {
+        assertEquals("2026-12-09", WorksheetLogic.startDate("2026-12-09_evening", "2026-12-24"))
+        assertEquals("2026-12-24", WorksheetLogic.startDate(null, "2026-12-24"))
+        val first = WriteRules.worksheet(null, "w1", "weigh_it_up", "2026-12-09", "{}", "t1", "2026-12-09_evening")
+        assertEquals("2026-12-09_evening", first.entryId)
+        assertEquals("2026-12-09_evening", WriteRules.worksheet(first, "w1", "weigh_it_up", "2026-12-09", "{}", "t2").entryId)
+    }
+
     @Test fun savingNeedsTheSubject() {
         assertFalse(WorksheetLogic.canSave(weigh, empty))
         assertFalse(WorksheetLogic.canSave(weigh, WorksheetLogic.answer(empty, "subject", "  ")))

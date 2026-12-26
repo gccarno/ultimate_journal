@@ -41,8 +41,9 @@ class WorksheetViewModel @Inject constructor(
     // A new worksheet's id is fixed up front so repeated saves update one row.
     private val id: String = existingId ?: UUID.randomUUID().toString()
     val isNew: Boolean = existingId == null
+    private val entryId: String? = handle.get<String>("entryId")?.takeIf { it.isNotBlank() }
 
-    private val _form = MutableStateFlow(WorksheetForm(date = LocalClock(clock).today()))
+    private val _form = MutableStateFlow(WorksheetForm(date = WorksheetLogic.startDate(entryId, LocalClock(clock).today())))
     val form: StateFlow<WorksheetForm> = _form.asStateFlow()
 
     /** The answers as loaded, to tell whether leaving would discard edits. */
@@ -91,7 +92,7 @@ class WorksheetViewModel @Inject constructor(
         val f = _form.value
         val template = f.template
         if (template == null || !canSave(f)) return
-        write("It wasn't saved. Try again.") { repo.saveWorksheet(id, template.id, f.date, cleaned(f).toString()) }
+        write("It wasn't saved. Try again.") { repo.saveWorksheet(id, template.id, f.date, cleaned(f).toString(), entryId) }
     }
 
     fun delete() {

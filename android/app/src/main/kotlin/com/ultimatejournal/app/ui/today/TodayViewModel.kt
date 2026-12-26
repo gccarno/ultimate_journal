@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.ultimatejournal.app.core.Dates
 import com.ultimatejournal.app.core.Prompt
 import com.ultimatejournal.app.core.Slot
+import com.ultimatejournal.app.core.WorksheetTemplate
+import com.ultimatejournal.app.data.ContentRepository
 import com.ultimatejournal.app.data.DayState
 import com.ultimatejournal.app.data.JournalRepository
+import com.ultimatejournal.app.ui.worksheets.WorksheetLogic
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
@@ -33,14 +36,19 @@ data class TodayUi(
     val canGoForward get() = TodayLogic.canGoForward(date, today)
     /** The pinned prompt text of a saved entry, else the suggestion. */
     val promptText: String? get() = day?.entry?.promptText ?: day?.suggestedPrompt?.text
+    val promptId: String? get() = if (day?.entry != null) day.entry.promptId else day?.suggestedPrompt?.id
 }
 
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel @Inject constructor(
     private val repo: JournalRepository,
+    private val content: ContentRepository,
     clock: Clock,
 ) : ViewModel() {
+    /** The worksheet that goes with a prompt, if there is one. */
+    fun worksheetFor(promptId: String?): WorksheetTemplate? = WorksheetLogic.forPrompt(promptId, content.worksheets)
+
     // The app clock is UTC (for timestamps); dates and the default slot are local, in the zone current at each call.
     private val local = LocalClock(clock)
     private val todayFlow = MutableStateFlow(local.today())
