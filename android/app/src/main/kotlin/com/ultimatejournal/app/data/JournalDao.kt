@@ -49,6 +49,12 @@ interface JournalDao {
     @Query("SELECT * FROM thought_records WHERE id = :id")
     suspend fun thoughtRecord(id: String): ThoughtRecordEntity?
 
+    @Query("SELECT * FROM worksheets WHERE deleted = 0 AND date BETWEEN :from AND :to ORDER BY date, created_at")
+    fun worksheetsBetween(from: String, to: String): Flow<List<WorksheetEntity>>
+
+    @Query("SELECT * FROM worksheets WHERE id = :id")
+    suspend fun worksheet(id: String): WorksheetEntity?
+
     /** The Prompts screen's own prompts, oldest first (both slots, paused ones too). */
     @Query("SELECT * FROM prompts WHERE deleted = 0 ORDER BY created_at, id")
     fun customPrompts(): Flow<List<PromptEntity>>
@@ -68,14 +74,14 @@ interface JournalDao {
     @Query(
         "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
             "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
-            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1)",
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1)",
     )
     fun pendingCount(): Flow<Int>
 
     @Query(
         "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
             "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
-            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1)",
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1)",
     )
     suspend fun pendingCountOnce(): Int
 
@@ -88,4 +94,6 @@ interface JournalDao {
     @Upsert suspend fun upsert(record: ThoughtRecordEntity)
 
     @Upsert suspend fun upsert(prompt: PromptEntity)
+
+    @Upsert suspend fun upsert(worksheet: WorksheetEntity)
 }

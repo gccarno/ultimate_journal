@@ -15,7 +15,7 @@ The local web app and the Phase 3 Android app share one Firestore database, prov
 - **`syncedAt` is set by the server on every write.** Use `FieldValue.serverTimestamp()`, or the REST `REQUEST_TIME` transform. Clients never set it themselves, and never store it locally.
 - **`device` is `"web"` or `"android"`.** It is for information only.
 - **`deleted` is a boolean.** Deleted records stay as markers for good. Firestore rules deny delete, so a client can't remove a doc.
-- **`fields` and `emotions` are JSON strings.** `distortions` is a real array of strings.
+- **`fields`, `emotions` and `answers` are JSON strings.** `distortions` is a real array of strings.
 - **`target` and `value` are always doubles,** even when whole, so Kotlin reads a `Double`.
 
 ## Collections
@@ -81,6 +81,14 @@ Every collection also has these fields:
 
 The built-in prompts ship with each app and are never synced.
 
+### `worksheets/{uuid}`: filled-in CBT worksheets
+| field | type | notes |
+|---|---|---|
+| entryId | string? | the entry it was opened from |
+| date | string | local `YYYY-MM-DD` |
+| templateId | string | worksheet id from `content/worksheets.json`; may be one this client doesn't know |
+| answers | string (JSON) | object keyed by the template's field ids; keep keys you don't know |
+
 ## Merge rule
 The copy with the later `updatedAt` wins. **On a tie, the local copy stays.** This applies to deletes as well: a delete is just a newer version with `deleted: true`.
 
@@ -90,7 +98,7 @@ The copy with the later `updatedAt` wins. **On a tie, the local copy stays.** Th
 - The uid of the account it last synced with. Keep it when the user signs out (see Account switch).
 
 ## Push
-For each collection, push in the order habits, prompts, entries, checkins, thoughtRecords:
+For each collection, push in the order habits, prompts, entries, checkins, thoughtRecords, worksheets:
 1. Read the dirty rows, and fetch their docs with one batch get.
 2. For each row:
    - **No doc:** write it with the precondition `exists = false`.
@@ -136,6 +144,6 @@ Signing out keeps all local data.
 - Treat a check-in whose habit isn't there yet as normal.
 
 ## Rules (`infra/firestore.rules`)
-- Each user may read, create and update only `users/{uid}/{collection}/{id}` in the five collections above.
+- Each user may read, create and update only `users/{uid}/{collection}/{id}` in the six collections above.
 - Delete is denied.
 - Check the live project with `uv run python scripts/check_rules.py` (run it from `backend/`).

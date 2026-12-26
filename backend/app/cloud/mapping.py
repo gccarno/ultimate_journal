@@ -1,7 +1,7 @@
 """Pure mapping between local sqlite rows and Firestore docs (see docs/sync.md).
 
 Local columns are snake_case; doc fields are camelCase. Booleans are 0/1 locally, `distortions`
-is a JSON string locally and an array in the cloud, `fields`/`emotions` stay JSON strings, and
+is a JSON string locally and an array in the cloud, `fields`/`emotions`/`answers` stay JSON strings, and
 numbers that may be fractional are always doubles in the cloud so Kotlin reads a Double.
 `dirty` never leaves the device and `syncedAt` never enters it."""
 
@@ -16,6 +16,7 @@ COLLECTIONS: dict[str, str] = {
     "checkins": "checkins",
     "thought_records": "thoughtRecords",
     "prompts": "prompts",
+    "worksheets": "worksheets",
 }
 
 REQUIRED = object()  # no default: a doc without this field is malformed
@@ -35,6 +36,7 @@ COLUMNS: dict[str, dict[str, Any]] = {
                         "automatic_thought": REQUIRED, "emotions": "[]", "distortions": "[]",
                         "evidence_for": "", "evidence_against": "", "balanced_thought": ""},
     "prompts": {**_COMMON, "text": REQUIRED, "slot": REQUIRED, "technique": REQUIRED, "active": 1},
+    "worksheets": {**_COMMON, "entry_id": None, "date": REQUIRED, "template_id": REQUIRED, "answers": "{}"},
 }
 
 _BOOLS = {"deleted", "archived", "active"}

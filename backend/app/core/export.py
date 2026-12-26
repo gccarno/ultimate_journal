@@ -4,8 +4,11 @@ User text is always written as `> ` blockquotes so a line starting with '#' can'
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date as _date
+
+from app.core.content import RowsField, WorksheetTemplate
 
 SLOT_FIELDS = {"morning": [("intention", "Intention")], "evening": [("went_well", "What went well")]}
 
@@ -75,13 +78,44 @@ def _thought(t: dict, names: dict[str, str]) -> list[str]:
     return [p for p in parts if p]
 
 
+def _rows(f: RowsField, rows: list[dict]) -> str:
+    """One quoted list item per row: the first column, then the others that are filled in."""
+    lines = []
+    for row in rows:
+        first, *rest = f.all_columns
+        cells = [f"{c.label}: {' '.join(str(row[c.id]).split())}" for c in rest if row.get(c.id) not in (None, "")]
+        name = " ".join(str(row.get(first.id) or "").split())
+        lines.append("- " + "; ".join([name or "(blank)", *cells]))
+    return "\n".join(lines)
+
+
+def _worksheet(w: dict, template: WorksheetTemplate | None) -> list[str]:
+    parts = [f"### {inline(template.name if template else w['template_id'])}"]
+    answers = {k: v for k, v in (w.get("answers") or {}).items() if v is not None}
+    for f in template.fields if template else ():
+        value = answers.pop(f.id, None)
+        if value is None:
+            continue
+        if f.kind == "split":
+            parts.append(f"**{f.label}:** {f.left} {value}, {f.right} {100 - value}")
+        elif f.kind == "rows":
+            parts.append(_block(f.label, _rows(f, value)))
+        else:
+            parts.append(_block(f.label, value))
+    for key, value in sorted(answers.items()):  # answers a newer version saved
+        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        parts.append(_block(inline(key), text))
+    return [p for p in parts if p]
+
+
 def render_markdown(start: str, end: str, entries: list[dict], habits: list[dict], checkins: list[dict],
-                    thoughts: list[dict], distortions: dict[str, str], exported_at: str) -> str:
-    """`habits` includes archived ones; `distortions` maps id -> display name."""
+                    thoughts: list[dict], distortions: dict[str, str], exported_at: str,
+                    worksheets: list[dict], templates: dict[str, WorksheetTemplate]) -> str:
+    """`habits` includes archived ones; `distortions` maps id -> display name; `templates` is keyed by id."""
     by_habit = {h["id"]: h for h in habits}
     checkins = [c for c in checkins if c["habit_id"] in by_habit and _habit_item(by_habit[c["habit_id"]], c["value"])]
     days = sorted({e["date"] for e in entries} | {c["date"] for c in checkins if c["habit_id"] in by_habit}
-                  | {t["date"] for t in thoughts})
+                  | {t["date"] for t in thoughts} | {w["date"] for w in worksheets})
     n = len(days)
     out = [f"# Journal export: {start} to {end}",
            f"_Generated {exported_at}. {n} day{'' if n == 1 else 's'} with entries._"]
@@ -100,4 +134,7 @@ def render_markdown(start: str, end: str, entries: list[dict], habits: list[dict
         for t in thoughts:
             if t["date"] == d:
                 out.extend(_thought(t, distortions))
+        for w in worksheets:
+            if w["date"] == d:
+                out.extend(_worksheet(w, templates.get(w["template_id"])))
     return "\n\n".join(out) + "\n"

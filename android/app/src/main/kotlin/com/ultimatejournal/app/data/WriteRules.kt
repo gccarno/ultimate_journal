@@ -96,6 +96,16 @@ object WriteRules {
         balancedThought = input.balancedThought,
     )
 
+    /** [answers] is the whole JSON object, including any answers this version doesn't know. */
+    fun worksheet(existing: WorksheetEntity?, id: String, templateId: String, date: String, answers: String, now: String) =
+        WorksheetEntity(
+            id = id, createdAt = existing?.createdAt ?: now, updatedAt = now, deleted = false, dirty = true,
+            device = DEVICE, entryId = existing?.entryId, date = date, templateId = templateId, answers = answers,
+        )
+
+    fun deleteWorksheet(existing: WorksheetEntity, now: String): WorksheetEntity =
+        existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)
+
     /** The first problem with [input] (the checks in backend `HabitIn`), or null. [keptColor] is a stored color to allow. */
     fun habitError(input: HabitInput, keptColor: String? = null): String? {
         val bad = input.polarity == "bad"

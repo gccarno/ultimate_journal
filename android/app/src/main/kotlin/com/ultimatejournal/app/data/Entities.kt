@@ -95,6 +95,23 @@ data class PromptEntity(
     val active: Boolean,
 )
 
+/** A filled-in CBT worksheet. Added in schema v3. */
+@Entity(tableName = "worksheets", indices = [Index("date", name = "worksheets_date")])
+data class WorksheetEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "created_at") val createdAt: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: String,
+    val deleted: Boolean,
+    val dirty: Boolean,
+    val device: String,
+    @ColumnInfo(name = "entry_id") val entryId: String?,
+    val date: String,
+    /** May be a worksheet this version doesn't know. */
+    @ColumnInfo(name = "template_id") val templateId: String,
+    /** JSON object keyed by template field id. */
+    val answers: String,
+)
+
 @Entity(tableName = "sync_meta")
 data class SyncMetaEntity(
     @PrimaryKey val key: String,

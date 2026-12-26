@@ -16,6 +16,6 @@ interface LocalStore {
 
     suspend fun setMeta(key: String, value: String)
 
-    /** Deletes `cursor.%` keys and marks every row of the five tables dirty. */
+    /** Deletes `cursor.%` keys and marks every row of the synced tables dirty. */
     suspend fun forgetSyncState()
 }

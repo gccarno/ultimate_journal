@@ -26,7 +26,7 @@ from app.core.db import Database
 log = logging.getLogger(__name__)
 
 # Parents before children, so a pulled check-in usually finds its habit already there.
-ORDER = ["habits", "prompts", "entries", "checkins", "thought_records"]
+ORDER = ["habits", "prompts", "entries", "checkins", "thought_records", "worksheets"]
 CURSOR = "cursor."
 
 

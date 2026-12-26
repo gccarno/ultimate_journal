@@ -10,6 +10,8 @@ from app.api.common import DateStr
 from app.api.habits import HabitIn
 from app.api.prompts import PromptIn
 from app.api.thoughts import ThoughtIn
+from app.api.worksheets import WorksheetIn
+from app.core.content import Content
 
 
 class _Row(BaseModel):
@@ -59,22 +61,30 @@ class PromptRow(_Row, PromptIn):
     active: bool = True
 
 
+class WorksheetRow(_Row, WorksheetIn):
+    pass
+
+
 MODELS: dict[str, type[_Row]] = {
     "entries": EntryRow, "habits": HabitRow, "checkins": CheckinRow,
-    "thought_records": ThoughtRow, "prompts": PromptRow,
+    "thought_records": ThoughtRow, "prompts": PromptRow, "worksheets": WorksheetRow,
 }
 
 
-def validate_row(table: str, row: Any, distortion_ids: set[str]) -> dict:
+def validate_row(table: str, row: Any, content: Content) -> dict:
     """Return the row as storable values, or raise ValueError naming the problem."""
     try:
         m = MODELS[table].model_validate(row)
     except ValidationError as e:
         raise ValueError(f"{table} row {row.get('id') if isinstance(row, dict) else row!r}: {e.errors()[0]['msg']}") from None
     if isinstance(m, ThoughtRow):
-        unknown = [d for d in m.distortions if d not in distortion_ids]
+        unknown = [d for d in m.distortions if d not in content.distortion_ids]
         if unknown:
             raise ValueError(f"thought_records row {m.id}: unknown thinking traps {unknown}")
+    if isinstance(m, WorksheetRow):
+        template = content.worksheet(m.template_id)
+        if template:  # a worksheet from a newer version is restored as it is
+            template.check(m.answers)
     out = m.model_dump(exclude={"updated_at", "device"})
     for k in ("archived", "active"):
         if k in out:

@@ -12,10 +12,11 @@ DISTORTION_IDS = [
 ]
 
 
-def _write(tmp_path, prompts, distortions=None):
+def _write(tmp_path, prompts, distortions=None, worksheets=None):
     (tmp_path / "prompts.json").write_text(json.dumps(prompts))
     (tmp_path / "distortions.json").write_text(json.dumps(distortions or [
         {"id": "x", "name": "X", "description": "d", "example": "e"}]))
+    (tmp_path / "worksheets.json").write_text(json.dumps(worksheets or []))
     return tmp_path
 
 
@@ -38,6 +39,29 @@ def test_duplicate_prompt_id_rejected(tmp_path):
 def test_bad_slot_rejected(tmp_path):
     with pytest.raises(ValueError):
         load_content(_write(tmp_path, [{"id": "a", "text": "t", "slot": "noon", "technique": "values"}]))
+
+
+def _template(**over):
+    return {"id": "w", "name": "W", "when": "x", "title_field": "a",
+            "fields": [{"id": "a", "kind": "text", "label": "A"}], **over}
+
+
+@pytest.mark.parametrize("bad", [
+    [_template(), _template()],
+    [_template(fields=[{"id": "a", "kind": "text", "label": "A"}] * 2)],
+    [_template(fields=[{"id": "a", "kind": "slider", "label": "A"}])],
+    [_template(title_field="missing")],
+    [_template(fields=[{"id": "a", "kind": "text", "label": "A"},
+                       {"id": "r", "kind": "rows", "label": "R", "add": "Add",
+                        "columns": [{"id": "x", "kind": "rating", "label": "X"}]}])],
+    [_template(fields=[{"id": "a", "kind": "text", "label": "A"},
+                       {"id": "r", "kind": "rows", "label": "R", "add": "Add",
+                        "columns": [{"id": "x", "kind": "text", "label": "X"}],
+                        "later": {"label": "L", "columns": [{"id": "x", "kind": "rating", "label": "X"}]}}])],
+])
+def test_bad_worksheet_template_rejected(tmp_path, bad):
+    with pytest.raises(ValueError):
+        load_content(_write(tmp_path, [], worksheets=bad))
 
 
 def test_app_has_content(app):

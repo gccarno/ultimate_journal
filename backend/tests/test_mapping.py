@@ -20,6 +20,8 @@ ROWS = {
                         "distortions": '["catastrophizing"]', "evidence_for": "a", "evidence_against": "b",
                         "balanced_thought": "c"},
     "prompts": {"id": "c1", "text": "Name one win", "slot": "evening", "technique": "gratitude", "active": 1},
+    "worksheets": {"id": "w1", "entry_id": None, "date": "2026-12-09", "template_id": "weigh_it_up",
+                   "answers": '{"subject": "x", "balance": 35}'},
 }
 
 

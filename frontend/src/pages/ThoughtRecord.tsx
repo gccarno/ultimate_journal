@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createThought, getThought, listDistortions, updateThought } from "../api";
 import { DictationField } from "../components/DictationField";
 import { DistortionPicker } from "../components/DistortionPicker";
+import { Slider } from "../components/Slider";
+import { Step } from "../components/Step";
 import { longDate, todayLocal } from "../lib/dates";
 import { usePageLight } from "../lib/pageLight";
 import { useAutosave } from "../lib/useAutosave";
@@ -18,19 +20,6 @@ export default function ThoughtRecord() {
     return <main className="page">{existing.isError ? <p role="alert">That thought record wasn't found.</p> : null}</main>;
   }
   return <Form key={id ?? "new"} record={existing.data ?? null} />;
-}
-
-function Step({ n, title, hint, children }: { n: number; title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="step" aria-labelledby={`step-${n}`}>
-      <span className="step-n" aria-hidden="true">{n}</span>
-      <div className="step-body">
-        <h2 id={`step-${n}`}>{title}</h2>
-        {hint && <p className="field-hint">{hint}</p>}
-        {children}
-      </div>
-    </section>
-  );
 }
 
 function Form({ record }: { record: TR | null }) {
@@ -143,21 +132,6 @@ function Form({ record }: { record: TR | null }) {
         )}
       </footer>
     </main>
-  );
-}
-
-function Slider({ label, name, value, placeholder, onChange }: {
-  label: string; name: string; value: number | null; placeholder?: number; onChange: (v: number) => void;
-}) {
-  const id = `slider-${label.replace(/\W+/g, "-")}`;
-  const shown = value ?? placeholder ?? 50;
-  return (
-    <div className={`slider${value == null ? " unset" : ""}`}>
-      <label htmlFor={id}>{name}</label>
-      <input id={id} type="range" min={0} max={100} step={5} value={shown} aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value))} />
-      <output htmlFor={id}>{value ?? "–"}</output>
-    </div>
   );
 }
 

@@ -4,15 +4,17 @@ import android.content.Context
 import com.ultimatejournal.app.core.ContentParser
 import com.ultimatejournal.app.core.Distortion
 import com.ultimatejournal.app.core.Prompt
+import com.ultimatejournal.app.core.WorksheetTemplate
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Built-in CBT prompts and thinking traps, loaded once from assets. */
+/** Built-in CBT prompts, thinking traps and worksheets, loaded once from assets. */
 @Singleton
 class ContentRepository @Inject constructor(@ApplicationContext private val context: Context) {
     val prompts: List<Prompt> by lazy { ContentParser.prompts(read("prompts.json")) }
     val distortions: List<Distortion> by lazy { ContentParser.distortions(read("distortions.json")) }
+    val worksheets: List<WorksheetTemplate> by lazy { ContentParser.worksheets(read("worksheets.json")) }
 
     private fun read(name: String): String = context.assets.open(name).bufferedReader().use { it.readText() }
 }

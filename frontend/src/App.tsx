@@ -7,10 +7,13 @@ import Insights from "./pages/Insights";
 import Prompts from "./pages/Prompts";
 import ThoughtRecord from "./pages/ThoughtRecord";
 import Today from "./pages/Today";
+import Worksheet from "./pages/Worksheet";
+import Worksheets from "./pages/Worksheets";
 
 export const NAV = [
   { to: "/", label: "Today" },
   { to: "/habits", label: "Habits" },
+  { to: "/worksheets", label: "Worksheets" },
   { to: "/history", label: "History" },
   { to: "/insights", label: "Insights" },
   { to: "/prompts", label: "Prompts" },
@@ -35,6 +38,9 @@ export default function App() {
         <Route path="/" element={<Today />} />
         <Route path="/thought/new" element={<ThoughtRecord />} />
         <Route path="/thought/:id" element={<ThoughtRecord />} />
+        <Route path="/worksheets" element={<Worksheets />} />
+        <Route path="/worksheets/new/:templateId" element={<Worksheet />} />
+        <Route path="/worksheets/:id" element={<Worksheet />} />
         <Route path="/habits" element={<Habits />} />
         <Route path="/history" element={<History />} />
         <Route path="/insights" element={<Insights />} />

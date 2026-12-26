@@ -1,0 +1,299 @@
+[
+  {
+    "id": "weigh_it_up",
+    "name": "Weigh it up",
+    "when": "For a belief, feeling or habit that hurts you but is hard to drop.",
+    "title_field": "subject",
+    "fields": [
+      {
+        "id": "subject",
+        "kind": "text",
+        "label": "What are you weighing?",
+        "hint": "A belief, a feeling or a habit, in your own words."
+      },
+      {
+        "id": "helps",
+        "kind": "text",
+        "label": "How does it help you?",
+        "hint": "Be fair to it. There's usually a reason it has stuck around."
+      },
+      {
+        "id": "costs",
+        "kind": "text",
+        "label": "What does it cost you?",
+        "hint": "Think about your mood, your time, your work and the people around you."
+      },
+      {
+        "id": "balance",
+        "kind": "split",
+        "label": "Split 100 points between the two sides",
+        "hint": "Go by how much each side matters to you, not by how many reasons you listed.",
+        "left": "Helps",
+        "right": "Costs"
+      },
+      {
+        "id": "revised",
+        "kind": "text",
+        "label": "What version would keep the benefits?",
+        "hint": "Reword the belief, or change the habit, so it costs you less."
+      }
+    ]
+  },
+  {
+    "id": "predict_and_compare",
+    "name": "Predict and compare",
+    "when": "For when nothing sounds enjoyable or worth the effort.",
+    "title_field": "expectation",
+    "fields": [
+      {
+        "id": "expectation",
+        "kind": "text",
+        "label": "What do you expect from the next few days?",
+        "hint": "For example, \"Nothing will be fun\" or \"I only enjoy things with other people\"."
+      },
+      {
+        "id": "activities",
+        "kind": "rows",
+        "label": "What will you try?",
+        "hint": "Mix small and large, alone and with others.",
+        "add": "Add an activity",
+        "columns": [
+          {
+            "id": "activity",
+            "kind": "text",
+            "label": "Activity"
+          },
+          {
+            "id": "company",
+            "kind": "text",
+            "label": "Who with"
+          },
+          {
+            "id": "expected",
+            "kind": "rating",
+            "label": "Expected satisfaction"
+          }
+        ],
+        "later": {
+          "label": "How did it go?",
+          "hint": "Come back after each one.",
+          "columns": [
+            {
+              "id": "actual",
+              "kind": "rating",
+              "label": "Actual satisfaction"
+            }
+          ]
+        }
+      },
+      {
+        "id": "notice",
+        "kind": "text",
+        "label": "What do you notice?",
+        "hint": "Compare what you expected with what happened. Does your first answer still hold?"
+      }
+    ]
+  },
+  {
+    "id": "one_small_step",
+    "name": "One small step",
+    "when": "For something you keep putting off.",
+    "title_field": "task",
+    "fields": [
+      {
+        "id": "task",
+        "kind": "text",
+        "label": "What are you putting off?",
+        "hint": "One task, not the whole pile."
+      },
+      {
+        "id": "self_talk",
+        "kind": "text",
+        "label": "What do you tell yourself about it?",
+        "hint": "The thought that shows up just before you turn away from it."
+      },
+      {
+        "id": "steps",
+        "kind": "rows",
+        "label": "What are the smallest steps?",
+        "hint": "Make the first one small enough to do in five minutes.",
+        "add": "Add a step",
+        "columns": [
+          {
+            "id": "step",
+            "kind": "text",
+            "label": "Step"
+          },
+          {
+            "id": "expected",
+            "kind": "rating",
+            "label": "Expected difficulty"
+          }
+        ],
+        "later": {
+          "label": "How hard was each step?",
+          "hint": "Come back after each one.",
+          "columns": [
+            {
+              "id": "actual",
+              "kind": "rating",
+              "label": "Actual difficulty"
+            }
+          ]
+        }
+      },
+      {
+        "id": "start",
+        "kind": "text",
+        "label": "When will you do the first step?",
+        "hint": "Pick a day, a time and a place."
+      }
+    ]
+  },
+  {
+    "id": "follow_the_thought",
+    "name": "Follow the thought down",
+    "when": "For a kind of thought that keeps coming back.",
+    "title_field": "thought",
+    "fields": [
+      {
+        "id": "thought",
+        "kind": "text",
+        "label": "What was the upsetting thought?",
+        "hint": "In the words it used."
+      },
+      {
+        "id": "meanings",
+        "kind": "rows",
+        "label": "If that were true, what would it mean to you?",
+        "hint": "Ask it again of each answer. Stop when the answers repeat.",
+        "add": "Ask it again",
+        "columns": [
+          {
+            "id": "meaning",
+            "kind": "text",
+            "label": "It would mean"
+          }
+        ]
+      },
+      {
+        "id": "belief",
+        "kind": "text",
+        "label": "What belief is underneath?",
+        "hint": "It often sounds like a rule, such as \"I'm only worth something if I succeed\"."
+      },
+      {
+        "id": "effects",
+        "kind": "text",
+        "label": "What does holding that belief do for you, and to you?",
+        "hint": "Name something on each side."
+      },
+      {
+        "id": "new_belief",
+        "kind": "text",
+        "label": "What belief would you rather live by?",
+        "hint": "Choose one you could act on this week."
+      }
+    ]
+  },
+  {
+    "id": "fear_ladder",
+    "name": "Fear ladder",
+    "when": "For something you avoid because it makes you anxious. Keep to fears that are safe to face. For panic, trauma or anything that feels too big, work with a therapist.",
+    "title_field": "fear",
+    "fields": [
+      {
+        "id": "fear",
+        "kind": "text",
+        "label": "What are you afraid of?",
+        "hint": "Name the situation, and what you think would happen."
+      },
+      {
+        "id": "cost",
+        "kind": "text",
+        "label": "What does avoiding it cost you?",
+        "hint": "Think about what you miss, or work around."
+      },
+      {
+        "id": "steps",
+        "kind": "rows",
+        "label": "What are the steps, from easiest to hardest?",
+        "hint": "Start with one that is uncomfortable but doable.",
+        "add": "Add a step",
+        "columns": [
+          {
+            "id": "step",
+            "kind": "text",
+            "label": "Step"
+          },
+          {
+            "id": "expected",
+            "kind": "rating",
+            "label": "Expected anxiety"
+          }
+        ],
+        "later": {
+          "label": "How anxious were you?",
+          "hint": "Come back after each step. Repeat a step until it gets easier.",
+          "columns": [
+            {
+              "id": "actual",
+              "kind": "rating",
+              "label": "Actual anxiety"
+            }
+          ]
+        }
+      },
+      {
+        "id": "learned",
+        "kind": "text",
+        "label": "What did you learn?",
+        "hint": "Did what you were afraid of happen?"
+      }
+    ]
+  },
+  {
+    "id": "replay_a_conversation",
+    "name": "Replay a conversation",
+    "when": "For a conversation that went badly, or one you wish you had handled differently.",
+    "title_field": "they_said",
+    "fields": [
+      {
+        "id": "they_said",
+        "kind": "text",
+        "label": "What did they say?",
+        "hint": "One thing they said, as close to their words as you can."
+      },
+      {
+        "id": "you_said",
+        "kind": "text",
+        "label": "What did you say back?",
+        "hint": "Your words, not what you meant."
+      },
+      {
+        "id": "how_it_sounded",
+        "kind": "text",
+        "label": "How might that have sounded to them?",
+        "hint": "Imagine hearing it on their side."
+      },
+      {
+        "id": "their_truth",
+        "kind": "text",
+        "label": "What was true in what they said?",
+        "hint": "Look for some truth, even if you disagree with most of it."
+      },
+      {
+        "id": "feelings",
+        "kind": "text",
+        "label": "What were you feeling?",
+        "hint": "Name the feeling, not what they did."
+      },
+      {
+        "id": "next_time",
+        "kind": "text",
+        "label": "What would you say next time?",
+        "hint": "Try to include what was true, what you felt, and a question for them."
+      }
+    ]
+  }
+]
