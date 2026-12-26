@@ -9,9 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from app.api.common import DateStr
 from app.api.habits import HabitIn
 from app.api.prompts import PromptIn
+from app.api.reviews import ReviewPromptRow
 from app.api.thoughts import ThoughtIn
 from app.api.worksheets import WorksheetIn
 from app.core.content import Content
+from app.core.review import is_monday
 
 
 class _Row(BaseModel):
@@ -65,9 +67,24 @@ class WorksheetRow(_Row, WorksheetIn):
     pass
 
 
+class ReviewRow(_Row):
+    week: DateStr
+    summary: str = ""
+    habit_comment: str = ""
+    summarized_at: str | None = None
+    prompts: list[ReviewPromptRow] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _id(self):
+        if self.id != self.week or not is_monday(self.week):
+            raise ValueError("a weekly review's id must be its week's Monday")
+        return self
+
+
 MODELS: dict[str, type[_Row]] = {
     "entries": EntryRow, "habits": HabitRow, "checkins": CheckinRow,
     "thought_records": ThoughtRow, "prompts": PromptRow, "worksheets": WorksheetRow,
+    "weekly_reviews": ReviewRow,
 }
 
 

@@ -1,0 +1,8 @@
+[
+  {"id": "r-went-well", "text": "What went well this week, and what part did you play in it?", "reason": "Good moments are easy to skip past."},
+  {"id": "r-hardest", "text": "What was the hardest moment, and how did you get through it?", "reason": "Getting through something shows you what helps."},
+  {"id": "r-pattern", "text": "Which thought or worry kept coming back? How true does it look now?", "reason": "A few days' distance often changes the view."},
+  {"id": "r-energy", "text": "What gave you energy, and what drained it?", "reason": "Small patterns are easier to see across a whole week."},
+  {"id": "r-surprise", "text": "What turned out differently from what you expected?", "reason": "Predictions are worth checking against what happened."},
+  {"id": "r-next", "text": "What is one small thing you want to do differently next week?", "reason": "One change is easier to keep than five."}
+]

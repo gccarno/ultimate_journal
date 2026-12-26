@@ -128,7 +128,7 @@ def test_json_round_trip(client, tmp_path):
     with TestClient(other) as c2:
         r = c2.post("/api/import/json", json=dump)
         assert r.json() == {"imported": {"entries": 2, "habits": 2, "checkins": 2, "thought_records": 1, "prompts": 0,
-                                         "worksheets": 0}}
+                                         "worksheets": 0, "weekly_reviews": 0}}
         assert _strip(c2.get("/api/export/json").json()) == _strip(dump)
 
 

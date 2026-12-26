@@ -89,13 +89,24 @@ CREATE TABLE IF NOT EXISTS cloud_account (
 );
 """
 
+# v5: tables that stay on this computer. They carry the sync columns so they could sync later, but no sync code names them.
+LOCAL_SCHEMA = f"""
+CREATE TABLE IF NOT EXISTS weekly_reviews ({_COMMON},
+    week TEXT NOT NULL,                          -- the week's Monday; also the id
+    summary TEXT NOT NULL DEFAULT '',
+    habit_comment TEXT NOT NULL DEFAULT '',
+    summarized_at TEXT,
+    prompts TEXT NOT NULL DEFAULT '[]'           -- JSON [{{id, text, reason, answer}}]
+);
+"""
+
 # v3: habits.polarity and habits.color, added to older files by `_add_columns`.
 V3_COLUMNS = {
     "polarity": "TEXT NOT NULL DEFAULT 'good' CHECK (polarity IN ('good', 'bad'))",
     "color": "TEXT",
 }
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class Database:
@@ -122,7 +133,7 @@ class Database:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode = WAL")  # readers don't block the writer
-            conn.executescript(SCHEMA + SYNC_SCHEMA)
+            conn.executescript(SCHEMA + SYNC_SCHEMA + LOCAL_SCHEMA)
             have = {r[1] for r in conn.execute("PRAGMA table_info(habits)")}
             for col, ddl in V3_COLUMNS.items():
                 if col not in have:

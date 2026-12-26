@@ -17,6 +17,7 @@ def _write(tmp_path, prompts, distortions=None, worksheets=None):
     (tmp_path / "distortions.json").write_text(json.dumps(distortions or [
         {"id": "x", "name": "X", "description": "d", "example": "e"}]))
     (tmp_path / "worksheets.json").write_text(json.dumps(worksheets or []))
+    (tmp_path / "review_prompts.json").write_text("[]")
     return tmp_path
 
 

@@ -8,6 +8,10 @@ A personal journaling, habits and CBT app. Phase 1 is a local web app; Phase 2 a
 - **Thought records**: the classic CBT worksheet with thinking traps and before/after emotion ratings.
 - **Worksheets**: six more guided CBT exercises, such as weighing up a belief or a fear ladder. Some ask you to come back
   and rate how it went. They are described in `content/worksheets.json`.
+- **Week in review** (web only): each habit's last eight weeks with its trend, a summary of the week written by Claude, and
+  prompts to reflect on. The summary needs [Claude Code](https://claude.com/claude-code) installed and signed in on the same
+  computer, and sends that week's journal text to Claude only when you press the button. It isn't available in Docker.
+  Everything else on the page works without it.
 - **Dictation** on every text box (Chrome/Edge; hidden where the browser can't do it).
 - **Insights** and **export**: Markdown laid out for an AI summary, plus a JSON backup you can restore.
 

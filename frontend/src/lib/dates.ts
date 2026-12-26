@@ -28,3 +28,14 @@ export function weekdayName(date: string): string {
 export function longDate(date: string): string {
   return parseDate(date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 }
+
+/** The Monday of the week `date` is in. Weeks run Monday to Sunday. */
+export function mondayOf(date: string): string {
+  return addDays(date, -((parseDate(date).getDay() + 6) % 7));
+}
+
+/** The week to look back on: this one on a Sunday, otherwise the last one. */
+export function weekToReview(today: string): string {
+  const monday = mondayOf(today);
+  return addDays(monday, 6) === today ? monday : addDays(monday, -7);
+}

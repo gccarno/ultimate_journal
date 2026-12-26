@@ -1,4 +1,4 @@
-"""Generic record store over the synced tables. Every write stamps the sync fields."""
+"""Generic record store over the journal tables. Every write stamps the sync fields."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from typing import Any
 
 from app.core import clock
 
-TABLES = {"entries", "habits", "checkins", "thought_records", "prompts", "worksheets"}
+TABLES = {"entries", "habits", "checkins", "thought_records", "prompts", "worksheets", "weekly_reviews"}
 JSON_COLUMNS = {"entries": {"fields"}, "thought_records": {"emotions", "distortions"},
-                "worksheets": {"answers"}}
+                "worksheets": {"answers"}, "weekly_reviews": {"prompts"}}
 _SYSTEM = {"id", "created_at", "updated_at", "deleted", "dirty", "device"}
 _ORDER_RE = re.compile(r"^[a-z_]+( (ASC|DESC))?(, ?[a-z_]+( (ASC|DESC))?)*$", re.I)
 
