@@ -6,6 +6,8 @@ import com.ultimatejournal.app.core.GridCell
 import com.ultimatejournal.app.core.Habits
 import com.ultimatejournal.app.core.HabitSpec
 import com.ultimatejournal.app.core.Prompt
+import com.ultimatejournal.app.core.Quote
+import com.ultimatejournal.app.core.Quotes
 import com.ultimatejournal.app.core.Rotation
 import com.ultimatejournal.app.core.Slot
 import com.ultimatejournal.app.core.Timestamps
@@ -200,6 +202,40 @@ class JournalRepository @Inject constructor(
         val wrote = db.withTransaction {
             val p = dao.promptOnce(id) ?: return@withTransaction false
             dao.upsert(change(p))
+            true
+        }
+        if (wrote) _localEdits.tryEmit(Unit)
+    }
+
+    /** Built-in quotes (read-only) for the Quotes screen. */
+    val builtinQuotes: List<Quote> get() = content.quotes
+
+    fun ownQuotes(): Flow<List<QuoteEntity>> = dao.ownQuotes()
+
+    /** The quote a check-in opens with; the same one the web shows. */
+    fun quote(date: String, slot: Slot): Flow<Quote?> = dao.ownQuotes().map { rows ->
+        val builtin = content.quotes.filter { it.slot == slot.key }
+        val own = rows.filter { it.active && (it.slot == slot.key || it.slot == "both") }
+        val id = Quotes.pick(builtin.map { it.id }, own.map { Quotes.Own(it.id, it.startDate, it.createdAt) }, date)
+        own.firstOrNull { it.id == id }?.let { Quote(it.id, it.slot, it.text, it.author) } ?: builtin.firstOrNull { it.id == id }
+    }
+
+    /** Throws IllegalArgumentException when the text is blank. [today] is the local date. */
+    suspend fun addQuote(input: QuoteInput, today: String) {
+        dao.upsert(WriteRules.newQuote(input, today, now()) { UUID.randomUUID().toString() })
+        _localEdits.tryEmit(Unit)
+    }
+
+    /** Throws IllegalArgumentException when the text is blank. */
+    suspend fun editQuote(id: String, input: QuoteInput? = null, active: Boolean? = null) =
+        writeQuote(id) { WriteRules.editQuote(it, input, active, now()) }
+
+    suspend fun deleteQuote(id: String) = writeQuote(id) { WriteRules.deleteQuote(it, now()) }
+
+    private suspend fun writeQuote(id: String, change: (QuoteEntity) -> QuoteEntity) {
+        val wrote = db.withTransaction {
+            val q = dao.quoteOnce(id) ?: return@withTransaction false
+            dao.upsert(change(q))
             true
         }
         if (wrote) _localEdits.tryEmit(Unit)

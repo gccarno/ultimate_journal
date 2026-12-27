@@ -35,6 +35,9 @@ object Schema {
         "worksheets" to common + mapOf(
             "entry_id" to null, "date" to REQUIRED, "template_id" to REQUIRED, "answers" to "{}",
         ),
+        "quotes" to common + mapOf(
+            "text" to REQUIRED, "author" to "", "slot" to REQUIRED, "active" to 1, "start_date" to REQUIRED,
+        ),
     )
 
     /** Columns read back as Boolean (stored 0/1). */

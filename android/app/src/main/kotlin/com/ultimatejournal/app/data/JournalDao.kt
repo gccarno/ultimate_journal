@@ -65,6 +65,13 @@ interface JournalDao {
     @Query("SELECT * FROM prompts WHERE deleted = 0 AND active = 1 AND slot = :slot")
     suspend fun activeCustomPrompts(slot: String): List<PromptEntity>
 
+    /** The user's own quotes, oldest first (paused ones too). */
+    @Query("SELECT * FROM quotes WHERE deleted = 0 ORDER BY created_at, id")
+    fun ownQuotes(): Flow<List<QuoteEntity>>
+
+    @Query("SELECT * FROM quotes WHERE id = :id AND deleted = 0")
+    suspend fun quoteOnce(id: String): QuoteEntity?
+
     @Query(
         "SELECT prompt_id, MAX(date) AS last_date FROM entries " +
             "WHERE slot = :slot AND deleted = 0 AND prompt_id IS NOT NULL GROUP BY prompt_id",
@@ -74,14 +81,16 @@ interface JournalDao {
     @Query(
         "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
             "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
-            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1)",
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1) + " +
+            "(SELECT COUNT(*) FROM quotes WHERE dirty = 1)",
     )
     fun pendingCount(): Flow<Int>
 
     @Query(
         "SELECT (SELECT COUNT(*) FROM entries WHERE dirty = 1) + (SELECT COUNT(*) FROM habits WHERE dirty = 1) + " +
             "(SELECT COUNT(*) FROM checkins WHERE dirty = 1) + (SELECT COUNT(*) FROM thought_records WHERE dirty = 1) + " +
-            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1)",
+            "(SELECT COUNT(*) FROM prompts WHERE dirty = 1) + (SELECT COUNT(*) FROM worksheets WHERE dirty = 1) + " +
+            "(SELECT COUNT(*) FROM quotes WHERE dirty = 1)",
     )
     suspend fun pendingCountOnce(): Int
 
@@ -96,4 +105,6 @@ interface JournalDao {
     @Upsert suspend fun upsert(prompt: PromptEntity)
 
     @Upsert suspend fun upsert(worksheet: WorksheetEntity)
+
+    @Upsert suspend fun upsert(quote: QuoteEntity)
 }

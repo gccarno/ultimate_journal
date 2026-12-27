@@ -37,11 +37,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ultimatejournal.app.core.Quote
 import com.ultimatejournal.app.core.Slot
 import com.ultimatejournal.app.data.HabitRow
 import com.ultimatejournal.app.ui.components.DictationField
@@ -65,6 +67,7 @@ fun TodayScreen(
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.state.collectAsStateWithLifecycle()
+    val quote by vm.quote.collectAsStateWithLifecycle()
 
     LaunchedEffect(requestedSlot) { vm.refreshToday(); requestedSlot?.let(vm::setSlot) }
     LaunchedEffect(requestedDate) { requestedDate?.let { vm.openDate(it); onDateHandled() } }
@@ -105,6 +108,7 @@ fun TodayScreen(
                 Tab(selected = ui.slot == Slot.EVENING, onClick = { vm.setSlot(Slot.EVENING) }, text = { Text("Evening") })
             }
             Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                quote?.let { DayQuote(it) }
                 MoodPicker(ui.mood, vm::onMood)
                 val evening = ui.slot == Slot.EVENING
                 if (!evening) {
@@ -126,6 +130,19 @@ fun TodayScreen(
                     Text("Had a hard moment today?", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick = { onOpenThoughtRecord("${ui.date}_evening") }) { Text("Open a thought record") }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayQuote(quote: Quote) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Box(Modifier.width(2.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
+        Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(quote.text, style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
+            if (quote.credit.isNotEmpty()) {
+                Text(quote.credit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -37,6 +37,9 @@ data class HabitInput(
     val color: String?,
 )
 
+/** What the quote form sends. [slot] is "morning", "evening" or "both". */
+data class QuoteInput(val text: String = "", val author: String = "", val slot: String = "both")
+
 /** Pure local-write rules (mirrors backend/app/api/{entries,habits,thoughts}.py and core/store.upsert). */
 object WriteRules {
     const val DEVICE = "android"
@@ -186,5 +189,27 @@ object WriteRules {
     }
 
     fun deletePrompt(existing: PromptEntity, now: String): PromptEntity =
+        existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)
+
+    /** One of the user's own quotes (backend `QuoteIn`). [today] is the local date it counts from. */
+    fun newQuote(input: QuoteInput, today: String, now: String, newId: () -> String): QuoteEntity {
+        require(input.text.isNotBlank()) { "Write the quote first" }
+        return QuoteEntity(
+            id = newId(), createdAt = now, updatedAt = now, deleted = false, dirty = true, device = DEVICE,
+            text = input.text.trim(), author = input.author.trim(), slot = input.slot, active = true, startDate = today,
+        )
+    }
+
+    /** Backend `QuotePatch`: null leaves a value as it is. The start date never changes. */
+    fun editQuote(existing: QuoteEntity, input: QuoteInput?, active: Boolean?, now: String): QuoteEntity {
+        require(input == null || input.text.isNotBlank()) { "Write the quote first" }
+        return existing.copy(
+            text = input?.text?.trim() ?: existing.text, author = input?.author?.trim() ?: existing.author,
+            slot = input?.slot ?: existing.slot, active = active ?: existing.active,
+            updatedAt = now, deleted = false, dirty = true, device = DEVICE,
+        )
+    }
+
+    fun deleteQuote(existing: QuoteEntity, now: String): QuoteEntity =
         existing.copy(deleted = true, updatedAt = now, dirty = true, device = DEVICE)
 }

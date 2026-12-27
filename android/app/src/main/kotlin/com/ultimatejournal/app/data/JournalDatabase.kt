@@ -8,9 +8,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         EntryEntity::class, HabitEntity::class, CheckinEntity::class, ThoughtRecordEntity::class,
-        PromptEntity::class, WorksheetEntity::class, SyncMetaEntity::class,
+        PromptEntity::class, WorksheetEntity::class, QuoteEntity::class, SyncMetaEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class JournalDatabase : RoomDatabase() {
@@ -40,6 +40,18 @@ abstract class JournalDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        /** v4: the user's own quotes. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `quotes` (`id` TEXT NOT NULL, `created_at` TEXT NOT NULL, " +
+                        "`updated_at` TEXT NOT NULL, `deleted` INTEGER NOT NULL, `dirty` INTEGER NOT NULL, " +
+                        "`device` TEXT NOT NULL, `text` TEXT NOT NULL, `author` TEXT NOT NULL, `slot` TEXT NOT NULL, " +
+                        "`active` INTEGER NOT NULL, `start_date` TEXT NOT NULL, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
     }
 }
