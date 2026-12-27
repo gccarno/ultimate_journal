@@ -89,6 +89,17 @@ The built-in prompts ship with each app and are never synced.
 | templateId | string | worksheet id from `content/worksheets.json`; may be one this client doesn't know |
 | answers | string (JSON) | object keyed by the template's field ids; keep keys you don't know |
 
+### `quotes/{uuid}`: the user's own quotes only
+| field | type | notes |
+|---|---|---|
+| text | string | |
+| author | string | may be empty |
+| slot | string | `morning`, `evening` or `both` |
+| active | bool | |
+| startDate | string | local `YYYY-MM-DD` it was added; it isn't shown on earlier days |
+
+The built-in quotes ship with each app and are never synced.
+
 ## Merge rule
 The copy with the later `updatedAt` wins. **On a tie, the local copy stays.** This applies to deletes as well: a delete is just a newer version with `deleted: true`.
 
@@ -98,7 +109,7 @@ The copy with the later `updatedAt` wins. **On a tie, the local copy stays.** Th
 - The uid of the account it last synced with. Keep it when the user signs out (see Account switch).
 
 ## Push
-For each collection, push in the order habits, prompts, entries, checkins, thoughtRecords, worksheets:
+For each collection, push in the order habits, prompts, entries, checkins, thoughtRecords, worksheets, quotes:
 1. Read the dirty rows, and fetch their docs with one batch get.
 2. For each row:
    - **No doc:** write it with the precondition `exists = false`.

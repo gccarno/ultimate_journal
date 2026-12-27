@@ -75,6 +75,14 @@ CREATE TABLE IF NOT EXISTS worksheets ({_COMMON},  -- v4
     answers TEXT NOT NULL DEFAULT '{{}}'         -- JSON object keyed by template field id
 );
 CREATE INDEX IF NOT EXISTS worksheets_date ON worksheets(date);
+
+CREATE TABLE IF NOT EXISTS quotes ({_COMMON},  -- v6: the user's own
+    text TEXT NOT NULL,
+    author TEXT NOT NULL DEFAULT '',
+    slot TEXT NOT NULL CHECK (slot IN ('morning', 'evening', 'both')),
+    active INTEGER NOT NULL DEFAULT 1,
+    start_date TEXT NOT NULL                     -- local YYYY-MM-DD it was added
+);
 """
 
 # v2: sync bookkeeping. Kept apart from SCHEMA, which is the synced tables.
@@ -106,7 +114,7 @@ V3_COLUMNS = {
     "color": "TEXT",
 }
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 class Database:

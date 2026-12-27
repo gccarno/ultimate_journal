@@ -6,6 +6,7 @@ A personal journaling, habits and CBT app. Phase 1 is a local web app; Phase 2 a
 - **Morning and evening check-ins** with mood, an intention or what went well, and a CBT prompt that rotates.
 - **Habits** with goals (done/not done, or an amount), daily or N times a week, with streaks.
 - **Thought records**: the classic CBT worksheet with thinking traps and before/after emotion ratings.
+- **Quotes**: a short one each morning and evening, mostly from the Stoics and other philosophers. Add your own.
 - **Worksheets**: six more guided CBT exercises, such as weighing up a belief or a fear ladder. Some ask you to come back
   and rate how it went. They are described in `content/worksheets.json`.
 - **Week in review** (web only): each habit's last eight weeks with its trend, a summary of the week written by Claude, and

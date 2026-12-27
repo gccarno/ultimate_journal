@@ -9,7 +9,8 @@ from typing import Any
 
 from app.core import clock
 
-TABLES = {"entries", "habits", "checkins", "thought_records", "prompts", "worksheets", "weekly_reviews"}
+TABLES = {"entries", "habits", "checkins", "thought_records", "prompts", "worksheets", "quotes",
+          "weekly_reviews"}
 JSON_COLUMNS = {"entries": {"fields"}, "thought_records": {"emotions", "distortions"},
                 "worksheets": {"answers"}, "weekly_reviews": {"prompts"}}
 _SYSTEM = {"id", "created_at", "updated_at", "deleted", "dirty", "device"}

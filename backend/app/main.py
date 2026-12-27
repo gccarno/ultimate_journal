@@ -16,7 +16,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import cloud, entries, export, habits, insights, prompts, reviews, thoughts, worksheets
+from app.api import cloud, entries, export, habits, insights, prompts, quotes, reviews, thoughts, worksheets
 from app.cloud.service import CloudService
 from app.core import claude
 from app.core.content import load_content
@@ -67,7 +67,7 @@ def create_app(content_dir: Path | None = None, db_path: Path | str | None = Non
         return {"ok": True}
 
     for r in (entries.router, prompts.router, habits.router, thoughts.router, export.router, insights.router,
-              worksheets.router, reviews.router, cloud.router):
+              worksheets.router, quotes.router, reviews.router, cloud.router):
         app.include_router(r)
 
     if (static_dir / "index.html").is_file():

@@ -5,6 +5,7 @@ import Habits from "./pages/Habits";
 import History from "./pages/History";
 import Insights from "./pages/Insights";
 import Prompts from "./pages/Prompts";
+import Quotes from "./pages/Quotes";
 import Review from "./pages/Review";
 import ThoughtRecord from "./pages/ThoughtRecord";
 import Today from "./pages/Today";
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/review" element={<Review />} />
         <Route path="/review/:week" element={<Review />} />
         <Route path="/prompts" element={<Prompts />} />
+        <Route path="/quotes" element={<Quotes />} />
         <Route path="/export" element={<Export />} />
       </Routes>
     </div>

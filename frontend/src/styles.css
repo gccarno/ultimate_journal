@@ -209,6 +209,10 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 
 /* The day's prompt is the page's one large moment. */
 .prompt-block { padding-top: 0.5rem; }
+/* Quieter than the prompt: something to read on the way in. */
+.day-quote { margin: 0; padding-left: 0.9rem; border-left: 2px solid var(--line); }
+.day-quote blockquote { margin: 0; font: italic 400 1.05rem/1.55 var(--serif); text-wrap: pretty; }
+.day-quote figcaption { margin-top: 0.25rem; font-size: 0.85rem; color: var(--ink-soft); }
 .prompt {
   font: 400 1.6rem/1.35 var(--serif);
   max-width: 32ch;

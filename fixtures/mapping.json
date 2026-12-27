@@ -12,6 +12,7 @@
   "entries": "entries",
   "habits": "habits",
   "prompts": "prompts",
+  "quotes": "quotes",
   "thought_records": "thoughtRecords",
   "worksheets": "worksheets"
  },
@@ -68,6 +69,18 @@
    "text": "__required__",
    "updated_at": "__required__"
   },
+  "quotes": {
+   "active": 1,
+   "author": "",
+   "created_at": "__required__",
+   "deleted": 0,
+   "device": "web",
+   "id": "__required__",
+   "slot": "__required__",
+   "start_date": "__required__",
+   "text": "__required__",
+   "updated_at": "__required__"
+  },
   "thought_records": {
    "automatic_thought": "__required__",
    "balanced_thought": "",
@@ -106,6 +119,7 @@
   "entries",
   "checkins",
   "thought_records",
-  "worksheets"
+  "worksheets",
+  "quotes"
  ]
 }

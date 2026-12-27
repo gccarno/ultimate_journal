@@ -18,6 +18,7 @@ from app.cloud import mapping  # noqa: E402
 from app.cloud.sync import ORDER  # noqa: E402
 from app.core.content import Prompt  # noqa: E402
 from app.core.habits import HabitSpec, completion_grid, current_streak, is_met, recent_total, week_progress  # noqa: E402
+from app.core.quotes import OwnQuote, pick_quote  # noqa: E402
 from app.core.rotation import pick_prompt  # noqa: E402
 
 SEED = 20261212
@@ -90,6 +91,20 @@ def _habits(rng: random.Random) -> list[dict]:
     return cases
 
 
+def _quotes(rng: random.Random) -> list[dict]:
+    cases: list[dict] = []
+    first = date(2026, 12, 1)
+    for n in range(60):
+        builtin = [f"b{i}" for i in range(rng.randint(1, 30))] if n else []
+        own = [OwnQuote(id=f"o{i}", start_date=(first + timedelta(days=rng.randrange(20))).isoformat(),
+                        created_at=f"2026-12-{rng.randint(1, 20):02d}T0{rng.randrange(3)}:00:00.000Z")
+               for i in range(rng.randrange(6) if n else 0)]
+        d = (first + timedelta(days=rng.randrange(30))).isoformat()
+        cases.append({"date": d, "builtin": builtin, "own": [q.model_dump() for q in own],
+                      "expected": pick_quote(builtin, own, d)})
+    return cases
+
+
 def _mapping() -> dict:
     return {
         "order": list(ORDER),
@@ -104,7 +119,8 @@ def _mapping() -> dict:
 
 def build() -> dict[str, object]:
     rng = random.Random(SEED)
-    return {"rotation.json": _rotation(rng), "habits.json": _habits(rng), "mapping.json": _mapping()}
+    return {"rotation.json": _rotation(rng), "habits.json": _habits(rng), "mapping.json": _mapping(),
+            "quotes.json": _quotes(rng)}
 
 
 def main() -> None:
