@@ -12,12 +12,13 @@ DISTORTION_IDS = [
 ]
 
 
-def _write(tmp_path, prompts, distortions=None, worksheets=None):
+def _write(tmp_path, prompts, distortions=None, worksheets=None, quotes=None):
     (tmp_path / "prompts.json").write_text(json.dumps(prompts))
     (tmp_path / "distortions.json").write_text(json.dumps(distortions or [
         {"id": "x", "name": "X", "description": "d", "example": "e"}]))
     (tmp_path / "worksheets.json").write_text(json.dumps(worksheets or []))
     (tmp_path / "review_prompts.json").write_text("[]")
+    (tmp_path / "quotes.json").write_text(json.dumps(quotes or []))
     return tmp_path
 
 

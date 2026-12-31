@@ -5,11 +5,12 @@ import { checkin, getDay, listHabits, listWorksheetTemplates, saveEntry } from "
 import { DictationField } from "../components/DictationField";
 import { goalText, HabitCheck } from "../components/HabitCheck";
 import { habitStyle } from "../lib/habitColor";
+import { DayQuote } from "../components/DayQuote";
 import { MoodPicker } from "../components/MoodPicker";
 import { addDays, longDate, todayLocal } from "../lib/dates";
 import { lightFor, slotForNow, useLight } from "../lib/light";
 import { useAutosave, type SaveStatus } from "../lib/useAutosave";
-import type { Entry, HabitView, Prompt, Slot } from "../types";
+import type { Entry, HabitView, Prompt, Quote, Slot } from "../types";
 
 const STATUS: Record<SaveStatus, string> = { idle: "", pending: "Saving…", saving: "Saving…", saved: "Saved", error: "Not saved" };
 
@@ -53,6 +54,7 @@ export default function Today() {
           date={date}
           slot={slot}
           entry={day.data[slot]}
+          quote={day.data.quotes[slot]}
           prompt={day.data[slot]
             ? { id: day.data[slot]!.prompt_id ?? "", text: day.data[slot]!.prompt_text ?? "" }
             : day.data.suggested[slot]}
@@ -66,8 +68,8 @@ interface Draft { mood: number | null; fields: Record<string, string> }
 
 const FIELD_KEYS: Record<Slot, string[]> = { morning: ["intention", "answer"], evening: ["went_well", "answer"] };
 
-function SlotForm({ date, slot, entry, prompt }: {
-  date: string; slot: Slot; entry: Entry | null; prompt: Pick<Prompt, "id" | "text"> | null;
+function SlotForm({ date, slot, entry, quote, prompt }: {
+  date: string; slot: Slot; entry: Entry | null; quote: Quote | null; prompt: Pick<Prompt, "id" | "text"> | null;
 }) {
   const qc = useQueryClient();
   const [draft, setDraft] = useState<Draft>(() => ({
@@ -99,6 +101,7 @@ function SlotForm({ date, slot, entry, prompt }: {
       <p className="status" aria-live="polite">
         {STATUS[status]}{error && <span className="error-banner"> ({error})</span>}
       </p>
+      {quote && <DayQuote quote={quote} />}
       <MoodPicker value={draft.mood} onChange={(mood) => update({ mood })} />
       {slot === "morning" && (
         <DictationField label="Intention" hint="What do you want today to be about?" {...field("intention")} />

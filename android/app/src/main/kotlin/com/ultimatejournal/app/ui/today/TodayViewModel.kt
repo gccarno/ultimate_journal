@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ultimatejournal.app.core.Dates
 import com.ultimatejournal.app.core.Prompt
+import com.ultimatejournal.app.core.Quote
 import com.ultimatejournal.app.core.Slot
 import com.ultimatejournal.app.core.WorksheetTemplate
 import com.ultimatejournal.app.data.ContentRepository
@@ -66,6 +67,10 @@ class TodayViewModel @Inject constructor(
     private fun key(d: String, s: Slot) = "${d}_${s.key}"
 
     private val dayFlow = combine(date, slot) { d, s -> d to s }.flatMapLatest { (d, s) -> repo.day(d, s).map { key(d, s) to it } }
+
+    /** Kept apart from [state]: the quote has nothing to do with drafts or saving. */
+    val quote: StateFlow<Quote?> = combine(date, slot) { d, s -> d to s }.flatMapLatest { (d, s) -> repo.quote(d, s) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val state: StateFlow<TodayUi> = combine(date, slot, dayFlow, draft, todayFlow) { d, s, keyed, dr, today ->
         val day = keyed.second.takeIf { keyed.first == key(d, s) }

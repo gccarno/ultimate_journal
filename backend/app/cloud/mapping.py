@@ -17,6 +17,7 @@ COLLECTIONS: dict[str, str] = {
     "thought_records": "thoughtRecords",
     "prompts": "prompts",
     "worksheets": "worksheets",
+    "quotes": "quotes",
 }
 
 REQUIRED = object()  # no default: a doc without this field is malformed
@@ -37,6 +38,7 @@ COLUMNS: dict[str, dict[str, Any]] = {
                         "evidence_for": "", "evidence_against": "", "balanced_thought": ""},
     "prompts": {**_COMMON, "text": REQUIRED, "slot": REQUIRED, "technique": REQUIRED, "active": 1},
     "worksheets": {**_COMMON, "entry_id": None, "date": REQUIRED, "template_id": REQUIRED, "answers": "{}"},
+    "quotes": {**_COMMON, "text": REQUIRED, "author": "", "slot": REQUIRED, "active": 1, "start_date": REQUIRED},
 }
 
 _BOOLS = {"deleted", "archived", "active"}

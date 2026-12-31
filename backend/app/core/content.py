@@ -123,6 +123,16 @@ class WorksheetTemplate(BaseModel):
                 f.check(answers[f.id])
 
 
+class Quote(BaseModel):
+    """Checked word for word against the source before it was added (see the quotes design doc)."""
+    id: str
+    slot: Slot
+    text: str
+    author: str
+    source: str
+    builtin: bool = True
+
+
 class ReviewPrompt(BaseModel):
     """Offered for looking back on a week until Claude has written some for it."""
     id: str
@@ -135,6 +145,7 @@ class Content(BaseModel):
     distortions: list[Distortion]
     worksheets: list[WorksheetTemplate]
     review_prompts: list[ReviewPrompt]
+    quotes: list[Quote]
 
     def worksheet(self, id: str) -> WorksheetTemplate | None:
         return next((w for w in self.worksheets if w.id == id), None)
@@ -159,14 +170,17 @@ def load_content(directory: Path) -> Content:
         distortions = [Distortion(**d) for d in json.loads((directory / "distortions.json").read_text("utf-8"))]
         worksheets = [WorksheetTemplate(**w) for w in json.loads((directory / "worksheets.json").read_text("utf-8"))]
         review = [ReviewPrompt(**p) for p in json.loads((directory / "review_prompts.json").read_text("utf-8"))]
+        quotes = [Quote(**q, builtin=True) for q in json.loads((directory / "quotes.json").read_text("utf-8"))]
     except ValidationError as e:
         raise ValueError(str(e)) from e
     _unique([p.id for p in prompts], "prompt")
     _unique([d.id for d in distortions], "distortion")
     _unique([w.id for w in worksheets], "worksheet")
     _unique([p.id for p in review], "review prompt")
+    _unique([q.id for q in quotes], "quote")
     linked = [p for w in worksheets for p in w.prompts]
     _unique(linked, "linked prompt")
     if unknown := set(linked) - {p.id for p in prompts}:
         raise ValueError(f"worksheets link unknown prompts: {sorted(unknown)}")
-    return Content(prompts=prompts, distortions=distortions, worksheets=worksheets, review_prompts=review)
+    return Content(prompts=prompts, distortions=distortions, worksheets=worksheets, review_prompts=review,
+                   quotes=quotes)

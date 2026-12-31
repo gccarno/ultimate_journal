@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from app.api.common import DateStr
 from app.api.habits import HabitIn
 from app.api.prompts import PromptIn
+from app.api.quotes import QuoteIn
 from app.api.reviews import ReviewPromptRow
 from app.api.thoughts import ThoughtIn
 from app.api.worksheets import WorksheetIn
@@ -67,6 +68,10 @@ class WorksheetRow(_Row, WorksheetIn):
     pass
 
 
+class QuoteRow(_Row, QuoteIn):
+    active: bool = True
+
+
 class ReviewRow(_Row):
     week: DateStr
     summary: str = ""
@@ -84,7 +89,7 @@ class ReviewRow(_Row):
 MODELS: dict[str, type[_Row]] = {
     "entries": EntryRow, "habits": HabitRow, "checkins": CheckinRow,
     "thought_records": ThoughtRow, "prompts": PromptRow, "worksheets": WorksheetRow,
-    "weekly_reviews": ReviewRow,
+    "quotes": QuoteRow, "weekly_reviews": ReviewRow,
 }
 
 

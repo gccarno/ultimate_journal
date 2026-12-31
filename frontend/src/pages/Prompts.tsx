@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { createPrompt, deletePrompt, listPrompts, patchPrompt } from "../api";
 import { usePageLight } from "../lib/pageLight";
 import type { Prompt, Slot } from "../types";
@@ -20,7 +21,8 @@ export default function Prompts() {
   return (
     <main className="page prompts">
       <h1>Prompts</h1>
-      <p className="lede">Each check-in shows the prompt you've gone longest without. Your own prompts join the rotation.</p>
+      <p className="lede">Each check-in shows the prompt you've gone longest without. Your own prompts join the rotation.{" "}
+        <Link to="/quotes">See the quotes</Link></p>
       <AddPrompt onAdded={refresh} />
       <section>
         <h2>Your prompts</h2>

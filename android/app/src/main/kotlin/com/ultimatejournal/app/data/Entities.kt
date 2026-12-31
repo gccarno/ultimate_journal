@@ -112,6 +112,25 @@ data class WorksheetEntity(
     val answers: String,
 )
 
+/** One of the user's own quotes. Added in schema v4. */
+@Entity(tableName = "quotes")
+data class QuoteEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "created_at") val createdAt: String,
+    @ColumnInfo(name = "updated_at") val updatedAt: String,
+    val deleted: Boolean,
+    val dirty: Boolean,
+    val device: String,
+    val text: String,
+    /** May be empty. */
+    val author: String,
+    /** "morning", "evening" or "both". */
+    val slot: String,
+    val active: Boolean,
+    /** The local date it was added. */
+    @ColumnInfo(name = "start_date") val startDate: String,
+)
+
 @Entity(tableName = "sync_meta")
 data class SyncMetaEntity(
     @PrimaryKey val key: String,

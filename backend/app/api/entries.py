@@ -9,6 +9,7 @@ from app.api.common import DatePath, DateQuery, Slot, not_found, public
 from app.api.deps import DB
 from app.core import store
 from app.core.prompts import candidates, last_used
+from app.core.quotes import quote_for
 from app.core.rotation import pick_prompt
 
 router = APIRouter(prefix="/api", tags=["entries"])
@@ -30,12 +31,13 @@ def _entry(conn: sqlite3.Connection, date: str, slot: str) -> dict | None:
 @router.get("/days/{date}")
 def get_day(date: DatePath, request: Request, conn: sqlite3.Connection = DB) -> dict:
     content = request.app.state.content
-    out: dict = {"date": date, "suggested": {}}
+    out: dict = {"date": date, "suggested": {}, "quotes": {}}
     for slot in SLOTS:
         e = _entry(conn, date, slot)
         out[slot] = e
         sug = None if e else pick_prompt(candidates(conn, content, slot), last_used(conn, slot), date)
         out["suggested"][slot] = sug.model_dump() if sug else None
+        out["quotes"][slot] = quote_for(conn, content.quotes, slot, date)
     return out
 
 

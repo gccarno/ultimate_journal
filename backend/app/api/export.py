@@ -13,7 +13,8 @@ from app.core.backup import validate_row
 from app.core.export import render_markdown
 
 router = APIRouter(prefix="/api", tags=["export"])
-EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts", "worksheets", "weekly_reviews")
+EXPORT_TABLES = ("entries", "habits", "checkins", "thought_records", "prompts", "worksheets", "quotes",
+                 "weekly_reviews")
 
 
 def markdown(conn: sqlite3.Connection, content: Content, start: str, end: str) -> str:

@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Settings
@@ -41,6 +42,7 @@ import com.ultimatejournal.app.ui.history.HistoryScreen
 import com.ultimatejournal.app.ui.more.MoreItem
 import com.ultimatejournal.app.ui.more.MoreScreen
 import com.ultimatejournal.app.ui.prompts.PromptsScreen
+import com.ultimatejournal.app.ui.quotes.QuotesScreen
 import com.ultimatejournal.app.ui.settings.SettingsScreen
 import com.ultimatejournal.app.ui.theme.JournalTheme
 import com.ultimatejournal.app.ui.thought.ThoughtEditorScreen
@@ -56,6 +58,7 @@ object Routes {
     const val HISTORY = "history"
     const val MORE = "more"
     const val PROMPTS = "prompts"
+    const val QUOTES = "quotes"
     const val THOUGHTS = "thoughts"
     const val THOUGHT = "thought?id={id}&entryId={entryId}"
     const val WORKSHEETS = "worksheets"
@@ -151,7 +154,8 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                 composable(Routes.MORE) {
                     MoreScreen(
                         listOf(
-                            MoreItem("Prompts", Icons.Filled.FormatQuote) { nav.navigate(Routes.PROMPTS) },
+                            MoreItem("Prompts", Icons.Filled.Lightbulb) { nav.navigate(Routes.PROMPTS) },
+                            MoreItem("Quotes", Icons.Filled.FormatQuote) { nav.navigate(Routes.QUOTES) },
                             MoreItem("Worksheets", Icons.AutoMirrored.Filled.Assignment) { nav.navigate(Routes.WORKSHEETS) },
                             MoreItem("Thought records", Icons.Filled.Psychology) { nav.navigate(Routes.THOUGHTS) },
                             MoreItem("Settings", Icons.Filled.Settings) { nav.navigate(Routes.SETTINGS) },
@@ -189,6 +193,7 @@ fun JournalNavGraph(requestedSlot: Slot?) {
                     ),
                 ) { WorksheetEditorScreen(onDone = { nav.popBackStack() }) }
                 composable(Routes.PROMPTS) { PromptsScreen(onBack = { nav.popBackStack() }) }
+                composable(Routes.QUOTES) { QuotesScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
             }
         }

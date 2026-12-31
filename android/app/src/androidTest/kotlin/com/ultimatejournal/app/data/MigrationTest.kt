@@ -55,6 +55,20 @@ class MigrationTest {
         db.close()
     }
 
+    @Test fun migrate3To4AddsQuotesAndKeepsWorksheets() {
+        helper.createDatabase("migration-3-4", 3).apply {
+            execSQL(
+                "INSERT INTO worksheets (id, created_at, updated_at, deleted, dirty, device, date, template_id, answers) " +
+                    "VALUES ('w1', 't', 't', 0, 0, 'web', '2026-12-25', 'one_small_step', '{}')",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("migration-3-4", 4, true, JournalDatabase.MIGRATION_3_4)
+        db.query("SELECT COUNT(*) FROM worksheets").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM quotes").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.close()
+    }
+
     @Test fun createsV1AndOpensWithDatabase() {
         helper.createDatabase("migration-test", 1).close()
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext

@@ -1,5 +1,5 @@
 import type {
-  Answers, Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Review, Slot,
+  Answers, Checkin, CloudStatus, Day, Distortion, Entry, EntryIn, GridCell, HabitIn, HabitView, Insights, Prompt, Quote, QuoteSlot, Review, Slot,
   SyncResult, ThoughtIn, ThoughtRecord, Worksheet, WorksheetTemplate,
 } from "./types";
 
@@ -42,6 +42,13 @@ export const listPrompts = (slot?: Slot) => req<Prompt[]>("GET", `/api/prompts?$
 export const createPrompt = (body: { text: string; slot: Slot; technique: string }) => req<Prompt>("POST", "/api/prompts", body);
 export const patchPrompt = (id: string, body: { text?: string; active?: boolean }) => req<Prompt>("PATCH", `/api/prompts/${id}`, body);
 export const deletePrompt = (id: string) => req<void>("DELETE", `/api/prompts/${id}`);
+
+// Quotes
+export interface QuoteText { text: string; author: string; slot: QuoteSlot }
+export const listQuotes = () => req<Quote[]>("GET", "/api/quotes");
+export const createQuote = (body: QuoteText & { start_date: string }) => req<Quote>("POST", "/api/quotes", body);
+export const patchQuote = (id: string, body: Partial<QuoteText> & { active?: boolean }) => req<Quote>("PATCH", `/api/quotes/${id}`, body);
+export const deleteQuote = (id: string) => req<void>("DELETE", `/api/quotes/${id}`);
 
 // Habits
 export const listHabits = (date: string, includeArchived = false) =>

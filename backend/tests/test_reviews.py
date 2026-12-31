@@ -218,4 +218,4 @@ def test_upgrade_from_v4_keeps_rows(tmp_path):
     with db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM weekly_reviews").fetchone()[0] == 0
         assert conn.execute("SELECT id FROM worksheets").fetchone()[0] == "w"
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 5
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 6

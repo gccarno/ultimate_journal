@@ -15,6 +15,10 @@ const day: Day = {
     morning: { id: "m-1", text: "What's one worry about today?", slot: "morning", technique: "evidence", builtin: true, active: true },
     evening: { id: "e-1", text: "What went well today?", slot: "evening", technique: "gratitude", builtin: true, active: true },
   },
+  quotes: {
+    morning: { id: "m-q", text: "Only that day dawns.", author: "Thoreau", source: "Walden", slot: "morning", builtin: true, active: true },
+    evening: { id: "own", text: "Rest now.", author: "", source: "", slot: "both", builtin: false, active: true },
+  },
 };
 const read: HabitView = {
   id: "h1", name: "Read", kind: "numeric", unit: "pages", target: 30, frequency: "daily", per_week: null,
@@ -48,6 +52,14 @@ beforeEach(() => {
 });
 
 describe("Today", () => {
+  it("opens each check-in with its quote, credited when there's an author", async () => {
+    renderAt(<Today />, `/?date=${D}&slot=morning`);
+    expect(await screen.findByRole("figure", { name: "Quote" })).toHaveTextContent("Only that day dawns.Thoreau, Walden");
+    fireEvent.click(screen.getByRole("tab", { name: "Evening" }));
+    expect(await screen.findByText("Rest now.")).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Quote" })).toHaveTextContent(/^Rest now\.$/);
+  });
+
   it("offers the worksheet that goes with the prompt, also once the entry is saved", async () => {
     const href = `/worksheets/new/weigh_it_up?date=${D}&entry=${D}_morning`;
     renderAt(<Today />, `/?date=${D}&slot=morning`);

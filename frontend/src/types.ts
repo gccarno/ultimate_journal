@@ -2,6 +2,11 @@ export type Slot = "morning" | "evening";
 
 export interface Prompt { id: string; text: string; slot: Slot; technique: string; builtin: boolean; active: boolean }
 
+export type QuoteSlot = Slot | "both";
+export interface Quote {
+  id: string; text: string; author: string; source: string; slot: QuoteSlot; builtin: boolean; active: boolean;
+}
+
 export interface Entry {
   id: string; date: string; slot: Slot; mood: number | null;
   prompt_id: string | null; prompt_text: string | null;
@@ -11,6 +16,7 @@ export interface Entry {
 export interface Day {
   date: string; morning: Entry | null; evening: Entry | null;
   suggested: { morning: Prompt | null; evening: Prompt | null };
+  quotes: Record<Slot, Quote | null>;
 }
 
 export interface EntryIn { mood?: number | null; prompt_id?: string; prompt_text?: string; fields: Record<string, string> }

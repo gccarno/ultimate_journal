@@ -20,7 +20,7 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
 - `fixtures/` JSON shared by backend and Android tests (rotation, habits, mapping).
 - `infra/` Terraform for the dedicated Firebase project (local state, gitignored); `scripts/render_env.py`
   writes `backend/.env` from its outputs.
-- `content/` built-in CBT prompts, thinking traps, worksheet templates and standard review prompts (JSON).
+- `content/` built-in CBT prompts, thinking traps, worksheet templates, standard review prompts and quotes (JSON).
 - Week in review (web only): `core/review.py` (habit trends), `core/claude.py` (runs the `claude` command), `api/reviews.py`,
   `pages/Review.tsx`. Claude's instructions are `.claude/skills/week-review/SKILL.md`; the app passes that file's text.
 
@@ -50,10 +50,13 @@ Phase 2 plan: `docs/superpowers/plans/2026-12-10-phase2-cloud-sync.md`. Sync con
   answers are written separately (`reviews._change`), so neither overwrites the other.
 - Journal text goes to Claude only when the user presses the button, through stdin, never argv or logs. Tests replace
   `app.state.ask_claude`; never run the real one on the user's journal. The app computes all figures, not Claude.
+- The day's quote is a pure function of the date and the library (`core/quotes.py`, `core/Quotes.kt`, `fixtures/quotes.json`).
+  A quote only goes into `content/quotes.json` after its wording is found in a public-domain copy of the book it cites.
 - Markdown export quotes all user text with `> `.
 - Sync (see `docs/sync.md`): the later `updatedAt` wins, a tie keeps local; pushes are conditional; clear `dirty`
   only where `updated_at` still matches; remote rows are applied by `sync._apply`, never `store.upsert`.
-  No network calls inside a DB transaction. New synced columns must be added to `mapping.COLUMNS` (a test checks).
+  No network calls inside a DB transaction. A new synced table must also be listed in `infra/firestore.rules`,
+  deployed before the apps are updated. New synced columns must be added to `mapping.COLUMNS` (a test checks).
 - Non-GET requests must be same-origin (middleware in `main.py`); the app has no login, so never expose it publicly.
 - Never commit `backend/.env`, `infra/terraform.tfvars`, `infra/*.tfstate*` or `google-services.json`.
 - Android: local writes go through `JournalRepository`/`WriteRules`; sync rows are applied with

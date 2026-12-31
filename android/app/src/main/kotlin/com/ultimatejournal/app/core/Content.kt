@@ -49,6 +49,13 @@ data class WorksheetTemplate(
     val fields: List<WorksheetField>,
 )
 
+/** A quote from `content/quotes.json`, or one of the user's own. An own quote has no [source] and its [slot] may be `both`. */
+@Serializable
+data class Quote(val id: String, val slot: String, val text: String, val author: String, val source: String = "") {
+    /** "Seneca, Letters 12"; empty when nothing is known. */
+    val credit: String get() = listOf(author, source).filter { it.isNotEmpty() }.joinToString()
+}
+
 object ContentParser {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -57,4 +64,6 @@ object ContentParser {
     fun distortions(json: String): List<Distortion> = this.json.decodeFromString(json)
 
     fun worksheets(json: String): List<WorksheetTemplate> = this.json.decodeFromString(json)
+
+    fun quotes(json: String): List<Quote> = this.json.decodeFromString(json)
 }

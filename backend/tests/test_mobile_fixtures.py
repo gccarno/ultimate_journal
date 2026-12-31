@@ -21,4 +21,5 @@ def test_fixture_coverage():
     kinds = {(c["spec"]["kind"], c["spec"]["frequency"]) for c in b["habits.json"]}
     assert kinds == {("boolean", "daily"), ("boolean", "weekly"), ("numeric", "daily"), ("numeric", "weekly")}
     assert len(b["habits.json"]) >= 200
-    assert b["mapping.json"]["order"] == ["habits", "prompts", "entries", "checkins", "thought_records", "worksheets"]
+    assert b["mapping.json"]["order"] == ["habits", "prompts", "entries", "checkins", "thought_records", "worksheets", "quotes"]
+    assert any(c["expected"] and c["expected"].startswith("o") for c in b["quotes.json"])

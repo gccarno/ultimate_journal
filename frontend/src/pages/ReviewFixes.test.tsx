@@ -22,7 +22,7 @@ const day = (answer: string | null): Day => ({
     id: `${D}_morning`, date: D, slot: "morning", mood: null, prompt_id: "p", prompt_text: "Q?",
     fields: { intention: "", answer }, created_at: "", updated_at: "",
   },
-  suggested: { morning: answer === null ? { id: "p", text: "Q?", slot: "morning", technique: "x", builtin: true, active: true } : null, evening: null },
+  quotes: { morning: null, evening: null }, suggested: { morning: answer === null ? { id: "p", text: "Q?", slot: "morning", technique: "x", builtin: true, active: true } : null, evening: null },
 });
 
 beforeEach(() => {
